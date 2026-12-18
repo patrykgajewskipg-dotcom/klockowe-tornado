@@ -168,6 +168,6 @@ const I = {
   wave: p('M4 24h5M14 14v20M22 5v38M30 12v24M38 19v10', 's'), check: p('M6 25l12 13L42 9', 's'), back: p('M30 6L12 24l18 18', 's'), cross: p('M10 10l28 28M38 10L10 38', 's'), full: p('M5 17V5h12M31 5h12v12M43 31v12H31M17 43H5V31', 's'),
 };
 I.rockgtr = I.gel; I.rocket = I.rak;
-Object.assign(I, { pop: I.disco, bmb: I.hip, fnk: I.rock, hou: I.disco, lat: I.bon, caj: I.bon, dar: I.bon, tar: I.sha, wio: I.skr, kla: I.fle, wal: I.trb, puz: I.trb, ksy: I.mar, kls: I.pch, hrm: I.akr, fpr: I.fle, oka: I.fle });
+Object.assign(I, { pop: I.disco, bmb: I.hip, fnk: I.rock, hou: I.disco, lat: I.bon, caj: I.bon, dar: I.bon, tar: I.sha, wio: I.skr, kla: I.fle, wal: I.trb, puz: I.trb, ksy: I.mar, kls: I.pch, hrm: I.akr, fpr: I.fle, oka: I.fle, wah: I.aaa, wuh: I.aaa, wec: I.lal, whe: I.hej, wwo: I.lal, wmm: I.aaa, wwy: I.lal, wak: I.aaa, wod: I.dub, wsm: I.hah, vox: I.aaa });
 root.Icons = (k, cls) => `<svg viewBox="0 0 48 48" class="ic ${cls || ''}" aria-hidden="true">${I[k] || I.star}</svg>`; root.IconSet = I;
 })(self);

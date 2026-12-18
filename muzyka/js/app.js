@@ -241,7 +241,7 @@ const held = {}; let last = '';
 function press(k, rep) {
   if (!started) { if (!rep && ready) begin(); return; }
   E.unlock();
-  if (k === 'view') { if (!rep) toggleVoice(); return; }
+  if (k === 'view') return;
   if (T.on && tutKey(k, rep)) return;
   if (live) { if (!rep) livePress(k); return; }
   if (k === 'play') { if (!rep && !ov) playPause(); return; }
@@ -382,7 +382,7 @@ function clip(id) {
 function speakSys(text, v, done) {
   try { const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1; u.onend = u.onerror = () => { duck(false); if (done) done(); }; duck(true); speechSynthesis.speak(u); return true; } catch (e) { return false; }
 }
-function say(text, force, done) {
+function say(text, force, done) { if (done) setTimeout(done, 0); return; /* bez lektora */
   if (!text || (!V.on && !force)) return; hush(); const tok = V.tok, spoken = W.SAY[text] || text;
   const nv = natVoice(); if (nv && speakSys(spoken, nv, done)) return;
   const id = CLIPS[text], fallback = () => { const v = plVoices()[0]; if (v) speakSys(spoken, v, done); };
@@ -399,12 +399,12 @@ function focusText() {
   return '';
 }
 let sayT;
-function sayFocus() {
+function sayFocus() { return; /* lektor nie czyta nazw (prośba rodzica) */
   if (!started || !V.on || F.z !== 'pal') { if (F.z !== 'pal') V.key = ''; return; } const k = F.z + ':' + (F.z === 'top' ? F.top : F.z === 'pal' ? cat + '.' + pg + '.' + F.p : F.z === 'ov' ? ov + F.o : F.r + '.' + F.c + '.' + song.g[F.r][F.c]);
   if (k === V.key) return; V.key = k; clearTimeout(sayT);
   sayT = setTimeout(() => { const t = focusText(); if (t && !(T.on && T.talking) && !(performance.now() - (V.catAt || 0) < 400)) say(t); }, 170);
 }
-function sayCat() { if (started && V.on) { clearTimeout(sayT); V.key = ''; sayT = setTimeout(() => say(CATS[cat] ? CATS[cat].n : 'Moje'), 120); } }
+function sayCat() { return; if (started && V.on) { clearTimeout(sayT); V.key = ''; sayT = setTimeout(() => say(CATS[cat] ? CATS[cat].n : 'Moje'), 120); } }
 function toggleVoice() { V.on = !V.on; store.set('lektor', V.on ? '1' : '0'); hush(); say(V.on ? 'Lektor włączony' : 'Lektor wyłączony', true); flash(V.on ? 'ear' : 'sleep'); }
 
 /* ---------- samouczek (tylko na życzenie: Zestawy → Samouczek) ---------- */

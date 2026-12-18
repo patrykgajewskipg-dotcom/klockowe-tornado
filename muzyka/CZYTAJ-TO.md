@@ -29,10 +29,9 @@ Plansza ma 128 taktów, czyli ok. 4–5 minut (zależnie od tempa). Czas piosenk
 - **Dokończ** robi to samo z tym, co ułożyło dziecko: jego początek zostaje, a dalej program dopisuje resztę piosenki.
 - Stare zapisy (16 taktów) wczytują się normalnie.
 
-## Lektor i samouczek
+## Samouczek
 
 - Samouczek włącza się tylko na życzenie: „Zestawy” → „Samouczek”. Pokazuje, jak zacząć od perkusji (stopa, werbel, hi-hat na osobnych ścieżkach), a potem dokładać bas i instrumenty coraz później. Przytrzymanie B (Esc) go kończy.
-- Lektor czyta tylko nazwy kafelków na dole i nazwy zakładek; na ścieżkach i górnym pasku milczy. Włączanie i wyłączanie: przycisk View na padzie (dwa prostokąty) albo klawisz L.
 - Przycisk „Dokończ” na górnym pasku dobiera brakujące warstwy (bębny, bas, akordy, melodię) do tego, co dziecko już położyło. Można go cofnąć przyciskiem B.
 
 ## Na komputerze
@@ -42,7 +41,6 @@ Najprościej: otwórz `Mini Music Maker PC.html` (osobny plik, dźwięki są w n
 ## Pliki
 
 - `snd/` – nagrania (Ogg Opus). `js/sounds.js` – ich lista i wysokości nut.
-- `js/voicedata.js` – nagrania lektora; `js/voiceclips.js` – ich lista; `js/words.js` – wymowa trudnych nazw
 - `js/synth.js` – syntezatory i dźwięki zapasowe
 - `js/library.js` – kafelki, akordy, zestawy, losowanie, kolejność w szufladzie (`ORDER`)
 - `js/engine.js` – mikser, wczytywanie nagrań, planista nut, eksport WAV

@@ -41,11 +41,6 @@ ESC-50: Dataset for Environmental Sound Classification – K. J. Piczak (CC BY-N
   numery nagrań w Freesound: 1791, 15689, 17124, 24524, 40730, 75726, 103416, 103428, 110011, 117250, 118964, 119161, 122616, 133895, 152912, 154926, 159609, 167571, 181035, 186938, 210571, 259169
   Licencja nie pozwala na użycie komercyjne – do domowej zabawy jest w porządku.
 
-Lektor (folder voice/) – nagrania wygenerowane programem Piper (rhasspy, licencja MIT),
-  głos „pl mls_6892” wytrenowany na zbiorze Multilingual LibriSpeech (CC BY 4.0).
-  Jeśli przeglądarka ma naturalny polski głos (np. Edge: „Microsoft … Online (Natural)”),
-  aplikacja używa jego zamiast nagrań.
-
 Nadal wytwarzane przez program (js/synth.js): subbas, robot, wiewiórki, didgeridoo,
 okrzyki „Hej!”, „Łał!”, beatbox, lew, małpka, duch oraz efekty z gier (laser, wybuch, ufo,
 moneta, rakieta, bąbelki, tornado, pociąg parowy).

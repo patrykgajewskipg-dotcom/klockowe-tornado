@@ -17,10 +17,10 @@ class Graph {
     this.lo = ctx.createBiquadFilter(); this.lo.type = 'lowpass'; this.lo.frequency.value = 20000; this.lo.Q.value = 0.8;
     this.hi = ctx.createBiquadFilter(); this.hi.type = 'highpass'; this.hi.frequency.value = 10; this.hi.Q.value = 0.8;
     const glue = ctx.createDynamicsCompressor(); glue.threshold.value = -16; glue.knee.value = 10; glue.ratio.value = 2.5; glue.attack.value = 0.012; glue.release.value = 0.16;
-    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09;
+    const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.09;
     const soft = ctx.createWaveShaper(), n = 4097, c = new Float32Array(n); /* ostatnia deska: nigdy powyżej 0,97 */
     for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1, a = Math.abs(x); c[i] = Math.sign(x) * (a < 0.7 ? a : 0.7 + 0.27 * Math.tanh((a - 0.7) / 0.27)); }
-    soft.curve = c; this.pre = G(0.8);
+    soft.curve = c; this.pre = G(1.6); /* głośniej (rodzic: „za cicho”) – limiter niżej, więcej wzmocnienia */
     bus.connect(this.lo); this.lo.connect(this.hi); this.hi.connect(glue); glue.connect(lim); lim.connect(this.pre); this.pre.connect(soft);
     this.master = G(1); soft.connect(this.master); this.master.connect(out || ctx.destination);
     const rev = ctx.createConvolver(), ir = S.impulse(1.9 * ctx.sampleRate / S.SR), b = ctx.createBuffer(2, ir[0].length, ctx.sampleRate); /* pogłos musi mieć częstotliwość karty dźwiękowej (44,1 / 48 / 96 kHz) */ ir.forEach((x, i) => b.copyToChannel(x, i)); rev.buffer = b;
