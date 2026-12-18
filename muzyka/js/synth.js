@@ -333,6 +333,8 @@ Object.assign(PITCHED, {
   harmon: Object.assign({}, PITCHED.flute, { roots: [60, 66, 72, 78, 84], d: 1.6 }), recorder: Object.assign({}, PITCHED.flute, { roots: [72, 78, 84, 90], d: 1.5 }),
   ocarina: Object.assign({}, PITCHED.flute, { roots: [60, 66, 72, 78], d: 1.6 }),
 });
+Object.assign(PITCHED, { rdu: Object.assign({}, PITCHED.chip, { roots: [48, 55, 62, 69, 76] }), rba: Object.assign({}, PITCHED.chip, { roots: [48, 55, 62, 69, 76] }), rla: Object.assign({}, PITCHED.aah, { roots: [52, 59, 66, 73, 80] }), rwi: Object.assign({}, PITCHED.lead, { roots: [55, 62, 69, 76, 83] }) });
+Object.assign(HITS, { rbum: HITS.bbK, rcza: HITS.bbS, rpa: HITS.bbT, rbip: HITS.coin, rbup: HITS.jump, rjea: HITS.wow, rhej: HITS.hej, rjol: HITS.wow, rok: HITS.jupi, rhaha: HITS.ha1, scrBaby: HITS.scrA, scrFwd: HITS.scrB, scrChirp: HITS.scrA, scrTrans: HITS.scrB, scrWik: HITS.scrA, scrBack: HITS.scrB });
 Object.assign(HITS, { cajB: HITS.kick, cajS: HITS.snare, guiro: HITS.shaker, clv: HITS.cowbell, conga: HITS.bongoL, congaM: HITS.bongoH, darb: HITS.bongoH });
 const jobs = [];
 for (const k in PITCHED) PITCHED[k].roots.forEach(r => jobs.push(k + ':' + r));

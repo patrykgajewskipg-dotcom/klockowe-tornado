@@ -178,9 +178,23 @@ const TILES = [
   T(7, 'wak', 'Chór akordy', [['aah', 60, '0v:4 4v:4,8 8v:8 16v:4 20v:4,8 24v:8']], { rv: .32 }),
   T(7, 'wod', 'Odpowiedź', [['ooh', 64, '8c2:2 10c1:2 12c0:4 24c2:2 26c1:2 28c0:4']], { rv: .3, dl: .1 }),
   T(7, 'wsm', 'Śmiech', [['ha1', '........x.......'], ['ha3', '........................x.......']], { rv: .12 }),
+  /* skrecze DJ-a: prawdziwy głos przesuwany jak płyta pod palcem */
+  T(4, 'scb', 'Skrecz baby', [['scrBaby', 'x.x...x.x...x.x.x.x...x.x...xx..']], { rv: .06 }),
+  T(4, 'scd', 'Skrecz DJ', [['scrFwd', 'x.......x.......x.......x.......'], ['scrChirp', '....x.x.....x.......x.x.....x.x.'], ['scrBack', '..............x...............x.']], { rv: .06 }),
+  T(4, 'sct', 'Transformer', [['scrTrans', 'x.....x.....x...x.....x.....x...']], { rv: .06 }),
+  T(4, 'scw', 'Wikka-wikka', [['scrWik', 'x...x...x.x.x...x...x...x.x.x...']], { rv: .06 }),
+  /* robotyczne wokale (jak w Sprunki): sylaby śpiewane w tonacji piosenki */
+  T(7, 'rdd', 'Robot du-du', [['rdu', 60, '0c0:1 2c0:1 4c1:2 8c2:1 10c1:1 12c0:2 16c0:1 18c0:1 20c1:2 24c2:1 26c3:1 28c2:2']], { rv: .15, dl: .06 }),
+  T(7, 'rbb', 'Robot ba-ba', [['rba', 55, '0c0:1 3c0:1 6c1:1 8c0:2 12c2:1 14c1:1 16c0:1 19c0:1 22c1:1 24c2:2 28c1:2']], { rv: .12 }),
+  T(7, 'rlm', 'Robot śpiewa', [['rla', 64, '0p0:2 2p1:2 4p2:4 8p4:2 10p3:2 12p2:4 16p1:2 18p2:2 20p3:4 24p2:2 26p1:2 28p0:4']], { rv: .2, dl: .08 }),
+  T(7, 'rwu', 'Robot łiii', [['rwi', 67, '0c2:4 8c1:4 16c2:4 24c3:6']], { rv: .25, dl: .1 }),
+  T(7, 'rbx', 'Robot beatbox', [['rbum', 'x.....x...x.....x.....x...x..x..'], ['rcza', '....x.......x.......x.......x...'], ['rpa', '..............x...............xx']], { rv: .05 }),
+  T(7, 'rbp', 'Bip-bup', [['rbip', 'x.......x.x.....x.......x...x...'], ['rbup', '....x.......x.......x.x.....x...']], { rv: .1, dl: .1 }),
+  T(7, 'rkr', 'Robot krzyczy', [['rjea', 'x...............................'], ['rhej', '................x.......x.......']], { rv: .15 }),
+  T(7, 'rkk', 'Okej, cha-cha', [['rok', '........x.......................'], ['rhaha', '........................x.......'], ['rjol', 'x...............................']], { rv: .12 }),
 ];
 /* głośności wyrównane pomiarem */
-const GAIN = /*GAIN*/{ kick: 0.806, snare: 0.72, clap: 1.016, hat: 0.342, crash: 0.279, toms: 0.416, tamb: 0.202, rock: 0.746, hip: 0.454, disco: 0.634, bel: 0.336, bgu: 0.454, bsu: 0.24, boc: 0.314, bac: 0.285, bmo: 0.199, bro: 0.352, bfu: 0.422, btu: 0.489, bsp: 0.678, pch: 0.263, pme: 0.314, gac: 0.367, gel: 0.198, gso: 0.197, str: 0.201, piz: 0.943, trb: 0.44, mar: 0.37, box: 0.34, led: 0.141, arp: 0.244, pad: 0.134, ret: 0.244, sup: 0.316, dzw: 0.147, plu: 0.403, gra: 0.176, org: 0.45, fal: 0.559, las: 0.22, boo: 0.43, tor: 0.37, ufo: 0.24, rob: 0.27, rak: 0.28, boi: 0.4, bab: 0.23, mon: 0.16, bur: 0.526, hej: 0.47, wow: 0.4, aaa: 0.174, lal: 0.311, dub: 0.24, hah: 0.251, bbx: 0.5, kot: 0.293, pie: 0.227, zab: 0.31, bon: 0.472, cow: 0.619, sha: 0.355, rid: 0.485, trk: 0.362, gon: 0.383, trp: 0.402, sam: 0.428, reg: 0.647, mrs: 0.467, bgm: 0.275, bmg: 0.292, b8b: 0.308, brg: 0.638, bsz: 0.216, bor: 0.343, bko: 0.606, bdg: 0.25, bga: 0.34, bpu: 0.244, fle: 0.234, akr: 0.336, bjo: 0.374, sit: 0.264, har: 0.361, sak: 0.264, uku: 0.712, fun: 0.485, epi: 0.183, skr: 0.303, the: 0.16, gla: 0.115, rav: 0.505, trn: 0.422, vok: 0.21, syb: 0.256, sek: 0.186, snc: 0.128, krz: 0.204, lof: 0.153, syr: 0.384, hel: 0.305, aut: 0.454, scr: 0.367, pta: 0.084, mor: 0.512, mag: 0.331, tel: 0.181, kro: 0.271, swi: 0.258, lew: 0.41, kog: 0.36, owc: 0.36, mal: 0.24, duc: 0.19, bzz: 0.799, wie: 0.33, gwz: 0.148, poc: 0.463, zeg: 0.306, pop: 0.759, bmb: 0.753, fnk: 0.679, hou: 0.595, lat: 0.492, caj: 0.774, dar: 0.42, tar: 0.955, wio: 0.358, kla: 0.431, wal: 0.38, puz: 0.556, ksy: 0.452, kls: 0.351, hrm: 0.389, fpr: 0.378, oka: 0.408, wah: 0.441, wuh: 0.393, wec: 0.779, whe: 0.824, wwo: 0.404, wmm: 0.435, wwy: 0.513, wak: 0.421, wod: 0.444, wsm: 0.939 }/*END*/;
+const GAIN = /*GAIN*/{ kick: 0.806, snare: 0.72, clap: 1.016, hat: 0.342, crash: 0.279, toms: 0.416, tamb: 0.202, rock: 0.746, hip: 0.454, disco: 0.634, bel: 0.336, bgu: 0.454, bsu: 0.24, boc: 0.314, bac: 0.285, bmo: 0.199, bro: 0.352, bfu: 0.422, btu: 0.489, bsp: 0.678, pch: 0.263, pme: 0.314, gac: 0.367, gel: 0.198, gso: 0.197, str: 0.201, piz: 0.943, trb: 0.44, mar: 0.37, box: 0.34, led: 0.141, arp: 0.244, pad: 0.134, ret: 0.244, sup: 0.316, dzw: 0.147, plu: 0.403, gra: 0.176, org: 0.45, fal: 0.559, las: 0.22, boo: 0.43, tor: 0.37, ufo: 0.24, rob: 0.27, rak: 0.28, boi: 0.4, bab: 0.23, mon: 0.16, bur: 0.526, hej: 0.47, wow: 0.4, aaa: 0.174, lal: 0.311, dub: 0.24, hah: 0.251, bbx: 0.5, kot: 0.293, pie: 0.227, zab: 0.31, bon: 0.472, cow: 0.619, sha: 0.355, rid: 0.485, trk: 0.362, gon: 0.383, trp: 0.402, sam: 0.428, reg: 0.647, mrs: 0.467, bgm: 0.275, bmg: 0.292, b8b: 0.308, brg: 0.638, bsz: 0.216, bor: 0.343, bko: 0.606, bdg: 0.25, bga: 0.34, bpu: 0.244, fle: 0.234, akr: 0.336, bjo: 0.374, sit: 0.264, har: 0.361, sak: 0.264, uku: 0.712, fun: 0.485, epi: 0.183, skr: 0.303, the: 0.16, gla: 0.115, rav: 0.505, trn: 0.422, vok: 0.21, syb: 0.256, sek: 0.186, snc: 0.128, krz: 0.204, lof: 0.153, syr: 0.384, hel: 0.305, aut: 0.454, scr: 0.367, pta: 0.084, mor: 0.512, mag: 0.331, tel: 0.181, kro: 0.271, swi: 0.258, lew: 0.41, kog: 0.36, owc: 0.36, mal: 0.24, duc: 0.19, bzz: 0.799, wie: 0.33, gwz: 0.148, poc: 0.463, zeg: 0.306, pop: 0.759, bmb: 0.753, fnk: 0.679, hou: 0.595, lat: 0.492, caj: 0.774, dar: 0.42, tar: 0.955, wio: 0.358, kla: 0.431, wal: 0.38, puz: 0.556, ksy: 0.452, kls: 0.351, hrm: 0.389, fpr: 0.378, oka: 0.408, wah: 0.441, wuh: 0.393, wec: 0.779, whe: 0.824, wwo: 0.404, wmm: 0.435, wwy: 0.513, wak: 0.421, wod: 0.444, wsm: 0.939, scb: 0.416, scd: 0.612, sct: 0.764, scw: 0.43, rdd: 0.741, rbb: 1.073, rlm: 0.348, rwu: 0.494, rbx: 0.554, rbp: 0.451, rkr: 0.689, rkk: 0.888 }/*END*/;
 const KEY = {};
 TILES.forEach((t, i) => { t.id = i + 1; t.g = GAIN[t.k] || 1; KEY[t.k] = t; t.ev = compile(t); t.bars = t.ev.length / 16; });
 function compile(t) { /* krok -> lista zdarzeń */
@@ -376,8 +390,10 @@ const ORDER = [
   ['bgu', 'bro', 'bfu', 'bsp', 'brg', 'bga', 'btu', 'bko', 'bsu', 'bel', 'boc', 'bac', 'bmo', 'bgm', 'bmg', 'b8b', 'bsz', 'bor', 'bdg', 'bpu'],
   ['pch', 'pme', 'gac', 'gel', 'str', 'trb', 'sak', 'epi', 'fun', 'gso', 'wio', 'kla', 'wal', 'puz', 'ksy', 'kls', 'hrm', 'fpr', 'oka', 'fle', 'skr', 'har', 'uku', 'piz', 'mar', 'box', 'akr', 'bjo', 'sit'],
   null,
-  ['syr', 'poc', 'mor', 'mag', 'boi', 'las', 'boo', 'tor', 'ufo', 'rak', 'rob', 'bab', 'mon', 'bur', 'hel', 'aut', 'scr', 'pta', 'zeg', 'tel'],
+  ['scb', 'scd', 'sct', 'scw', 'scr', 'syr', 'poc', 'mor', 'mag', 'boi', 'las', 'boo', 'tor', 'ufo', 'rak', 'rob', 'bab', 'mon', 'bur', 'hel', 'aut', 'pta', 'zeg', 'tel'],
   null,
+  null,
+  ['rdd', 'rbx', 'rlm', 'rbb', 'rbp', 'rwu', 'rkr', 'rkk', 'whe', 'wah', 'wuh', 'wec', 'wwo', 'wmm', 'wwy', 'wak', 'wod', 'wsm'],
 ];
 const byCat = c => { const all = TILES.filter(t => t.c === c), o = ORDER[c]; if (!o) return all; const at = k => { const i = o.indexOf(k); return i < 0 ? 99 : i; }; return all.slice().sort((x, y) => at(x.k) - at(y.k)); };
 KITS.forEach((k, i) => { k.song = complete(k.song, seeded(1234 + i)).song; });

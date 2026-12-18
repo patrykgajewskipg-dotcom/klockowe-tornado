@@ -44,3 +44,7 @@ ESC-50: Dataset for Environmental Sound Classification – K. J. Piczak (CC BY-N
 Nadal wytwarzane przez program (js/synth.js): subbas, robot, wiewiórki, didgeridoo,
 okrzyki „Hej!”, „Łał!”, beatbox, lew, małpka, duch oraz efekty z gier (laser, wybuch, ufo,
 moneta, rakieta, bąbelki, tornado, pociąg parowy).
+
+Robotyczne wokale (rdu, rba, rla, rwi, rbum, rcza, rpa, rbip, rbup, rjea, rhej, rjol, rok, rhaha) i skrecze (scrBaby, scrFwd, scrChirp, scrTrans, scrWik, scrBack):
+głos z syntezatora mowy Piper, model pl_PL mls_6892 (trenowany na Multilingual LibriSpeech, CC BY 4.0, openslr.org/94),
+przerobiony na robota (WORLD/pyworld) i na skrecze (ruch „płyty” policzony w Pythonie).

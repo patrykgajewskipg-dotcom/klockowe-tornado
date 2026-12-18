@@ -153,3 +153,5 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .hello2{position:absolute;left:50%;top:140px;transform:translateX(-50%);z-index:20;background:#ff9f1c;color:#04181f;font-size:34px;font-weight:800;padding:14px 30px;border-radius:40px;box-shadow:0 0 0 5px #04181f,0 10px 40px #0008;display:flex;gap:12px;align-items:center;animation:h2 2.2s ease-out forwards;pointer-events:none}
 .hello2 svg{width:40px;height:40px}
 @keyframes h2{0%{opacity:0;transform:translate(-50%,-20px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+
+#parent .ver{display:block;margin-top:10px;font-size:18px;opacity:.55}

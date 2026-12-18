@@ -292,10 +292,11 @@ function pads(now) {
   if (Object.keys(on).length) { if (!padSeen) { padSeen = true; parentNote(); legend(); } setMode(true); }
   for (const k of new Set([...BT.filter(Boolean)])) { const v = !!on[k]; if (v || src[k]) { setKey(k, v, now); src[k] = v; } else if (kb[k]) setKey(k, true, now); }
   for (const k of BT) if (k) { const v = !!on2[k]; if (v || P2.src[k]) { setKey2(k, v, now); P2.src[k] = v; } }
+  if (gp.length !== padN) { if (started && gp.length > padN && gp.length >= 2 && !P2.on) hello2(ic('hand') + ' Widzę 2 pady! Gracz 2: wciśnij A'); padN = gp.length; }
   if (P2.on && gp.length < 2) leave2();
   const w = Math.hypot(rx, ry) > .22; if (started && (w || wob)) { E.wobble(w ? rx : 0, w ? ry : 0); wob = w; wobX = w ? rx : 0; wobY = w ? ry : 0; }
 }
-let wobX = 0, wobY = 0, pads2 = [];
+let wobX = 0, wobY = 0, pads2 = [], padN = 0;
 
 /* ---------- drugi gracz: drugi pad ma własną ramkę (pomarańczową „2”) i własny klocek ---------- */
 const P2 = { on: false, F: { z: 'grid', r: 0, c: 0, p: 0 }, brush: 1, paint: null, held: {}, tm: {}, src: {}, lis: 0 };
@@ -546,7 +547,7 @@ function tutTick(now) {
 setInterval(() => tutTick(performance.now()), 150);
 
 /* ---------- start ---------- */
-function parentNote() { if (!$('parent')) return; $('parent').innerHTML = XBOX && !padSeen ? 'Dla rodzica: przytrzymaj przycisk ☰ i wybierz „Use game controls”,<br>a pad będzie sterował grą zamiast kursorem.' : ''; }
+function parentNote() { if (!$('parent')) return; $('parent').innerHTML = (XBOX && !padSeen ? 'Dla rodzica: przytrzymaj przycisk ☰ i wybierz „Use game controls”,<br>a pad będzie sterował grą zamiast kursorem.' : '') + '<small class="ver">wersja 18.12 · dwa pady</small>'; }
 function begin() {
   if (started) return; E.unlock(); started = true; $('splash').classList.add('out'); splashEnd = tt + .6; if (XBOX && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   const m = /[#&]s=([\w-]+)/.exec(location.hash), shared = m && L.decode(m[1]), old = store.get('now'), prev = old && L.decode(old);
