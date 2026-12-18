@@ -45,6 +45,8 @@ Nadal wytwarzane przez program (js/synth.js): subbas, robot, wiewiórki, didgeri
 okrzyki „Hej!”, „Łał!”, beatbox, lew, małpka, duch oraz efekty z gier (laser, wybuch, ufo,
 moneta, rakieta, bąbelki, tornado, pociąg parowy).
 
-Robotyczne wokale (rdu, rba, rla, rwi, rbum, rcza, rpa, rbip, rbup, rjea, rhej, rjol, rok, rhaha) i skrecze (scrBaby, scrFwd, scrChirp, scrTrans, scrWik, scrBack):
-głos z syntezatora mowy Piper, model pl_PL mls_6892 (trenowany na Multilingual LibriSpeech, CC BY 4.0, openslr.org/94),
-przerobiony na robota (WORLD/pyworld) i na skrecze (ruch „płyty” policzony w Pythonie).
+Roboty i płyta (rb1–rb7, rg1, rg2, vsc, vscR, vscH, vscL, vspin, vrew, vrewR): nagrania z biblioteki Sonic Pi
+(via github.com/adafruit/Adafruit-Sound-Samples), pochodzące z Freesound, licencja CC0: mehackit_robot1–7, glitch_robot1–2
+(hullum, freesound.org/s/415557, 415556), vinyl_scratch (hello_flowers, freesound.org/s/28681), vinyl_backspin (il112, 182316),
+vinyl_rewind (TasmanianPower, 162493). Odwrócone/przyspieszone tylko przez zmianę prędkości odtwarzania.
+Okrzyki spikera (aFight, aPerf, aWin, aRound, aTime): Kenney, Voiceover Pack: Fighter, kenney.nl, licencja CC0.
