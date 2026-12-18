@@ -1,0 +1,9 @@
+{
+ "name": "Mini Music Maker",
+ "short_name": "Muzyka",
+ "start_url": "./",
+ "display": "fullscreen",
+ "background_color": "#0a2f3b",
+ "theme_color": "#0a2f3b",
+ "lang": "pl"
+}

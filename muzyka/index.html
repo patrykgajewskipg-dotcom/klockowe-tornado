@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Mini Music Maker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1">
+<meta name="theme-color" content="#0a2f3b">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main id="stage" aria-label="Mini Music Maker – studio muzyczne">
+  <header id="top"><div id="logo"><canvas id="logoCv" width="132" height="104"></canvas><b>Mini<br>Music<br>Maker</b></div><div id="bar"></div></header>
+  <canvas id="mini" width="1584" height="30"></canvas>
+  <section id="screen">
+    <div id="heads"></div><canvas id="headCv" width="236" height="540"></canvas>
+    <div id="view"><canvas id="glow" width="792" height="270"></canvas><div id="lanes"></div><canvas id="spark" width="792" height="270"></canvas></div>
+  </section>
+  <nav id="tabs"></nav>
+  <section id="tray"></section>
+  <footer id="legend"></footer>
+  <div id="live" hidden></div>
+  <div id="ring"></div>
+  <div id="overlay" hidden></div>
+  <div id="splash"><canvas id="band" width="1500" height="430"></canvas><h1>Mini Music Maker</h1><div id="load"><i></i></div><button id="go" hidden><span class="pad a">A</span></button><p id="parent"></p></div>
+</main>
+<noscript>Ta aplikacja potrzebuje JavaScriptu.</noscript>
+<script src="js/synth.js"></script>
+<script src="js/library.js"></script>
+<script src="js/sounds.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/words.js"></script>
+<script src="js/voiceclips.js"></script>
+<script src="js/voicedata.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

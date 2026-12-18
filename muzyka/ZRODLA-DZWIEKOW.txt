@@ -1,0 +1,49 @@
+Mini Music Maker – skąd są dźwięki
+
+Wszystkie instrumenty akustyczne i elektryczne w folderze snd/ to prawdziwe nagrania
+z darmowych bibliotek. Zostały przycięte, wyrównane głośnością i zapisane jako Ogg Opus.
+
+Versilian Studios – VS Chamber Orchestra 2: Community Edition (CC0 1.0)
+  https://github.com/sgossner/VSCO-2-CE
+  smyczki (sekcja skrzypiec i wiolonczel), skrzypce, harfa, trąbka, tuba, flet,
+  marimba, dzwonki (glockenspiel), kotły, kontrabas pizzicato
+
+Versilian Studios – Versilian Community Sample Library (CC0 1.0)
+  https://github.com/sgossner/VCSL
+  saksofon tenorowy, wibrafon, syrena, gwizdek pociągu, ocean drum, fleksaton, dzwonki wietrzne, gong
+
+Karoryfer Samples – Emilyguitar (CC0 1.0)
+  https://github.com/sfzinstruments/karoryfer.emilyguitar
+  gitara elektryczna: czysta, rockowa (przester dodany w programie), solówka, tłumione struny
+
+Discord SFZ General MIDI Bank
+  https://github.com/sfzinstruments/Discord-SFZ-GM-Bank
+  pianino (Versilian Studios, CC0), e-pianino Rhodes (Jeff Learman, CC0),
+  gitara akustyczna Martin (Jeff Learman, CC0), gitara basowa Killer Bass (Karoryfer, CC0),
+  smyczki pizzicato (CC0), zestaw perkusyjny „Standard Kit” (zebrany przez kinwie
+  z darmowych źródeł; projekt dopuszcza wyłącznie licencje CC0 i CC-BY)
+
+Roland TR-808 – próbki Michaela Fischera (Technopolis, 1994), udostępnione za darmo
+  przez zbiór https://github.com/danigb/samples
+  stopa i werbel w rytmach hip-hop i trap
+
+FluidR3 GM – Frank Wen i współtwórcy (licencja MIT), z pakietu Ubuntu fluid-soundfont-gm
+  syntezatory (lead, polysynth, warm pad, charang, solo vox, synth brass, crystal, bowed glass),
+  basy syntezatorowe, organy Hammonda, chór „aah” i „ooh”, akordeon, banjo, sitar, kalimba,
+  gwizdanie, dzwonek telefonu, skrecz płyty
+
+ESC-50: Dataset for Environmental Sound Classification – K. J. Piczak (CC BY-NC 3.0)
+  https://github.com/karolpiczak/ESC-50 – fragmenty nagrań terenowych z Freesound.org
+  kotek, piesek, żaba, kurka, krówka, świnka, kogut, owieczka, pszczółka, ptaszki, śmiech,
+  zegar, burza, klakson, silnik, helikopter
+  numery nagrań w Freesound: 1791, 15689, 17124, 24524, 40730, 75726, 103416, 103428, 110011, 117250, 118964, 119161, 122616, 133895, 152912, 154926, 159609, 167571, 181035, 186938, 210571, 259169
+  Licencja nie pozwala na użycie komercyjne – do domowej zabawy jest w porządku.
+
+Lektor (folder voice/) – nagrania wygenerowane programem Piper (rhasspy, licencja MIT),
+  głos „pl mls_6892” wytrenowany na zbiorze Multilingual LibriSpeech (CC BY 4.0).
+  Jeśli przeglądarka ma naturalny polski głos (np. Edge: „Microsoft … Online (Natural)”),
+  aplikacja używa jego zamiast nagrań.
+
+Nadal wytwarzane przez program (js/synth.js): subbas, robot, wiewiórki, didgeridoo,
+okrzyki „Hej!”, „Łał!”, beatbox, lew, małpka, duch oraz efekty z gier (laser, wybuch, ufo,
+moneta, rakieta, bąbelki, tornado, pociąg parowy).
