@@ -4,7 +4,7 @@ W menu jest TEST XBOX i TEST ZASIĘGU (diagnostyka wydajności).
 
 Wersja u66 (płynność na Xbox Series S): budowanie chunków rozłożone na klatki z limitem czasu, bez zmian w rozgrywce i wyglądzie.
 Poprzednia wersja (sprzed u66) działa dalej pod adresem `.../klockowe-tornado/stara/` – natychmiastowy powrót bez wgrywania czegokolwiek.
-W repozytorium jest też znacznik `przed-u66` (stan sprzed zmian).
+Stan sprzed zmian w historii: commit `6b10b0d` (cofnięcie: `git revert 5c6e123`).
 
 
 ## Mini Music Maker
