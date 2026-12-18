@@ -382,7 +382,7 @@ const getChunk=(cx,cz)=>chunks.get(ck(cx,cz));
 function getBlock(x,y,z){if(y<0)return BEDROCK;if(y>=CH)return 0;
  const ch=chunks.get(ck(x>>4,z>>4));if(!ch)return -1;return ch.d[(y*CS+(z&15))*CS+(x&15)]}
 const dirtySet=new Set();
-function markDirty(ch){if(ch&&ch.d&&!ch.dirty){ch.dirty=true;dirtySet.add(ch)}}
+function markDirty(ch){if(ch&&ch.d){ch.mv=(ch.mv|0)+1;if(!ch.dirty){ch.dirty=true;dirtySet.add(ch)}}}
 var TCHK=[];
 function setBlock(x,y,z,id){if(y<=0||y>=CH)return false;const cx=x>>4,cz=z>>4;const ch=chunks.get(ck(cx,cz));if(!ch)return false;
  const lx=x&15,lz=z&15,i=(y*CS+lz)*CS+lx;if(ch.d[i]===id)return false;ch.d[i]=id;ch.mod=true;if(y>ch.maxY)ch.maxY=y;markDirty(ch);waterWake(x,y,z);
@@ -1077,18 +1077,20 @@ class Buf{constructor(n){this.n=0;this.max=n;this.pos=new Float32Array(n*12);thi
 const OB=new Buf(30000),TB=new Buf(8000),WB=new Buf(20000),LB=new Buf(8000);
 const FP=new Float32Array(12),FC=new Float32Array(12);
 var MESHB=0;
-function mkGPU(b){if(!b.n)return null;const nf=b.n,nv=nf*4,m={n:nf*6};
+const MKS={u16:new Uint16Array(0),c8:new Uint8Array(0),i16:new Uint16Array(0)};
+function mkS(k,T,n){if(MKS[k].length<n)MKS[k]=new T(Math.max(n,MKS[k].length*2|0));return MKS[k].subarray(0,n)}
+function mkGPU(b,old){if(!b.n){if(old)freeGPU(old);return null}const nf=b.n,nv=nf*4,m={n:nf*6};if(old&&old.bytes)MESHB-=old.bytes;
  let cmp=nv<=65535;
  if(cmp){const u=b.uv,c=b.col;for(let i=0,L=nf*8;i<L;i++){const v=u[i];if(!(v>=0&&v<=1)){cmp=false;break}}
   if(cmp)for(let i=0,L=nf*12;i<L;i++){const v=c[i];if(!(v>=0&&v<=1)){cmp=false;break}}}
- const mk=(tgt,data)=>{const o=gl.createBuffer();gl.bindBuffer(tgt,o);gl.bufferData(tgt,data,gl.STATIC_DRAW);return o};
- if(cmp){const u16=new Uint16Array(nf*8),c8=new Uint8Array(nv*4),i16=new Uint16Array(nf*6),U=b.uv,C=b.col,I=b.idx;
+ const mk=(tgt,data,ob)=>{const o=ob||gl.createBuffer();gl.bindBuffer(tgt,o);gl.bufferData(tgt,data,gl.STATIC_DRAW);return o};const O=old||{};
+ if(cmp){const u16=mkS('u16',Uint16Array,nf*8),c8=mkS('c8',Uint8Array,nv*4),i16=mkS('i16',Uint16Array,nf*6),U=b.uv,C=b.col,I=b.idx;
   for(let i=0,L=nf*8;i<L;i++)u16[i]=U[i]*65535+.5;
   for(let v=0;v<nv;v++){const k=v*3,o=v*4;c8[o]=C[k]*255+.5;c8[o+1]=C[k+1]*255+.5;c8[o+2]=C[k+2]*255+.5;c8[o+3]=255}
   for(let i=0,L=nf*6;i<L;i++)i16[i]=I[i];
-  m.pos=mk(gl.ARRAY_BUFFER,b.pos.subarray(0,nf*12));m.uv=mk(gl.ARRAY_BUFFER,u16);m.col=mk(gl.ARRAY_BUFFER,c8);m.idx=mk(gl.ELEMENT_ARRAY_BUFFER,i16);
+  m.pos=mk(gl.ARRAY_BUFFER,b.pos.subarray(0,nf*12),O.pos);m.uv=mk(gl.ARRAY_BUFFER,u16,O.uv);m.col=mk(gl.ARRAY_BUFFER,c8,O.col);m.idx=mk(gl.ELEMENT_ARRAY_BUFFER,i16,O.idx);
   m.cmp=true;m.it=gl.UNSIGNED_SHORT;m.bytes=nf*92}
- else{m.pos=mk(gl.ARRAY_BUFFER,b.pos.subarray(0,nf*12));m.uv=mk(gl.ARRAY_BUFFER,b.uv.subarray(0,nf*8));m.col=mk(gl.ARRAY_BUFFER,b.col.subarray(0,nf*12));m.idx=mk(gl.ELEMENT_ARRAY_BUFFER,b.idx.subarray(0,nf*6));
+ else{m.pos=mk(gl.ARRAY_BUFFER,b.pos.subarray(0,nf*12),O.pos);m.uv=mk(gl.ARRAY_BUFFER,b.uv.subarray(0,nf*8),O.uv);m.col=mk(gl.ARRAY_BUFFER,b.col.subarray(0,nf*12),O.col);m.idx=mk(gl.ELEMENT_ARRAY_BUFFER,b.idx.subarray(0,nf*6),O.idx);
   m.it=gl.UNSIGNED_INT;m.bytes=nf*152}
  MESHB+=m.bytes;return m}
 function freeGPU(m){if(!m)return;if(m.bytes)MESHB-=m.bytes;gl.deleteBuffer(m.pos);gl.deleteBuffer(m.uv);gl.deleteBuffer(m.col);gl.deleteBuffer(m.idx)}
@@ -1123,10 +1125,14 @@ function wuv(uv,F,wx,wy,wz){const u0=uv[0],vb=uv[1],u1=uv[2],vt=uv[5],dx=F.d[0],
  const bu=pmod(dx?wz:wx),bv=pmod(dy?wz:wy);
  for(let v=0;v<4;v++){const c=F.c[v],cu=dx?c[2]:c[0],cv=dy?c[2]:c[1];
   WUV[v*2]=u0+(bu+cu)/PHN*(u1-u0);WUV[v*2+1]=vb+(bv+cv)/PHN*(vt-vb)}return WUV}
-function meshChunk(ch){
- OB.n=0;TB.n=0;WB.n=0;LB.n=0;const lt=[];const d=ch.d,ox=ch.cx*CS,oz=ch.cz*CS;
- const solidAO=(x,y,z)=>{const id=getBlock(x,y,z);return id>0&&OPQ[id]?1:0};
- for(let y=1;y<=ch.maxY;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
+// u66: siatka chunka liczona warstwami Y. Ten sam wynik co dawniej; strumieniowanie może rozłożyć jeden chunk na kilka klatek.
+// Stara siatka zostaje na ekranie, dopóki nowa nie jest gotowa (bez migania).
+const AOT=(()=>{const T=[];for(let f=0;f<6;f++){const F=FACES[f],dx=F.d[0],dy=F.d[1];let a1,a2;if(dx){a1=1;a2=2}else if(dy){a1=0;a2=2}else{a1=0;a2=1}
+ const r=[];for(let v=0;v<4;v++){const c=F.c[v],o1=[0,0,0],o2=[0,0,0];o1[a1]=c[a1]*2-1;o2[a2]=c[a2]*2-1;r.push(o1[0],o1[1],o1[2],o2[0],o2[1],o2[2])}T.push(Int8Array.from(r))}return T})();
+const AOV=new Int8Array(4);
+function meshLayer(ch,y,lt){const d=ch.d,ox=ch.cx*CS,oz=ch.cz*CS;
+ const solidAO=(x,y,z)=>{const lx=x-ox,lz=z-oz;let id;if(lx>=0&&lx<CS&&lz>=0&&lz<CS&&y>=0&&y<CH)id=d[(y*CS+lz)*CS+lx];else id=getBlock(x,y,z);return id>0&&OPQ[id]?1:0};
+ for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){
   const id=d[(y*CS+z)*CS+x];if(!id)continue;const bd=B[id];const tr=bd.trans;
   if(bd.shape){shaped(bd,ox+x,y,oz+z);continue}
   for(let f=0;f<6;f++){const F=FACES[f],dx=F.d[0],dy=F.d[1],dz=F.d[2];
@@ -1144,19 +1150,27 @@ function meshChunk(ch){
       for(let a=0;a<2;a++)for(let b=0;b<2;b++){const q=getBlock(x0+a,y,z0+b);if(q>0&&OPQ[q])sh=1;sd+=cd(x0+a,z0+b)}
       FC[v*3]=sd/4;FC[v*3+1]=sh}}}
    else if(tr||bd.light){const s=bd.light?3:F.s;for(let v=0;v<12;v++)FC[v]=s}
-   else{const ao=[0,0,0,0];
-    for(let v=0;v<4;v++){const c=F.c[v];let s1,s2,cr;
-     // osie styczne
-     let a1,a2;if(dx){a1=1;a2=2}else if(dy){a1=0;a2=2}else{a1=0;a2=1}
-     const o1=[0,0,0],o2=[0,0,0];o1[a1]=c[a1]*2-1;o2[a2]=c[a2]*2-1;
-     const bx=wx+dx,by=y+dy,bz=wz+dz;
-     s1=solidAO(bx+o1[0],by+o1[1],bz+o1[2]);s2=solidAO(bx+o2[0],by+o2[1],bz+o2[2]);
-     cr=solidAO(bx+o1[0]+o2[0],by+o1[1]+o2[1],bz+o1[2]+o2[2]);
-     ao[v]=(s1&&s2)?0:3-(s1+s2+cr)}
-    for(let v=0;v<4;v++){const s=F.s*AOB[ao[v]];FC[v*3]=s;FC[v*3+1]=s;FC[v*3+2]=s}
-    flip=ao[0]+ao[2]<ao[1]+ao[3]}
+   else{const T6=AOT[f],bx=wx+dx,by=y+dy,bz=wz+dz;
+    for(let v=0;v<4;v++){const k=v*6,p=T6[k],q=T6[k+1],r=T6[k+2],u=T6[k+3],w=T6[k+4],e=T6[k+5];
+     const s1=solidAO(bx+p,by+q,bz+r),s2=solidAO(bx+u,by+w,bz+e),cr=solidAO(bx+p+u,by+q+w,bz+r+e);
+     AOV[v]=(s1&&s2)?0:3-(s1+s2+cr)}
+    for(let v=0;v<4;v++){const s=F.s*AOB[AOV[v]];FC[v*3]=s;FC[v*3+1]=s;FC[v*3+2]=s}
+    flip=AOV[0]+AOV[2]<AOV[1]+AOV[3]}
    (bd.lava?LB:bd.liquid?WB:tr?TB:OB).face(FP,(!tr&&!bd.liquid&&PHW.has(bd[F.k]))?wuv(UVC[id][F.k],F,wx,y,wz):UVC[id][F.k],FC,flip)}}
- freeGPU(ch.mesh);freeGPU(ch.tmesh);freeGPU(ch.wmesh);freeGPU(ch.lmesh);ch.mesh=mkGPU(OB);ch.tmesh=mkGPU(TB);ch.wmesh=mkGPU(WB);ch.lmesh=mkGPU(LB);ch.lt=lt;ch.dirty=false;dirtySet.delete(ch)}
+}
+function meshFinish(ch,lt){ch.mesh=mkGPU(OB,ch.mesh);ch.tmesh=mkGPU(TB,ch.tmesh);ch.wmesh=mkGPU(WB,ch.wmesh);ch.lmesh=mkGPU(LB,ch.lmesh);ch.lt=lt}
+const MJ={job:null};window.__MJ=MJ;
+function meshAbort(){const j=MJ.job;MJ.job=null;if(j&&j.ch&&chunks.get(j.ch.key)===j.ch)markDirty(j.ch)}
+function meshChunk(ch){if(MJ.job)meshAbort();
+ OB.n=0;TB.n=0;WB.n=0;LB.n=0;const lt=[];
+ for(let y=1;y<=ch.maxY;y++)meshLayer(ch,y,lt);
+ meshFinish(ch,lt);ch.dirty=false;dirtySet.delete(ch)}
+function meshStart(ch){if(MJ.job)meshAbort();OB.n=0;TB.n=0;WB.n=0;LB.n=0;ch.dirty=false;dirtySet.delete(ch);MJ.job={ch,y:1,lt:[]}}
+// zwraca true, gdy siatka jest gotowa (albo chunk zniknął); false = dokończy w następnej klatce
+function meshStep(deadline){const j=MJ.job;if(!j)return true;const ch=j.ch;
+ if(chunks.get(ch.key)!==ch||!ch.d){MJ.job=null;return true}
+ while(j.y<=ch.maxY){meshLayer(ch,j.y,j.lt);j.y++;if(j.y<=ch.maxY&&performance.now()>=deadline)return false}
+ meshFinish(ch,j.lt);MJ.job=null;return true}
 function dropChunk(ch){freeGPU(ch.mesh);freeGPU(ch.tmesh);freeGPU(ch.wmesh);freeGPU(ch.lmesh);ch.mesh=ch.tmesh=ch.wmesh=ch.lmesh=null;dirtySet.delete(ch)}
 
 // ---------- rysowanie siatek chunków ----------
@@ -1463,7 +1477,7 @@ class Tornado{
    const c=.1+a[i*4+3]*.12;g.col[i*4]=dc[0]*c*2;g.col[i*4+1]=dc[1]*c*2;g.col[i*4+2]=dc[2]*c*2;g.col[i*4+3]=.28*(1-uu*3)*vis*Math.min(1,.4+P*.6)}}
 }
 function upG(g){gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.bufferSubData(gl.ARRAY_BUFFER,0,g.pos);gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.bufferSubData(gl.ARRAY_BUFFER,0,g.col)}
-function drawG(g,ps,first,cnt){upG(g);gl.uniform1f(PP.u.sz,g.size);gl.uniform1f(PP.u.ps,ps);gl.uniform1f(PP.u.am,g.am==null?1:g.am);gl.uniform1f(PP.u.nf,g.nf||0);
+function drawG(g,ps,first,cnt){if(g.am===0)return;upG(g);gl.uniform1f(PP.u.sz,g.size);gl.uniform1f(PP.u.ps,ps);gl.uniform1f(PP.u.am,g.am==null?1:g.am);gl.uniform1f(PP.u.nf,g.nf||0);
  let l=gl.getAttribLocation(PP.p,'p');gl.bindBuffer(gl.ARRAY_BUFFER,g.pb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,0,0);
  l=gl.getAttribLocation(PP.p,'c');gl.bindBuffer(gl.ARRAY_BUFFER,g.cb);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,first||0,cnt===undefined?g.n:cnt)}
 function summon(x,z,o){if(tornadoes.length>=6)tornadoes.shift().free();const T=new Tornado(x,z,o);tornadoes.push(T);return T}
@@ -6688,7 +6702,8 @@ const K=n=>BID[n];
 // --- kolejka stawiania bloków (budowa „na oczach") ---
 const FQ=[];let FQi=0;
 function fq(x,y,z,id){if(y<2||y>=CH-1)return;FQ.push(x,y,z,id)}
-function funBuild(dt){let n=FQ.length-FQi>3000?1100:500;const R0=REB;REB=true;try{while(n-->0&&FQi<FQ.length){setBlock(FQ[FQi],FQ[FQi+1],FQ[FQi+2],FQ[FQi+3]);FQi+=4}}finally{REB=R0}if(FQi>=FQ.length&&FQ.length){FQ.length=0;FQi=0}}
+const FBD={carry:0,cap:4};
+function funBuild(dt){if(FQi>=FQ.length){FBD.carry=0;if(FQ.length){FQ.length=0;FQi=0}return}let n=(FQ.length-FQi>3000?1100:500)+FBD.carry;FBD.carry=0;const t0=performance.now();let k=0;const R0=REB;REB=true;try{while(n>0&&FQi<FQ.length){setBlock(FQ[FQi],FQ[FQi+1],FQ[FQi+2],FQ[FQi+3]);FQi+=4;n--;if((++k&31)===0&&performance.now()-t0>FBD.cap){FBD.carry=Math.min(n,8000);break}}}finally{REB=R0}if(FQi>=FQ.length&&FQ.length){FQ.length=0;FQi=0;FBD.carry=0}}
 // --- układ lokalny: u = w prawo, v = do przodu (zgodnie z kierunkiem patrzenia), y = w górę ---
 function mkFrame(pt,dirOv,dyDown){
  const yaw=player.yaw,fx=dirOv?dirOv[0]:Math.round(-Math.sin(yaw)),fz=dirOv?dirOv[1]:Math.round(-Math.cos(yaw)),rx=-fz,rz=fx;
@@ -7473,7 +7488,9 @@ let lampCi=0;
 function lampTick(){if(mode!=='game'||typeof CITY==='undefined')return;const on=dayF<.42,off=dayF>.6;if(!on&&!off)return;
  const pcx=Math.floor(player.x/CS),pcz=Math.floor(player.z/CS),list=[];for(let a=-3;a<=3;a++)for(let b=-3;b<=3;b++){const c=chunks.get(ck(pcx+a,pcz+b));if(c&&c.d)list.push(c)}
  if(!list.length)return;const c=list[(lampCi++)%list.length],d=c.d,G=BID.glow,O=BID.glow_off,L=BID.log,LB=BID.lampblock;const from=on?O:G,to=on?G:O;
- for(let y=2;y<CH-1;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const i=(y*CS+z)*CS+x;if(d[i]===from){const below=d[((y-1)*CS+z)*CS+x];if(on||below===L||below===BID.stonebrick||below===BID.cobble||below===BID.planks_dark){setBlock(c.cx*CS+x,y,c.cz*CS+z,to)}}}}
+ if(c.lampF===from&&c.lampV===c.mv)return;let hit=0;
+ for(let y=2;y<CH-1;y++)for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const i=(y*CS+z)*CS+x;if(d[i]===from){const below=d[((y-1)*CS+z)*CS+x];if(on||below===L||below===BID.stonebrick||below===BID.cobble||below===BID.planks_dark){setBlock(c.cx*CS+x,y,c.cz*CS+z,to);hit++}}}
+ if(!hit){c.lampF=from;c.lampV=c.mv}else c.lampF=null}
 setInterval(()=>{try{lampTick()}catch(e){}},260);
 // ---------- u17: dom na drzewie, kino, metro, port+statek, lotnisko+samolot, mecz piłkarski ----------
 const KK=(k,f)=>BID[k]!==undefined?BID[k]:BID[f||'stone'];
@@ -14091,7 +14108,8 @@ function lodSum(cx,cz,d,maxY){const G=new Int16Array(16),GI=new Uint16Array(16),
  const k=ck(cx,cz);LOD.sum.set(k,{G,GI,vk,vi,set});const t=LOD.tiles.get((cx>>2)+','+(cz>>2));if(t)t.dirty=true;
  if((cx&3)===0){const a=LOD.tiles.get(((cx>>2)-1)+','+(cz>>2));if(a)a.dirty=true}if((cx&3)===3){const a=LOD.tiles.get(((cx>>2)+1)+','+(cz>>2));if(a)a.dirty=true}
  if((cz&3)===0){const a=LOD.tiles.get((cx>>2)+','+((cz>>2)-1));if(a)a.dirty=true}if((cz&3)===3){const a=LOD.tiles.get((cx>>2)+','+((cz>>2)+1));if(a)a.dirty=true}}
-{const _d=dropChunk;dropChunk=function(ch){try{if(ch&&ch.d)lodSum(ch.cx,ch.cz,ch.d,ch.maxY||CH-1)}catch(e){}return _d.apply(this,arguments)}}
+{const _d=dropChunk;dropChunk=function(ch){try{if(ch&&ch.d)lodSumCh(ch)}catch(e){}return _d.apply(this,arguments)}}
+function lodSumCh(ch){if(!ch||!ch.d)return;if(ch.lsv!==undefined&&ch.lsv===ch.mv&&LOD.sum.has(ch.key))return;lodSum(ch.cx,ch.cz,ch.d,ch.maxY||CH-1);ch.lsv=ch.mv}
 function lodChunk(cx,cz){const k=ck(cx,cz);let s=LOD.sum.get(k);if(!s){const c=chunks.get(k);if(!c||!c.d)return null;lodSum(cx,cz,c.d,c.maxY||CH-1);s=LOD.sum.get(k)}return s}
 function lodGround(gx,gz){const s=lodChunk(gx>>2,gz>>2);return s?s.G[(gz&3)*4+(gx&3)]:null}
 function lodOcc(gx,gz,k){const s=lodChunk(gx>>2,gz>>2);if(!s)return false;const c=(gz&3)*4+(gx&3);return s.G[c]>=k*4+3||s.set.has((c<<6)|k)}
@@ -14133,7 +14151,7 @@ function drawFar(){if(!lodActive()){return}
 // adaptacja do wydajności
 function lodAdapt(dt){LOD.t+=dt;if(LOD.t<1)return;LOD.t=0;if(!playing0())return;
  // zmienione (np. budowane) chunki poza zasięgiem: odśwież podsumowanie, żeby daleki widok pokazywał stan faktyczny
- for(const ch of chunks.values()){if(ch.d&&ch.dirty&&!lodInside(ch.cx,ch.cz)&&(!ch.lodT||performance.now()-ch.lodT>1500)){ch.lodT=performance.now();lodSum(ch.cx,ch.cz,ch.d,ch.maxY||CH-1)}}
+ for(const ch of chunks.values()){if(ch.d&&ch.dirty&&!lodInside(ch.cx,ch.cz)&&(!ch.lodT||performance.now()-ch.lodT>1500)){ch.lodT=performance.now();lodSumCh(ch)}}
  if(fps<24){LOD.fl++;LOD.fh=0}else if(fps>52){LOD.fh++;LOD.fl=0}else{LOD.fl=0;LOD.fh=0}
  if(LOD.fl>=3&&LOD.R>settings.rd+3){LOD.R=Math.max(settings.rd+3,LOD.R-2);LOD.fl=0;updateFog()}
  else if(LOD.fh>=10&&LOD.R<LOD.max){LOD.R=Math.min(LOD.max,LOD.R+1);LOD.fh=0;updateFog()}
@@ -15473,7 +15491,7 @@ window.megaGiantColl=function(playing){if(!playing||typeof mobs==='undefined')re
 // ---- pętla ----
 let _pT=0,_hudT=0,_pad=[],_rawT=performance.now(),_fps=60,_fa=0,_fn=0;
 window.megaUpdate=function(dt,t,playing){
- if(MEGA&&playing){M.mk=(M.mk||0)+dt;if(M.mk>.4){M.mk=0;const pcx=Math.floor(player.x/CS),pcz=Math.floor(player.z/CS),R2=(settings.rd+1)*(settings.rd+1);for(const c of chunks.values()){if(c.mesh||c._mk||dirtySet.has(c))continue;const dx=c.cx-pcx,dz=c.cz-pcz;if(dx*dx+dz*dz<=R2){c._mk=1;markDirty(c)}}}}
+ if(MEGA&&playing){M.mk=(M.mk||0)+dt;if(M.mk>.4){M.mk=0;const pcx=Math.floor(player.x/CS),pcz=Math.floor(player.z/CS),R2=(settings.rd+1)*(settings.rd+1);for(const c of chunks.values()){if(c.mesh||c._mk||dirtySet.has(c)||(MJ.job&&MJ.job.ch===c))continue;const dx=c.cx-pcx,dz=c.cz-pcz;if(dx*dx+dz*dz<=R2){c._mk=1;markDirty(c)}}}}
  if(MEGA&&playing&&settings.rd<8){settings.rd=8;try{updateFog();const r=$('sRd');if(r)r.value=8;const v=$('vRd');if(v)v.textContent=8}catch(e){}}
  const nowR=performance.now(),rd=(nowR-_rawT)/1000;_rawT=nowR;_fa+=rd;_fn++;if(_fa>.5){_fps=_fn/_fa;_fa=0;_fn=0}
  if(!UI)return;
@@ -15623,13 +15641,26 @@ window.__perfToggle=toggle;
 
 // ---- streaming chunków bez alokacji w każdej klatce (ten sam budżet i kolejność: najbliższe najpierw) ----
 streamWork=function(budget){
- const t0=performance.now(),boot=chunks.size<40,bud=boot?budget*3:3.5;let g=0,m=0;
- while(genQ.length&&g<(boot?3:1)&&performance.now()-t0<bud*.6){const [,cx,cz]=genQ.pop();if(!chunks.has(ck(cx,cz))){markDirty(genChunk(cx,cz));g++}}
- if(dirtySet.size){const P=pcs();const lim=boot?99:2;
-  while(m<lim&&(m<1||performance.now()-t0<=bud)){
-   let best=null,bd=1e18;
-   for(const c of dirtySet){if(!meshable(c))continue;let d=1e18;for(let i=0;i<P.length;i++){const dx=c.cx+.5-(P[i][0]+.5),dz=c.cz+.5-(P[i][1]+.5),q=dx*dx+dz*dz;if(q<d)d=q}if(d<bd){bd=d;best=c}}
-   if(!best)break;meshChunk(best);m++;if(dirtySet.has(best))break}}};
+ // u66: kolejka zadań z limitem czasu. Start świata (mało chunków) jak dotąd szybciej; w grze 3 ms + do 3 ms przy zaległościach.
+ const t0=performance.now(),boot=chunks.size<40,P=pcs(),R=crd(),RR=R*R+1;
+ let near=0;for(const c of dirtySet){if(!c.d)continue;for(let i=0;i<P.length;i++){const dx=c.cx-P[i][0],dz=c.cz-P[i][1];if(dx*dx+dz*dz<=RR){near++;break}}}
+ near+=Math.min(genQ.length,40);
+ const bud=boot?budget*3:Math.min(6,3+near*.08);SW.bud=bud;SW.near=near;const dl=t0+bud;let jobs=0;
+ if(MJ.job){jobs++;if(!meshStep(dl))return}
+ let cand=null;
+ const build=()=>{const C=SW.c;C.length=0;for(const c of dirtySet){if(!c.d)continue;let dmin=1e18;for(let i=0;i<P.length;i++){const dx=c.cx-P[i][0],dz=c.cz-P[i][1],q=dx*dx+dz*dz;if(q<dmin)dmin=q}
+   if(dmin>RR)continue;if(!getChunk(c.cx+1,c.cz)||!getChunk(c.cx-1,c.cz)||!getChunk(c.cx,c.cz+1)||!getChunk(c.cx,c.cz-1))continue;C.push(dmin,c)}return C};
+ while(true){const now=performance.now();if(jobs&&now>=dl)break;
+  if(!cand)cand=build();
+  let bi=-1,bd=1e18;for(let i=0;i<cand.length;i+=2){const c=cand[i+1];if(c&&cand[i]<bd&&c.dirty){bd=cand[i];bi=i}}
+  while(genQ.length&&chunks.has(ck(genQ[genQ.length-1][1],genQ[genQ.length-1][2])))genQ.pop();
+  const gq=genQ.length?genQ[genQ.length-1]:null;
+  if(gq&&(bi<0||gq[0]<=bd)){
+   if(jobs&&now+SW.g>dl)break;
+   genQ.pop();const g0=performance.now();markDirty(genChunk(gq[1],gq[2]));SW.g=SW.g*.8+(performance.now()-g0)*.2;jobs++;cand=null;continue}
+  if(bi<0)break;
+  const c=cand[bi+1];cand[bi+1]=null;jobs++;meshStart(c);if(!meshStep(dl))return}};
+const SW={g:2.5,bud:0,near:0,c:[]};window.__SW=SW;
 
 
 window.megaH=megaH;window.megaSpawn=megaSpawn;window.megaFar=megaFar;window.megaIntro=megaIntro;window.megaFog=megaFog;window.megaGiantColl=megaGiantColl;window.FAR_=FAR;window.__fm=()=>FM;
@@ -15717,7 +15748,7 @@ function unhook(){for(const n of Object.keys(BN.t)){try{const w=window['__hk_'+n
 function hookGL(){if(BN.glhook)return;BN.glhook=true;const de=gl.drawElements.bind(gl),da=gl.drawArrays.bind(gl);
  gl.drawElements=function(m,c,t,o){BN.dc++;BN.tri+=(c/3)|0;return de(m,c,t,o)};
  gl.drawArrays=function(m,f,c){BN.dc++;BN.tri+=m===4?((c/3)|0):(m===5||m===6)?Math.max(0,c-2):0;return da(m,f,c)}}
-const HOOKS=['frame','renderPass','drawMobs','drawFar','updateMobs','updateDebris','streamWork','meshChunk','genChunk','lodAdapt','lodWork','explodeAt','funTick','musTick'];
+const HOOKS=['frame','renderPass','drawMobs','drawFar','updateMobs','updateDebris','streamWork','meshChunk','meshStep','meshFinish','genChunk','lodAdapt','lodWork','explodeAt','funTick','funBuild','musTick'];
 
 // ---------- scenariusze ----------
 const P_=()=>player;
@@ -15842,6 +15873,9 @@ async function loop(){
    if(mode!=='game')setMode('game');
    if(BN.smpRes){(R.sm||(R.sm=[])).push(BN.smpRes);BN.lastRender=BN.smpRes.lost?'UTRATA KONTEKSTU':BN.smpRes.black?'CZARNY!':BN.smpRes.skip?'?':'OK';BN.smpRes=null}
    const dt=now-last;last=now;R.ft.push(dt);fr++;
+   {const fj=BN.t.frame?BN.t.frame.s:0,hp=heapMB();if(R.lfPrev){const js=fj-R.lfPrev.fj;if(dt>100){const top=[];for(const k of Object.keys(BN.t)){if(k==='frame')continue;const a=(R.lfPrev.h[k]||0),b2=BN.t[k].s-a;if(b2>3)top.push(k+' '+b2.toFixed(0))}
+    const hd=(R.lfPrev.hp!=null&&hp!=null)?+(R.lfPrev.hp-hp).toFixed(1):null;(R.lf||(R.lf=[])).push({ms:Math.round(dt),js:Math.round(js),out:Math.round(dt-js),hd,top:top.join(', ')})}}
+    const h={};for(const k of Object.keys(BN.t))h[k]=BN.t[k].s;R.lfPrev={fj,hp,h}}
    try{s.tick((now-tS)/1000,dt/1000,fr)}catch(e){R.tickErr=String(e).slice(0,80)}
    {const dn=(now-tS)/1000/s.d,k=R.smReq||0;if(k<3&&dn>=[.3,.65,.95][k]){R.smReq=k+1;BN.smp=true}}
    if(fr%20===0){const v=vis();if(v>=0){R.vis+=v;R.visN++}R.cs=(R.cs||0)+chunks.size;R.cn=(R.cn||0)+1}
@@ -15853,6 +15887,7 @@ async function loop(){
   {const sm=(R.sm||[]).filter(x=>!x.err&&!x.skip);const lost=(R.sm||[]).some(x=>x.lost);let st='BRAK DANYCH';
    if(lost)st='BAD:utrata kontekstu WebGL';else if(sm.length){const nb=sm.filter(x=>x.black).length;st=nb>=Math.ceil(sm.length/2)?'BAD:czarny obraz (średnia jasność '+Math.min(...sm.map(x=>x.mean))+'/255)':'OK'}
    R.render=st;R.lum=sm.map(x=>x.mean);R.rows=sm.length?sm[sm.length-1].rows:null;const th=[...sm].reverse().find(x=>x.th);R.th=th?th.th:null}
+  R.lfList=(R.lf||[]).slice(0,6);R.lfN=(R.lf||[]).length;R.lfJS=(R.lf||[]).filter(x=>x.js>=x.ms*.6).length;R.lfGC=(R.lf||[]).filter(x=>x.js<x.ms*.6&&x.hd!=null&&x.hd>=1).length;R.lfOut=R.lfN-R.lfJS-R.lfGC;R.lf=null;R.lfPrev=null;
   R.chunks=chunks.size;R.mobs=mobs.length;R.tor=tornadoes.length;R.res=cv.width+'x'+cv.height;R.errs=BN.errs-e0;
   R.hooks={};for(const k of Object.keys(BN.t)){const a=snap0[k]||{s:0,c:0,m:0},b=BN.t[k];R.hooks[k]={ms:+((b.s-a.s)/Math.max(1,fr)).toFixed(3),max:+b.m.toFixed(1),calls:b.c-a.c}}
   try{R.glErr=gl.getError()}catch(e){R.glErr=-1}
@@ -15866,7 +15901,7 @@ async function loop(){
 
 function summ(R){
  const ft=R.ft,fr=Math.max(1,R.fr),el=Math.max(1,R.el||1),avg=el/fr,p99=pct(ft,.99),worst=Math.max(0,...ft),jsFrac=(R.jsTot||0)/el;
- const o={n:R.n,sec:R.d,frames:R.fr,fps:+(R.fr/(el/1000)).toFixed(1),avgMs:+avg.toFixed(1),low1:+(1000/Math.max(p99,1)).toFixed(1),p99:+p99.toFixed(1),worst:+worst.toFixed(0),
+ const o={n:R.n,sec:R.d,frames:R.fr,fps:+(R.fr/(el/1000)).toFixed(1),avgMs:+avg.toFixed(1),low1:+(1000/Math.max(p99,1)).toFixed(1),p99:+p99.toFixed(1),worst:+worst.toFixed(0),lfN:R.lfN||0,lfJS:R.lfJS||0,lfGC:R.lfGC||0,lfOut:R.lfOut||0,lfList:R.lfList||[],
   s33:ft.filter(x=>x>33.4).length,s50:ft.filter(x=>x>50).length,s100:ft.filter(x=>x>100).length,
   dc:Math.round(R.dcs),tri:Math.round(R.tris/1000),chunks:R.chunks,vis:R.visN?Math.round(R.vis/R.visN):-1,mobs:R.mobs,tor:R.tor,res:R.res,rd:R.rd,lod:R.lod,
   jsFrac:+Math.min(1,jsFrac).toFixed(2),heap0:R.heap0,heap1:R.heap1,hs:R.hs,errs:R.errs,glErr:R.glErr,ctx:R.ctx,hooks:R.hooks,env:R.env,grp:R.grp,rep:R.rep,rd0:R.rd0,rdEnd:R.rd,auto:R.auto,stable:R.stable,chAvg:R.cn?Math.round(R.cs/R.cn):R.chunks,mobs0:R.mobs,settle:R.settle,render:R.render.startsWith('BAD')?'BAD':R.render,renderTxt:R.render,lum:R.lum,rows:R.rows,th:R.th};
@@ -15917,7 +15952,7 @@ function reportRange(){
 function top(h,k){return Object.entries(h).filter(([n])=>n!=='frame').sort((a,b)=>b[1].ms-a[1].ms).slice(0,k)}
 function report(){
  const RA=BN.res,R=RA.filter(r=>r.render!=='BAD'),L=[];const dur=((performance.now()-BN.t0)/1000).toFixed(0);
- L.push('=== RAPORT TEST XBOX – Klockowe Tornado ===');
+ L.push('=== RAPORT TEST XBOX – Klockowe Tornado (wersja u66) ===');
  L.push('Zakończono: '+(BN.done?'tak':'NIE (przerwany)')+', czas '+dur+' s'+(BN.ctxLost?'  !!! UTRATA KONTEKSTU WEBGL !!!':''));
  let ver='?',rend='?';try{const x=gl.getExtension('WEBGL_debug_renderer_info');if(x)rend=gl.getParameter(x.UNMASKED_RENDERER_WEBGL)}catch(e){}
  L.push('[ZMIERZONE] UA: '+navigator.userAgent.slice(0,110));
@@ -15946,6 +15981,8 @@ function report(){
  L.push('');L.push('Rozgrzewka przed pomiarem (s, do ustabilizowania klatek): '+RA.map(r=>r.n.slice(0,14)+' '+(r.settle!=null?r.settle:'?')).join('; '));
  L.push('');L.push('--- Poprawność renderowania (odczyt pikseli sceny 3D, 3 próbki na scenariusz) ---');for(const r of RA)L.push(r.n+': '+(r.renderTxt||'?')+(r.lum&&r.lum.length?'; jasność próbek '+r.lum.join('/')+' (0–255); rzędy '+(r.rows||[]).join(','):'')+'; kontekst '+(r.ctx?'UTRACONY':'ok')+'; glError '+(r.glErr||0));
  L.push('');L.push('--- Otoczenie (pora dnia / jasność nieba / mgła / komunikaty „undefined”) ---');for(const r of RA)if(r.env)L.push(r.n+': tod '+r.env.tod+', dzień '+r.env.sun+', mgła '+r.env.fog+', ustaw. '+r.env.day+', kamera y '+r.env.y+', „undefined” łącznie '+r.env.und);if(BN.undef&&BN.undef.ex.length)for(const e of BN.undef.ex)L.push('  źródło „undefined”: '+e);
+ L.push('');L.push('--- Zamrożenia > 100 ms (diagnostyka u66) ---');L.push('Klasa: JS = kod gry zajął >=60% klatki; GC? = sterta JS spadła o >=1 MB w tej klatce (wskazówka na odśmiecanie, nie dowód); POZA JS = czas poza kodem gry (GPU, przeglądarka, inne zadania).');
+ {let any=false;for(const r of RA){if(!r.lfN)continue;any=true;L.push(r.n+': '+r.lfN+' zamrożeń (JS '+r.lfJS+', GC? '+r.lfGC+', POZA JS '+r.lfOut+')');for(const x of r.lfList)L.push('   '+x.ms+' ms: JS gry '+x.js+' ms, poza JS '+x.out+' ms, sterta '+(x.hd==null?'?':(x.hd>=0?'spadła o '+x.hd:'wzrosła o '+(-x.hd))+' MB')+(x.top?' | '+x.top:''))}if(!any)L.push('brak klatek dłuższych niż 100 ms')}
  L.push('');L.push('--- Pamięć (test wytrzymałości) ---');L.push(memLine);
  const lonA=R.find(r=>/LOD wł/.test(r.n)),lonB=R.find(r=>/LOD wył/.test(r.n));
  if(lonA&&lonB){L.push('');L.push('--- LOD: A/B ---');L.push('LOD wł.: '+lonA.fps+' FPS (1%low '+lonA.low1+'), '+lonA.dc+' draw, '+lonA.tri+'k tr;  LOD wył.: '+lonB.fps+' FPS (1%low '+lonB.low1+'), '+lonB.dc+' draw, '+lonB.tri+'k tr  → koszt LOD ≈ '+(lonB.fps-lonA.fps).toFixed(1)+' FPS')}
