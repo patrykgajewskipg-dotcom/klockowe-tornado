@@ -47,7 +47,7 @@ const TILES = [
   T(2, 'str', 'Smyczki', [['strings', 55, '0v:16'], ['strings', 43, '0c0:16,8']], { rv: .28 }),
   T(2, 'piz', 'Skubane', [['pizz', 60, '0c0:1 2c1:1,7 4c2:1 6c1:1,7 8c3:1 10c2:1,7 12c1:1 14c2:1,7 16c3:1 18c2:1,7 20c1:1 22c2:1,7 24c0:1 28c0:1 30c2:1,8']], { rv: .25 }),
   T(2, 'trb', 'Trąbki', [['brass', 58, '0v:2 3v:1,8 6v:3 16v:1 18v:1,8 20v:2 26v:2,8 28v:4']], { rv: .2 }),
-  T(2, 'mar', 'Ksylofon', [['marimba', 65, '0c0:1 2c2:1 3c1:1,7 4c3:1 6c2:1 8c1:1 10c3:1 11c2:1,7 12c4:1 14c2:1']], { rv: .16 }),
+  T(2, 'mar', 'Marimba', [['marimba', 65, '0c0:1 2c2:1 3c1:1,7 4c3:1 6c2:1 8c1:1 10c3:1 11c2:1,7 12c4:1 14c2:1']], { rv: .16 }),
   T(2, 'box', 'Pozytywka', [['musicbox', 76, '0c2:2 4c0:2,8 6c1:2 8c3:4 12c2:2,8 14c1:2,8 16c0:2 18c1:2,8 20c2:4 24c3:2 26c4:2,8 28c2:4']], { rv: .35, dl: .1 }),
 
   T(3, 'led', 'Lead', [['lead', 64, '0c0:3 3c2:3 6c3:2 8c2:4 12c1:2 14c0:2 16c3:3 19c2:3 22c1:2 24c2:6']], { rv: .15, dl: .25 }),
@@ -148,9 +148,27 @@ const TILES = [
   T(5, 'bzz', 'Pszczółka', [['bzz', 'x...............']], { rv: .1, ch: 1 }),
   T(5, 'wie', 'Wiewiórki', [['munk', 72, '0c0:2 2c1:1 3c2:1 4c2:2 6c1:2 8c3:2 10c2:2 12c1:3 16c2:1 17c2:1 18c3:2 20c2:2 22c1:2 24c0:4']], { rv: .18 }),
   T(5, 'gwz', 'Gwizdanie', [['whist', 76, '0c0:3 3c1:1 4c2:3 8c1:2 10c0:2 12c2:3 16c3:3 19c2:1 20c1:3 24c0:6']], { rv: .3, dl: .1 }),
+  /* nowe rytmy i prawdziwe instrumenty (grudzień) */
+  T(0, 'pop', 'Rytm pop', [['kick', 'x.......x.x.....'], ['snare', '....x.......x...'], ['clap', '....x.......x...'], ['hat', 'x.x.x.x.x.x.x.x.']], { rv: .08 }),
+  T(0, 'bmb', 'Rytm boom-bap', [['kick', 'x.......x.x.....x.......x...x...'], ['snare', '....x.......x.......x.......x...'], ['hat', 'x.x.x.x.x.x.x.x.x.x.x.xxx.x.x.x.']], { rv: .07 }),
+  T(0, 'fnk', 'Rytm funky', [['kick', 'x.........x.x...x.........x.....'], ['snare', '....x..o.o..x.......x..o.o..x...'], ['hat', 'xoxoxoxoxoxoxoxoxoxoxoxoxoxoxoxo']], { rv: .06 }),
+  T(0, 'hou', 'Rytm house', [['kick', 'x...x...x...x...'], ['clap', '....x.......x...'], ['hatO', '..x...x...x...x.'], ['hat', 'xx.xxx.xxx.xxx.x']], { rv: .1 }),
+  T(0, 'lat', 'Rytm latino', [['conga', 'x..x..x...x..x..'], ['congaM', '..x....x..x....x'], ['clv', 'x..x..x...x.x...'], ['shaker', 'o.o.o.o.o.o.o.o.']], { rv: .12 }),
+  T(0, 'caj', 'Rytm cajon', [['cajB', 'x.....x...x.....'], ['cajS', '....x.......x..o'], ['shaker', 'o.o.o.o.o.o.o.o.']], { rv: .1 }),
+  T(0, 'dar', 'Darbuka', [['darb', 'x..x..x.x...x.o.']], { rv: .1 }),
+  T(0, 'tar', 'Tarka', [['guiro', 'x...x...x.x.x...']], { rv: .1 }),
+  T(2, 'wio', 'Wiolonczele', [['cello', 48, '0c0:8 8c2:8 16c1:8 24c0:8'], ['cello', 36, '0c0:16,7 16c0:16,7']], { rv: .26 }),
+  T(2, 'kla', 'Klarnet', [['clarinet', 64, '0c0:2 2c1:2,8 4c2:4 8c1:2 10c0:2,8 12c2:4 16c3:3 19c2:1 20c1:4 24c0:8']], { rv: .2, dl: .06 }),
+  T(2, 'wal', 'Waltornie', [['horn', 53, '0v:8 8v:8,8 16v:8 24v:8,8']], { rv: .3 }),
+  T(2, 'puz', 'Puzon', [['trombone', 46, '0c0:3 4c0:2,8 6c2:2 8c1:4 16c0:3 20c2:2,8 22c1:2 24c0:6']], { rv: .2 }),
+  T(2, 'ksy', 'Ksylofon', [['xylo', 79, '0c0:1 2c2:1 4c3:1 6c2:1 8c1:1 10c2:1 12c0:2 16c0:1 18c2:1 20c3:1 22c2:1 24c1:2 28c0:2']], { rv: .2 }),
+  T(2, 'kls', 'Klawesyn', [['harpsi', 55, '0c0:2 2c1:2 4c2:2 6c3:2 8c2:2 10c1:2 12c0:4'], ['harpsi', 43, '0c0:8 8c2:8']], { rv: .18 }),
+  T(2, 'hrm', 'Harmonijka', [['harmon', 67, '0v:3 4v:2,8 6v:2 8v:4 12c0:2 14c1:2 16v:3 20v:2,8 22v:2 24c2:4 28c0:4']], { rv: .14 }),
+  T(2, 'fpr', 'Flet prosty', [['recorder', 79, '0p0:2 2p1:2 4p2:4 8p3:2 10p2:2 12p1:4 16p2:2 18p3:2 20p4:4 24p2:2 26p1:2 28p0:4']], { rv: .24 }),
+  T(2, 'oka', 'Okaryna', [['ocarina', 72, '0c0:4 4c1:2 6c2:2 8c1:8 16c2:4 20c1:2 22c0:2 24c0:8']], { rv: .3, dl: .06 }),
 ];
 /* głośności wyrównane pomiarem */
-const GAIN = /*GAIN*/{ kick: 0.806, snare: 0.72, clap: 1.016, hat: 0.342, crash: 0.279, toms: 0.416, tamb: 0.202, rock: 0.746, hip: 0.454, disco: 0.634, bel: 0.336, bgu: 0.454, bsu: 0.24, boc: 0.314, bac: 0.285, bmo: 0.199, bro: 0.352, bfu: 0.422, btu: 0.489, bsp: 0.678, pch: 0.263, pme: 0.314, gac: 0.367, gel: 0.198, gso: 0.197, str: 0.201, piz: 0.943, trb: 0.44, mar: 0.37, box: 0.34, led: 0.141, arp: 0.244, pad: 0.134, ret: 0.244, sup: 0.316, dzw: 0.147, plu: 0.403, gra: 0.176, org: 0.45, fal: 0.559, las: 0.22, boo: 0.43, tor: 0.37, ufo: 0.24, rob: 0.27, rak: 0.28, boi: 0.4, bab: 0.23, mon: 0.16, bur: 0.526, hej: 0.47, wow: 0.4, aaa: 0.174, lal: 0.311, dub: 0.24, hah: 0.251, bbx: 0.5, kot: 0.293, pie: 0.227, zab: 0.31, bon: 0.472, cow: 0.619, sha: 0.355, rid: 0.485, trk: 0.362, gon: 0.383, trp: 0.402, sam: 0.428, reg: 0.647, mrs: 0.467, bgm: 0.275, bmg: 0.292, b8b: 0.308, brg: 0.638, bsz: 0.216, bor: 0.343, bko: 0.606, bdg: 0.25, bga: 0.34, bpu: 0.244, fle: 0.234, akr: 0.336, bjo: 0.374, sit: 0.264, har: 0.361, sak: 0.264, uku: 0.712, fun: 0.485, epi: 0.183, skr: 0.303, the: 0.16, gla: 0.115, rav: 0.505, trn: 0.422, vok: 0.21, syb: 0.256, sek: 0.186, snc: 0.128, krz: 0.204, lof: 0.153, syr: 0.384, hel: 0.305, aut: 0.454, scr: 0.367, pta: 0.084, mor: 0.512, mag: 0.331, tel: 0.181, kro: 0.271, swi: 0.258, lew: 0.41, kog: 0.36, owc: 0.36, mal: 0.24, duc: 0.19, bzz: 0.799, wie: 0.33, gwz: 0.148, poc: 0.463, zeg: 0.306 }/*END*/;
+const GAIN = /*GAIN*/{ kick: 0.806, snare: 0.72, clap: 1.016, hat: 0.342, crash: 0.279, toms: 0.416, tamb: 0.202, rock: 0.746, hip: 0.454, disco: 0.634, bel: 0.336, bgu: 0.454, bsu: 0.24, boc: 0.314, bac: 0.285, bmo: 0.199, bro: 0.352, bfu: 0.422, btu: 0.489, bsp: 0.678, pch: 0.263, pme: 0.314, gac: 0.367, gel: 0.198, gso: 0.197, str: 0.201, piz: 0.943, trb: 0.44, mar: 0.37, box: 0.34, led: 0.141, arp: 0.244, pad: 0.134, ret: 0.244, sup: 0.316, dzw: 0.147, plu: 0.403, gra: 0.176, org: 0.45, fal: 0.559, las: 0.22, boo: 0.43, tor: 0.37, ufo: 0.24, rob: 0.27, rak: 0.28, boi: 0.4, bab: 0.23, mon: 0.16, bur: 0.526, hej: 0.47, wow: 0.4, aaa: 0.174, lal: 0.311, dub: 0.24, hah: 0.251, bbx: 0.5, kot: 0.293, pie: 0.227, zab: 0.31, bon: 0.472, cow: 0.619, sha: 0.355, rid: 0.485, trk: 0.362, gon: 0.383, trp: 0.402, sam: 0.428, reg: 0.647, mrs: 0.467, bgm: 0.275, bmg: 0.292, b8b: 0.308, brg: 0.638, bsz: 0.216, bor: 0.343, bko: 0.606, bdg: 0.25, bga: 0.34, bpu: 0.244, fle: 0.234, akr: 0.336, bjo: 0.374, sit: 0.264, har: 0.361, sak: 0.264, uku: 0.712, fun: 0.485, epi: 0.183, skr: 0.303, the: 0.16, gla: 0.115, rav: 0.505, trn: 0.422, vok: 0.21, syb: 0.256, sek: 0.186, snc: 0.128, krz: 0.204, lof: 0.153, syr: 0.384, hel: 0.305, aut: 0.454, scr: 0.367, pta: 0.084, mor: 0.512, mag: 0.331, tel: 0.181, kro: 0.271, swi: 0.258, lew: 0.41, kog: 0.36, owc: 0.36, mal: 0.24, duc: 0.19, bzz: 0.799, wie: 0.33, gwz: 0.148, poc: 0.463, zeg: 0.306, pop: 0.759, bmb: 0.753, fnk: 0.679, hou: 0.595, lat: 0.492, caj: 0.774, dar: 0.42, tar: 0.955, wio: 0.358, kla: 0.431, wal: 0.38, puz: 0.556, ksy: 0.452, kls: 0.351, hrm: 0.389, fpr: 0.378, oka: 0.408 }/*END*/;
 const KEY = {};
 TILES.forEach((t, i) => { t.id = i + 1; t.g = GAIN[t.k] || 1; KEY[t.k] = t; t.ev = compile(t); t.bars = t.ev.length / 16; });
 function compile(t) { /* krok -> lista zdarzeń */
@@ -214,7 +232,7 @@ function notes(e, mood, bar) {
 }
 
 /* ===== UTWÓR ===== */
-const ROWS = 12, OLD_ROWS = 6, BARS = 128, OLD_BARS = 16; /* 128 taktów to ok. 4,5 min przy 110 BPM */
+const ROWS = 6, BARS = 128, OLD_BARS = 16; /* 128 taktów to ok. 4,5 min przy 110 BPM */
 const blank = () => ({ bpm: 110, mood: 0, swing: 0, vol: Array(ROWS).fill(8), mute: Array(ROWS).fill(false), solo: Array(ROWS).fill(false), g: Array.from({ length: ROWS }, () => Array(BARS).fill(0)), my: [] });
 const clone = s => JSON.parse(JSON.stringify(s));
 const songBars = s => { let n = 0; for (const r of s.g) r.forEach((x, i) => { if (x) n = Math.max(n, i + 1); }); return n; };
@@ -237,10 +255,10 @@ const seeded = x => () => (x = (x * 16807) % 2147483647) / 2147483647;
 
 /* ===== LOSOWANIE: prawdziwa aranżacja, nie rzut kostką w każde pole ===== */
 const STYLES = [
-  { bpm: [84, 100], sw: 3, d: ['hip', 'trp'], d2: ['tamb', 'bbx', 'hat', 'sha', 'bon'], b: ['bsu', 'bgu', 'bfu', 'bsz', 'brg'], h: ['pch', 'gac', 'str', 'pad', 'epi', 'lof', 'fun'], m: ['pme', 'dzw', 'box', 'plu', 'lal', 'fle', 'sak', 'sit'], x: ['hej', 'wow', 'las', 'kot', 'scr', 'syr', 'tel'] },
+  { bpm: [84, 100], sw: 3, d: ['hip', 'trp', 'bmb'], d2: ['tamb', 'bbx', 'hat', 'sha', 'bon'], b: ['bsu', 'bgu', 'bfu', 'bsz', 'brg'], h: ['pch', 'gac', 'str', 'pad', 'epi', 'lof', 'fun', 'wio'], m: ['pme', 'dzw', 'box', 'plu', 'lal', 'fle', 'sak', 'sit', 'kla'], x: ['hej', 'wow', 'las', 'kot', 'scr', 'syr', 'tel'] },
   { bpm: [118, 130], sw: 0, d: ['disco', 'kick'], d2: ['hat', 'clap', 'tamb', 'cow', 'sha'], b: ['bel', 'boc', 'bac', 'bor', 'bpu', 'bgm'], h: ['sup', 'fal', 'org', 'pch', 'rav', 'trn', 'fun'], m: ['arp', 'led', 'ret', 'mar', 'lal', 'snc', 'sak', 'sek'], x: ['rak', 'hej', 'las', 'ufo', 'syr', 'mag', 'aut'] },
-  { bpm: [124, 140], sw: 0, d: ['rock'], d2: ['tamb', 'clap'], b: ['bro', 'bgu', 'bga'], h: ['gel', 'org', 'gac', 'syb'], m: ['gso', 'trb', 'led', 'pme', 'sak', 'skr'], x: ['hej', 'boo', 'pie', 'lew', 'gon'] },
-  { bpm: [100, 118], sw: 2, d: ['bbx', 'disco', 'mrs', 'sam'], d2: ['tamb', 'clap', 'cow', 'bon'], b: ['btu', 'bsp', 'bfu', 'b8b', 'bgm'], h: ['piz', 'gac', 'mar', 'org', 'akr', 'uku', 'bjo'], m: ['dub', 'gra', 'box', 'trb', 'wie', 'gwz', 'fle'], x: ['kro', 'swi', 'mal', 'owc', 'kog', 'poc', 'boi', 'kot', 'pie', 'zab', 'hah', 'mon', 'bab'] },
+  { bpm: [124, 140], sw: 0, d: ['rock', 'pop', 'fnk'], d2: ['tamb', 'clap'], b: ['bro', 'bgu', 'bga'], h: ['gel', 'org', 'gac', 'syb'], m: ['gso', 'trb', 'led', 'pme', 'sak', 'skr', 'puz', 'hrm'], x: ['hej', 'boo', 'pie', 'lew', 'gon'] },
+  { bpm: [100, 118], sw: 2, d: ['bbx', 'disco', 'mrs', 'sam', 'lat', 'caj'], d2: ['tamb', 'clap', 'cow', 'bon', 'tar', 'dar'], b: ['btu', 'bsp', 'bfu', 'b8b', 'bgm'], h: ['piz', 'gac', 'mar', 'org', 'akr', 'uku', 'bjo', 'kls', 'wal'], m: ['dub', 'gra', 'box', 'trb', 'wie', 'gwz', 'fle', 'kla', 'ksy', 'hrm', 'fpr', 'oka', 'puz'], x: ['kro', 'swi', 'mal', 'owc', 'kog', 'poc', 'boi', 'kot', 'pie', 'zab', 'hah', 'mon', 'bab'] },
   { bpm: [86, 104], sw: 0, d: ['hip', 'kick'], d2: ['hat', 'bab'], b: ['bsu', 'bmo', 'bmg', 'bdg'], h: ['pad', 'aaa', 'str', 'lof', 'vok'], m: ['dzw', 'plu', 'arp', 'box', 'gla', 'krz', 'the', 'har'], x: ['duc', 'mag', 'mor', 'ufo', 'tor', 'rob', 'rak', 'las'] },
 ];
 function random(rng) {
@@ -320,7 +338,7 @@ function arrange(s, add, st, R) {
 /* ===== KRÓTKI KOD UTWORU (do zapisu i kodu QR) ===== */
 function encode(s, usedOnly) {
   const c = s.g.flat(), mine = s.my.map((m, i) => [i, m]).filter(([i, m]) => m && (!usedOnly || c.includes(MY + i)));
-  const b = [mine.length ? 6 : 5, s.bpm, s.mood, s.swing, ...s.vol]; let m = 0, o = 0; for (let i = 0; i < ROWS; i++) { m |= s.mute[i] << i; o |= s.solo[i] << i; } b.push(m & 255, m >> 8, o & 255, o >> 8);
+  const b = [mine.length ? 4 : 3, s.bpm, s.mood, s.swing, ...s.vol]; let m = 0, o = 0; for (let i = 0; i < ROWS; i++) { m |= s.mute[i] << i; o |= s.solo[i] << i; } b.push(m, o);
   for (let i = 0; i < c.length;) { let n = 1; while (i + n < c.length && n < 255 && c[i + n] === c[i]) n++; b.push(n, c[i]); i += n; }
   /* nagrania: numer, takty, wtopione klocki, liczba zdarzeń, potem po 2 bajty: odstęp(5) przycisk(3) zestaw(4) długość(4) */
   for (const [i, t] of mine) { const q = []; let at = 0; [...t.e].sort((x, y) => x[0] - y[0]).forEach(([st, set, pad, len]) => { let d = st - at; while (d > 30) { q.push(31 << 3, 0); d -= 31; } q.push(d << 3 | pad, set << 4 | (Math.min(16, len) - 1)); at = st; }); b.push(i, t.bars, ...t.u, q.length >> 9, q.length >> 1 & 255, ...q); }
@@ -328,13 +346,13 @@ function encode(s, usedOnly) {
 }
 function decode(str) {
   try {
-    const b = [...atob(str.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); if (b[0] < 1 || b[0] > 6) return null; const W = b[0] > 2 ? BARS : OLD_BARS, mine = !(b[0] & 1), R = b[0] > 4 ? ROWS : OLD_ROWS;
+    const b = [...atob(str.replace(/-/g, '+').replace(/_/g, '/'))].map(c => c.charCodeAt(0)); if (b[0] < 1 || b[0] > 6) return null; const W = b[0] > 2 ? BARS : OLD_BARS, mine = !(b[0] & 1), R = b[0] > 4 ? 12 : 6; /* wersje 5–6: krótko istniał zapis z 12 ścieżkami */
     const s = blank(), lim = (x, a, z) => Math.min(z, Math.max(a, x | 0)); s.bpm = lim(b[1], 70, 170); s.mood = lim(b[2], 0, MOODS.length - 1); s.swing = lim(b[3], 0, 5);
     const q = 4 + R, mm = R > 8 ? b[q] | b[q + 1] << 8 : b[q], oo = R > 8 ? b[q + 2] | b[q + 3] << 8 : b[q + 1];
-    for (let i = 0; i < R; i++) { s.vol[i] = lim(b[4 + i], 0, 10); s.mute[i] = !!(mm >> i & 1); s.solo[i] = !!(oo >> i & 1); }
+    for (let i = 0; i < Math.min(R, ROWS); i++) { s.vol[i] = lim(b[4 + i], 0, 10); s.mute[i] = !!(mm >> i & 1); s.solo[i] = !!(oo >> i & 1); }
     /* stare zapisy miały 16 taktów: rozpoznajemy je po liczbie pól */
     const flat = []; let p = q + (R > 8 ? 4 : 2); for (; p + 1 < b.length && flat.length < R * W; p += 2) for (let n = 0; n < b[p] && flat.length < R * W; n++) flat.push(b[p + 1]);
-    if (flat.length !== R * W) return null; flat.forEach((x, k) => { s.g[k / W | 0][k % W] = x; });
+    if (flat.length !== R * W) return null; flat.forEach((x, k) => { if ((k / W | 0) < ROWS) s.g[k / W | 0][k % W] = x; });
     if (mine) while (p + 7 < b.length) { const i = b[p], bars = lim(b[p + 1], 1, 4), u = b.slice(p + 2, p + 6).map(x => x <= TILES.length ? x : 0), n = b[p + 6] << 8 | b[p + 7], e = []; p += 8; let at = 0; if (i >= MYMAX || p + n * 2 > b.length) return null; for (let j = 0; j < n; j++, p += 2) { const d = b[p] >> 3; at += d; if (d < 31 && at < bars * 16) e.push([at, b[p + 1] >> 4, b[p] & 7, (b[p + 1] & 15) + 1]); } while (s.my.length < i) s.my.push(null); s.my[i] = { bars, e, u }; }
     for (const r of s.g) r.forEach((x, i) => { if (x && !(x <= TILES.length || (x >= MY && s.my[x - MY]))) r[i] = 0; });
     return s;
@@ -342,9 +360,9 @@ function decode(str) {
 }
 /* kolejność w szufladzie: najpierw najlepiej brzmiące prawdziwe instrumenty i gotowe rytmy */
 const ORDER = [
-  ['rock', 'hip', 'disco', 'kick', 'snare', 'clap', 'hat', 'crash', 'toms', 'bon', 'trp', 'reg', 'sam', 'rid', 'tamb', 'sha', 'cow', 'trk', 'gon', 'mrs'],
+  ['rock', 'pop', 'hip', 'kick', 'snare', 'hat', 'clap', 'crash', 'toms', 'bon', 'bmb', 'fnk', 'disco', 'hou', 'lat', 'caj', 'trp', 'dar', 'tar', 'reg', 'sam', 'rid', 'tamb', 'sha', 'cow', 'trk', 'gon', 'mrs'],
   ['bgu', 'bro', 'bfu', 'bsp', 'brg', 'bga', 'btu', 'bko', 'bsu', 'bel', 'boc', 'bac', 'bmo', 'bgm', 'bmg', 'b8b', 'bsz', 'bor', 'bdg', 'bpu'],
-  ['pch', 'pme', 'gac', 'gel', 'str', 'trb', 'sak', 'epi', 'fun', 'gso', 'fle', 'skr', 'har', 'uku', 'piz', 'mar', 'box', 'akr', 'bjo', 'sit'],
+  ['pch', 'pme', 'gac', 'gel', 'str', 'trb', 'sak', 'epi', 'fun', 'gso', 'wio', 'kla', 'wal', 'puz', 'ksy', 'kls', 'hrm', 'fpr', 'oka', 'fle', 'skr', 'har', 'uku', 'piz', 'mar', 'box', 'akr', 'bjo', 'sit'],
   null,
   ['syr', 'poc', 'mor', 'mag', 'boi', 'las', 'boo', 'tor', 'ufo', 'rak', 'rob', 'bab', 'mon', 'bur', 'hel', 'aut', 'scr', 'pta', 'zeg', 'tel'],
   null,

@@ -325,6 +325,15 @@ function finish(ch, peak) {
   for (const b of ch) { const n = b.length, f = Math.min(Math.round(0.02 * SR), n >> 2); for (let i = 0; i < n; i++) b[i] *= g; for (let i = 0; i < 24; i++) b[i] *= i / 24; for (let i = 0; i < f; i++) b[n - 1 - i] *= i / f; }
   return ch;
 }
+/* nowe prawdziwe instrumenty – zapasowy dźwięk z syntezy, gdy nagranie się nie wczyta */
+Object.assign(PITCHED, {
+  cello: Object.assign({}, PITCHED.strings, { roots: [36, 43, 48, 55, 60, 65], d: 3 }), clarinet: Object.assign({}, PITCHED.flute, { roots: [52, 58, 64, 70, 76, 82], d: 2.2 }),
+  horn: Object.assign({}, PITCHED.brass, { roots: [41, 47, 53, 59, 65, 71], d: 2.2 }), trombone: Object.assign({}, PITCHED.brass, { roots: [40, 46, 52, 58, 64], d: 1.8 }),
+  xylo: Object.assign({}, PITCHED.marimba, { roots: [65, 72, 79, 86, 93], d: 0.9 }), harpsi: Object.assign({}, PITCHED.harp, { roots: [43, 49, 55, 61, 67, 73, 79, 85], d: 1.8 }),
+  harmon: Object.assign({}, PITCHED.flute, { roots: [60, 66, 72, 78, 84], d: 1.6 }), recorder: Object.assign({}, PITCHED.flute, { roots: [72, 78, 84, 90], d: 1.5 }),
+  ocarina: Object.assign({}, PITCHED.flute, { roots: [60, 66, 72, 78], d: 1.6 }),
+});
+Object.assign(HITS, { cajB: HITS.kick, cajS: HITS.snare, guiro: HITS.shaker, clv: HITS.cowbell, conga: HITS.bongoL, congaM: HITS.bongoH, darb: HITS.bongoH });
 const jobs = [];
 for (const k in PITCHED) PITCHED[k].roots.forEach(r => jobs.push(k + ':' + r));
 for (const k in HITS) jobs.push(k);

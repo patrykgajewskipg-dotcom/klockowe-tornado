@@ -20,7 +20,7 @@ Po pierwszym otwarciu strona zapamiętuje się w przeglądarce razem z dźwięka
 
 ## Ścieżki
 
-Piosenka ma 12 ścieżek, na ekranie widać 6. Na padzie zjeżdża się niżej strzałką w dół: kolejna pusta ścieżka otwiera się, gdy poprzednia ma już klocki, a z pustej ścieżki strzałka w dół przechodzi do kafelków. Myszą: żółte strzałki po prawej stronie planszy. Ze ścieżek w górę podświetlenie zawsze staje na „Graj”.
+Ze ścieżek w górę podświetlenie zawsze staje na „Graj”.
 
 ## Długość piosenek
 
@@ -29,9 +29,10 @@ Plansza ma 128 taktów, czyli ok. 4–5 minut (zależnie od tempa). Czas piosenk
 - **Dokończ** robi to samo z tym, co ułożyło dziecko: jego początek zostaje, a dalej program dopisuje resztę piosenki.
 - Stare zapisy (16 taktów) wczytują się normalnie.
 
-## Lektor
+## Lektor i samouczek
 
-- Lektor czyta nazwę kafelka, zakładki albo przycisku, na którym stoi podświetlenie. Włączanie i wyłączanie: przycisk View na padzie (dwa prostokąty) albo klawisz L.
+- Samouczek włącza się tylko na życzenie: „Zestawy” → „Samouczek”. Pokazuje, jak zacząć od perkusji (stopa, werbel, hi-hat na osobnych ścieżkach), a potem dokładać bas i instrumenty coraz później. Przytrzymanie B (Esc) go kończy.
+- Lektor czyta tylko nazwy kafelków na dole i nazwy zakładek; na ścieżkach i górnym pasku milczy. Włączanie i wyłączanie: przycisk View na padzie (dwa prostokąty) albo klawisz L.
 - Przycisk „Dokończ” na górnym pasku dobiera brakujące warstwy (bębny, bas, akordy, melodię) do tego, co dziecko już położyło. Można go cofnąć przyciskiem B.
 
 ## Na komputerze

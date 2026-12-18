@@ -6,11 +6,13 @@ z darmowych bibliotek. Zostały przycięte, wyrównane głośnością i zapisane
 Versilian Studios – VS Chamber Orchestra 2: Community Edition (CC0 1.0)
   https://github.com/sgossner/VSCO-2-CE
   smyczki (sekcja skrzypiec i wiolonczel), skrzypce, harfa, trąbka, tuba, flet,
-  marimba, dzwonki (glockenspiel), kotły, kontrabas pizzicato
+  marimba, dzwonki (glockenspiel), kotły, kontrabas pizzicato,
+  wiolonczele, klarnet, waltornie, puzon, ksylofon
 
 Versilian Studios – Versilian Community Sample Library (CC0 1.0)
   https://github.com/sgossner/VCSL
-  saksofon tenorowy, wibrafon, syrena, gwizdek pociągu, ocean drum, fleksaton, dzwonki wietrzne, gong
+  saksofon tenorowy, wibrafon, klawesyn, harmonijka, flet prosty, okaryna,
+  cajon, kongi, darbuka, tarka, klawesy, syrena, gwizdek pociągu, ocean drum, fleksaton, dzwonki wietrzne, gong
 
 Karoryfer Samples – Emilyguitar (CC0 1.0)
   https://github.com/sfzinstruments/karoryfer.emilyguitar
