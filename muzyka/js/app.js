@@ -127,8 +127,9 @@ let lis; const listenSoon = () => { clearTimeout(lis); if (E.state === 'play') r
 /* ---------- podświetlenie i podpowiedzi ---------- */
 function focus(z, a, b) { const was = F.z; F.z = z; if (z === 'top') F.top = a; if (z === 'pal') F.p = a; if (z === 'ov') F.o = a; if (z === 'grid') { F.r = a; F.c = b; if (a < vv) setVV(a); else if (a >= vv + VR) setVV(a - VR + 1); if (b >= 0) { if (b < view) setView(b < VIS && b < view ? Math.max(0, Math.floor(b / 4) * 4) : b); else if (b >= view + VIS) setView(Math.floor(b / 4) * 4 - 4); } } ghost(); ring(); if (was !== z || z === 'grid' || z === 'top') legend(); sayFocus(); }
 function ring() {
-  if (live) return;
+  ring2(); if (live) return;
   let x, y, w, h, n; const pad = 9;
+  if (F.z === 'grid' && F.c >= 0 && (F.c < view || F.c >= view + VIS)) { $('ring').hidden = true; return; }
   if (F.z === 'grid') { w = F.c < 0 ? 228 : 190; h = 82; x = F.c < 0 ? 48 : 36 + 248 + (F.c - view) * CW + 4; y = 206 + 8 + (F.r - vv) * RH + 4; }
   else { n = F.z === 'top' ? topEl[F.top] : F.z === 'pal' ? tileEl[F.p] : ovEl[F.o]; if (!n) { $('ring').hidden = true; return; } w = n.offsetWidth; h = n.offsetHeight; x = y = 0; for (let q = n; q && q.id !== 'stage'; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } }
   const s = $('ring').style; $('ring').hidden = false; s.width = w + pad * 2 + 'px'; s.height = h + pad * 2 + 'px'; s.transform = `translate(${x - pad}px,${y - pad}px)`; s.borderRadius = F.z === 'ov' ? '42px' : '28px';
@@ -241,7 +242,7 @@ const held = {}; let last = '';
 function press(k, rep) {
   if (!started) { if (!rep && ready) begin(); return; }
   E.unlock();
-  if (k === 'view') return;
+  if (k === 'view') { if (!rep) toggleBuzz(); return; }
   if (T.on && tutKey(k, rep)) return;
   if (live) { if (!rep) livePress(k); return; }
   if (k === 'play') { if (!rep && !ov) playPause(); return; }
@@ -282,17 +283,91 @@ let padSeen = false, padMode = XBOX; const BT = ['A', 'B', 'X', 'Y', 'LB', 'RB',
 function setKey(k, on, now) { if (on && !held[k]) { held[k] = true; tm[k] = now + (k[1] === 'T' ? 260 : 340); press(k, false); } else if (!on && held[k]) { held[k] = false; release(k); } else if (on && REP[k] && now > tm[k]) { tm[k] = now + (k[1] === 'T' ? 85 : 105); press(k, true); } }
 function pads(now) {
   let gp = []; try { gp = [...navigator.getGamepads()].filter(g => g && g.connected !== false); } catch (e) {}
-  const on = {}; let rx = 0, ry = 0;
-  for (const g of gp) {
-    g.buttons.forEach((b, i) => { const k = BT[i]; if (k && (b.pressed || b.value > .45)) on[k] = true; });
-    const x = g.axes[0] || 0, y = g.axes[1] || 0; if (Math.max(Math.abs(x), Math.abs(y)) > .55) { if (Math.abs(x) > Math.abs(y)) on[x < 0 ? 'left' : 'right'] = true; else on[y < 0 ? 'up' : 'down'] = true; }
+  const on = {}, on2 = {}; let rx = 0, ry = 0; gp.sort((a, b) => a.index - b.index); pads2 = gp;
+  for (const g of gp) { const O = g === gp[0] ? on : on2;
+    g.buttons.forEach((b, i) => { const k = BT[i]; if (k && (b.pressed || b.value > .45)) O[k] = true; });
+    const x = g.axes[0] || 0, y = g.axes[1] || 0; if (Math.max(Math.abs(x), Math.abs(y)) > .55) { if (Math.abs(x) > Math.abs(y)) O[x < 0 ? 'left' : 'right'] = true; else O[y < 0 ? 'up' : 'down'] = true; }
     if (Math.abs(g.axes[2] || 0) > Math.abs(rx)) rx = g.axes[2]; if (Math.abs(g.axes[3] || 0) > Math.abs(ry)) ry = g.axes[3];
   }
   if (Object.keys(on).length) { if (!padSeen) { padSeen = true; parentNote(); legend(); } setMode(true); }
   for (const k of new Set([...BT.filter(Boolean)])) { const v = !!on[k]; if (v || src[k]) { setKey(k, v, now); src[k] = v; } else if (kb[k]) setKey(k, true, now); }
+  for (const k of BT) if (k) { const v = !!on2[k]; if (v || P2.src[k]) { setKey2(k, v, now); P2.src[k] = v; } }
+  if (P2.on && gp.length < 2) leave2();
   const w = Math.hypot(rx, ry) > .22; if (started && (w || wob)) { E.wobble(w ? rx : 0, w ? ry : 0); wob = w; wobX = w ? rx : 0; wobY = w ? ry : 0; }
 }
-let wobX = 0, wobY = 0;
+let wobX = 0, wobY = 0, pads2 = [];
+
+/* ---------- drugi gracz: drugi pad ma własną ramkę (pomarańczową „2”) i własny klocek ---------- */
+const P2 = { on: false, F: { z: 'grid', r: 0, c: 0, p: 0 }, brush: 1, paint: null, held: {}, tm: {}, src: {}, lis: 0 };
+const r2 = el('div', '', '<b>2</b><i></i>'); r2.id = 'ring2'; r2.hidden = true; $('ring').after(r2);
+const inView = c => Math.max(view, Math.min(view + VIS - 1, c));
+function ring2() {
+  if (!P2.on || live || ov || !started) { r2.hidden = true; return; }
+  const f = P2.F, pad = 9; let x, y, w, h;
+  if (f.z === 'grid') { if (f.c < view || f.c >= view + VIS) { r2.hidden = true; return; } w = 190; h = 82; x = 36 + 248 + (f.c - view) * CW + 4; y = 206 + 8 + (f.r - vv) * RH + 4; }
+  else { const n = tileEl[f.p]; if (!n) { r2.hidden = true; return; } w = n.offsetWidth; h = n.offsetHeight; x = y = 0; for (let q = n; q && q.id !== 'stage'; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } }
+  const s = r2.style, t = tl(P2.brush); r2.hidden = false; s.width = w + pad * 2 + 'px'; s.height = h + pad * 2 + 'px'; s.transform = `translate(${x - pad}px,${y - pad}px)`;
+  const i = r2.lastChild; i.innerHTML = t ? ic(t.k) : ''; if (t) colVars(i, t.c);
+  tileEl.forEach((b, k) => b.classList.toggle('sel2', tileAt(k) === P2.brush));
+}
+function hello2(txt) { const n = el('div', 'hello2', txt); $('stage').append(n); setTimeout(() => n.remove(), 2200); }
+function join2() { P2.on = true; P2.brush = brush; const f = P2.F; f.z = 'grid'; f.r = F.z === 'grid' ? (F.r + 1) % ROWS : 1; f.c = inView(F.z === 'grid' && F.c >= 0 ? F.c : view); hello2(ic('hand') + ' Gracz 2 gra z Tobą!'); ring2(); }
+function leave2() { P2.on = false; for (const k in P2.held) P2.held[k] = false; P2.paint = null; tileEl.forEach(b => b.classList.remove('sel2')); ring2(); }
+function listen2() { clearTimeout(P2.lis); if (E.state === 'play') return; E.stopPreview(); P2.lis = setTimeout(() => { if (P2.F.z === 'pal' && E.state !== 'play' && tileAt(P2.F.p)) E.preview(tileAt(P2.F.p)); }, 260); }
+function cat2(fn) { const keep = F.p; fn(); F.p = Math.max(0, Math.min(keep, tileEl.length - 1)); ring(); }
+function move2(dx, dy) {
+  const f = P2.F;
+  if (f.z === 'grid') {
+    const r = f.r + dy, c = f.c + dx; if (r < 0) return wiggle(r2);
+    const tail = dy > 0 && f.r >= VR - 1 && song.g.slice(f.r).every(x => !x.some(Boolean));
+    if (r >= ROWS || tail) { P2.paint = null; f.z = 'pal'; f.p = Math.max(0, Math.min(f.p, tileEl.length - 1)); ring2(); return listen2(); }
+    if (c < 0 || c >= BARS) return;
+    f.r = r; f.c = c; if (c < view) setView(c); else if (c >= view + VIS) setView(c - VIS + 1); ring();
+    if (P2.held.A && P2.paint && !song.g[r][c]) { put(r, c, P2.paint); ghost(); }
+    return;
+  }
+  if (dy < 0) { clearTimeout(P2.lis); E.stopPreview(); const used = song.g.reduce((m, x, i) => x.some(Boolean) ? i : m, -1); f.z = 'grid'; f.r = Math.min(ROWS - 1, Math.max(VR - 1, used + 1)); f.c = inView(f.c); return ring2(); }
+  if (!dx) return; let p = f.p + dx;
+  cat2(() => { if (p < 0) { if (pg) setCat(cat, undefined, pg - 1); else setCat(cat - 1, undefined, 99); p = tileEl.length - 1; } else if (p >= tileEl.length) { if (pg < pages(cat) - 1) setCat(cat, undefined, pg + 1); else setCat(cat + 1); p = 0; } });
+  f.p = p; ring2(); listen2();
+}
+function press2(k, rep) {
+  if (!started || ov || live || T.on) return;
+  E.unlock();
+  if (!P2.on) { if (!rep) join2(); return; }
+  if (k === 'view') return;
+  if (k === 'play') { if (!rep) playPause(); return; }
+  const f = P2.F, dx = k === 'left' ? -1 : k === 'right' ? 1 : 0, dy = k === 'up' ? -1 : k === 'down' ? 1 : 0;
+  if (dx || dy) return move2(dx, dy);
+  if (k === 'LT' || k === 'RT') { if (f.z === 'grid') setVol(f.r, song.vol[f.r] + (k === 'LT' ? -1 : 1)); return; }
+  if (k === 'LB' || k === 'RB') { cat2(() => setCat(cat + (k === 'LB' ? -1 : 1))); f.z = 'pal'; f.p = Math.max(0, Math.min(f.p, tileEl.length - 1)); ring2(); return listen2(); }
+  if (rep) return;
+  const solo = E.state !== 'play';
+  if (k === 'A') {
+    if (f.z === 'pal') { const id = tileAt(f.p); if (!id) return; clearTimeout(P2.lis); P2.brush = id; if (solo) E.preview(id); f.z = 'grid'; f.c = inView(f.c); }
+    else { const id = song.g[f.r][f.c]; if (id) { P2.brush = id; if (solo) E.preview(id); } else { remember(); P2.paint = P2.brush; put(f.r, f.c, P2.brush); if (solo) E.preview(P2.brush); ghost(); } }
+  }
+  if (k === 'B') { if (f.z === 'pal') { E.stopPreview(); f.z = 'grid'; f.c = inView(f.c); } else undo(); }
+  if (k === 'X') E.preview(f.z === 'pal' ? (tileAt(f.p) || P2.brush) : (song.g[f.r][f.c] || P2.brush));
+  if (k === 'Y') {
+    if (f.z === 'pal') { if (tileAt(f.p)) P2.brush = tileAt(f.p); }
+    else if (song.g[f.r][f.c]) { remember(); put(f.r, f.c, 0); ghost(); }
+    else { const b = brush; brush = P2.brush; four(f.r, f.c); brush = b; ghost(); }
+  }
+  ring2();
+}
+function setKey2(k, on, now) { const H = P2.held, M = P2.tm; if (on && !H[k]) { H[k] = true; M[k] = now + (k[1] === 'T' ? 260 : 340); press2(k, false); } else if (!on && H[k]) { H[k] = false; if (k === 'A') P2.paint = null; } else if (on && REP[k] && now > M[k]) { M[k] = now + (k[1] === 'T' ? 85 : 105); press2(k, true); } }
+
+/* ---------- wibracje pada w rytm (przycisk „widok” ⧉ albo klawisz L włącza i wyłącza) ---------- */
+let buzzOn = store.get('buzz') !== '0', buzzT = 0;
+function toggleBuzz() { buzzOn = !buzzOn; store.set('buzz', buzzOn ? '1' : '0'); hello2(ic('drum') + (buzzOn ? ' Wibracje: włączone' : ' Wibracje: wyłączone')); if (buzzOn) buzz(.9, .5, 120); }
+function buzz(strong, weak, ms) { for (const g of pads2) { const a = g.vibrationActuator; if (!a || !a.playEffect) continue; try { a.playEffect(a.type === 'vibration' ? 'vibration' : 'dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) }).catch(() => {}); } catch (e) {} } }
+function buzzBeat(ev) {
+  if (!buzzOn || ev.bar < 0 || !pads2.length || E.state !== 'play') return;
+  let d = 0, b = 0; for (const [r, v, c] of ev.rows) { if (r >= ROWS || !audible(song, r)) continue; if (c === 0) d = Math.max(d, v); else if (c === 1) b = Math.max(b, v); }
+  if (d < .35 && b < .5) return; const down = ev.step % 4 === 0;
+  buzz(d * (down ? .55 : .25) + b * .15, d * (down ? .35 : .2), down ? 80 : 50);
+}
 /* podpowiedzi zmieniają się same: pad albo klawiatura z myszą, zależnie od tego, czego ktoś właśnie używa */
 function setMode(pad) { if (pad === padMode) return; padMode = pad; labels(); legend(); }
 function labels() { const b = document.querySelectorAll('#tabs .bump'); b[0].textContent = padMode ? 'LB' : 'Q'; b[1].textContent = padMode ? 'RB' : 'E'; if (live) drawLiveKeys(); if ($('go')) $('go').innerHTML = padMode ? '<span class="pad a">A</span>' : `<span class="pad a">${ic('play')}</span>`; const c = document.querySelector('#overlay .close'); if (c) c.innerHTML = closeMark(); }
@@ -331,7 +406,7 @@ function frame(ms) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ms - lt) / 1000); lt = ms; tt += dt; pads(ms); if (!started) return drawBand(); if (splashEnd && tt > splashEnd) { splashEnd = 0; $('splash').remove(); }
   const playing = E.state === 'play', pos = E.pos();
   for (const ev of E.drain()) {
-    if (live) liveBeat(ev);
+    if (live) liveBeat(ev); else buzzBeat(ev);
     if (ev.step % 4 === 0) { beat = ev.step ? .7 : 1; for (let r = 0; r <= ROWS; r++) hop[r] = Math.max(hop[r], ev.bar >= 0 ? .55 : 0); }
     for (const [r, v, c] of ev.rows) { hop[r] = Math.max(hop[r], v); row[r].a = v; row[r].c = c; if (r < ROWS && ev.bar >= view && ev.bar < view + VIS) { const k = cells[r][ev.bar].firstChild; if (k && !still) { const i = k.firstChild; if (i && i.animate) i.animate([{ transform: `scale(${1 + .28 * v})` }, { transform: 'none' }], { duration: 190, easing: 'ease-out' }); } if (v > .5 && r >= vv && r < vv + VR) spark((ev.bar - view + (ev.step + .5) / 16) * CW, (r - vv + .5) * RH, c, 3); } }
     if (ev.rows.some(x => x[0] === ROWS)) prevN = 1;
@@ -482,5 +557,5 @@ $('splash').onpointerdown = () => { if (ready) begin(); };
 E.init(); E.on = () => { drawTop(); legend(); }; setCat(0, 0); drawTop(); drawGrid(); focus('top', 0); labels(); parentNote(); requestAnimationFrame(frame);
 E.load(p => { progress = p; $('load').firstChild.style.transform = `scaleX(${p})`; }).then(restore, restore).then(() => { ready = true; $('load').hidden = true; $('go').hidden = false; });
 if (TOP && location.protocol === 'https:' || location.hostname === 'localhost' && TOP) { const l = el('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); }
-window.__app = { E, F, get live() { return live; }, get setNo() { return setNo; }, get pg() { return pg; }, get list() { return list; }, get song() { return song; }, get slots() { return slots; }, get view() { return view; }, get brush() { return brush; }, get ov() { return ov; }, get cat() { return cat; }, shareUrl, V, say, T, STEPS };
+window.__app = { E, F, P2, get live() { return live; }, get setNo() { return setNo; }, get pg() { return pg; }, get list() { return list; }, get song() { return song; }, get slots() { return slots; }, get view() { return view; }, get brush() { return brush; }, get ov() { return ov; }, get cat() { return cat; }, shareUrl, V, say, T, STEPS };
 })();

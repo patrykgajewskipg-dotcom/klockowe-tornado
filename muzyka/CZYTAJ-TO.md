@@ -48,3 +48,9 @@ Najprościej: otwórz `Mini Music Maker PC.html` (osobny plik, dźwięki są w n
 - `sw.js` – działanie bez internetu
 
 Krój pisma: Poppins Bold (licencja SIL Open Font License 1.1), wbudowany w `css/style.css`.
+
+## Granie we dwóch
+Podłącz drugi pad i wciśnij na nim dowolny przycisk – pojawi się pomarańczowa ramka z „2”. Drugi gracz ma własny klocek (widać go w rogu ramki): w dół do szuflady, A wybiera, A kładzie, Y – cztery naraz albo usuwa, B – wróć/cofnij, LB/RB – zakładki.
+
+## Wibracje
+Pad lekko drży w rytm bębnów i basu. Przycisk „Widok” (⧉, dwa kwadraciki) lub klawisz L włącza i wyłącza wibracje.
