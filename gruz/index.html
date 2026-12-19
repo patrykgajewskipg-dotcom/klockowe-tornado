@@ -263,7 +263,7 @@ body.pad #kidsRead:after{content:"  (X)"}body.pad #kidsClose:after{content:"  (A
   <section data-sec="swiat" hidden>
     <h3>Mapa</h3><div class="row" id="maps"></div>
     <div class="row"><button id="mReset">Od nowa ta mapa</button><button id="mNew">Nowy losowy świat</button></div>
-    <h3>Teleport</h3><div class="row"><button data-tp="-1">Dom</button><button data-tp="0">Metropolia</button><button data-tp="1">Miasteczko</button><button data-tp="2">Strefa przemysłowa</button><button data-tp="3">Port</button><button data-tp="4">Wieś</button><button data-tp="5">Stara fabryka</button></div>
+    <h3>Teleport</h3><div class="row" id="tpRow"></div>
     <h3>Pora dnia</h3><div class="row"><input id="time" type="range" min="0" max="24" step="0.05" value="15.6" aria-label="Pora dnia"><button id="mAuto">Upływ czasu: nie</button></div>
   </section>
   <section data-sec="ust" hidden>
@@ -771,18 +771,27 @@ function rockGeo(seed){const {V,F}=icosphere(2);const VV=V.map(v=>{const d=1+0.3
 
 // ================= TERRAIN =================
 // mapy: różne ukształtowanie, roślinność i zabudowa (ten sam silnik, inny świat)
-const MAPS=[{id:'dolina',name:'Dolina',desc:'Dom, miasteczko, metropolia, port, wieś i stara fabryka',seed:20261201,relief:1,forest:0,farms:0,spawn:-1},
-  {id:'prerie',name:'Aleja Tornad',desc:'Płaska preria z farmami rozsianymi wzdłuż dróg – idealna dla tornad',seed:5150,relief:0.25,forest:-0.35,farms:34,spawn:-1},
-  {id:'las',name:'Wielki Las',desc:'Gęste lasy na wzgórzach i drewniane domy',seed:777,relief:1.25,forest:0.55,farms:10,spawn:-1},
-  {id:'miasto',name:'Metropolia',desc:'Start w centrum wielkiego miasta pełnego wieżowców',seed:4242,relief:0.7,forest:-0.1,farms:0,spawn:0}];
-let MAP=MAPS[0];try{const k=localStorage.getItem('gruz_map');const f=MAPS.find(m=>m.id===k);if(f)MAP=f}catch(e){}
-const TER={size:1120,n:400,cell:2.8,h:null,W:3,H0:12,seed:1,roads:[],lake:[130,90,48]};
-const ZONES=[{id:'metro',name:'Metropolia',x0:-270,x1:-70,z0:50,z1:250,block:40,street:10,blend:30,lift:4},
+const CLASSIC_ZONES=[{id:'metro',name:'Metropolia',x0:-270,x1:-70,z0:50,z1:250,block:40,street:10,blend:30,lift:4},
   {id:'town',name:'Miasteczko',x0:28,x1:80,z0:-44,z1:8,block:26,street:7,blend:14,lift:5},
   {id:'ind',name:'Strefa przemysłowa',x0:0,x1:84,z0:160,z1:244,block:42,street:9,blend:20,lift:3.5},
   {id:'port',name:'Port',x0:-130,x1:90,z0:410,z1:500,block:55,street:9,blend:16,lift:2.4,fixedH:true},
   {id:'farm',name:'Wieś',x0:300,x1:440,z0:-30,z1:110,block:70,street:7,blend:26,lift:4},
   {id:'fact',name:'Stara fabryka',x0:-470,x1:-350,z0:-110,z1:-10,block:60,street:9,blend:24,lift:4}];
+const MAPS=[{id:'dolina',name:'Metropolia i Dolina',desc:'Wieżowce metropolii, miasteczko, port, wieś i stara fabryka',seed:20261201,relief:1,forest:0,farms:0,spawn:0,classic:true,zones:CLASSIC_ZONES},
+  {id:'stare',name:'Stare Miasto',desc:'Wielkie zabytkowe miasto: kamienice wokół podwórzy, rynek z ratuszem, kościół, wąskie uliczki',seed:1410,relief:0.55,forest:-0.1,farms:0,spawn:0,
+    zones:[{id:'stare',name:'Stare Miasto',x0:-330,x1:-50,z0:20,z1:300,block:56,street:9,blend:30,lift:4}],
+    roads:[{p:[[0,7],[2,40],[-20,80],[-50,140]]},{p:[[2,40],[28,68],[62,84],[82,90]],end:3.9}]},
+  {id:'osiedle',name:'Wielkie Osiedle',desc:'Ogromne blokowisko: wysokie bloki z wielkiej płyty, punktowce, szkoła, pawilony',seed:1984,relief:0.4,forest:-0.2,farms:0,spawn:0,
+    zones:[{id:'osiedle',name:'Wielkie Osiedle',x0:-350,x1:-30,z0:10,z1:330,block:64,street:11,blend:30,lift:4}],
+    roads:[{p:[[0,7],[2,40],[-30,90]]},{p:[[2,40],[28,68],[62,84],[82,90]],end:3.9}]},
+  {id:'portmap',name:'Port i Huta',desc:'Wielki port przemysłowy z dźwigami i kontenerami oraz huta z kominami',seed:3030,relief:0.6,forest:-0.25,farms:0,spawn:0,
+    zones:[{id:'harb',name:'Port przemysłowy',x0:-330,x1:134,z0:330,z1:504,block:58,street:10,blend:20,lift:2.4,fixedH:true},
+      {id:'huta',name:'Huta',x0:-480,x1:-300,z0:-130,z1:50,block:60,street:10,blend:26,lift:4}],
+    roads:[{p:[[0,7],[2,40],[-15,170],[-30,280],[-40,330]]},{p:[[2,40],[-80,20],[-200,-20],[-300,-40]]},{p:[[2,40],[28,68],[62,84],[82,90]],end:3.9}]}];
+let MAP=MAPS[0];try{const k=localStorage.getItem('gruz_map');const f=MAPS.find(m=>m.id===k);if(f)MAP=f}catch(e){}
+function applyMapZones(){ZONES.length=0;for(const z of MAP.zones)ZONES.push(Object.assign({},z))}
+const TER={size:1120,n:400,cell:2.8,h:null,W:3,H0:12,seed:1,roads:[],lake:[130,90,48]};
+const ZONES=[];applyMapZones();
 function zoneAt(x,z,m=0){for(const Z of ZONES)if(x>Z.x0-m&&x<Z.x1+m&&z>Z.z0-m&&z<Z.z1+m)return Z;return null}
 function streetDist(Z,x,z){const b=Z.block;const u=x-Z.x0,v=z-Z.z0;const du=Math.abs(u-Math.round(u/b)*b),dv=Math.abs(v-Math.round(v/b)*b);return Math.min(du,dv)}
 const FOOT=new Set();const fkey=(x,z)=>Math.floor(x/4)*100000+Math.floor(z/4);
@@ -794,7 +803,7 @@ function segDist(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1];const t=clamp(((px-a
 function roadDist(x,z){let best=1e9,bi=0,bt=0,br=0;for(let k=0;k<TER.roads.length;k++){const R=TER.roads[k].p;for(let i=0;i<R.length-1;i++){const [d,t]=segDist(x,z,R[i],R[i+1]);if(d<best){best=d;bi=i;bt=t;br=k}}}return [best,bi,bt,br]}
 function genTerrain(seed){TER.seed=seed;const n=TER.n,S=TER.size,c=TER.cell,N1=n+1;const h=new Float32Array(N1*N1);
   const W=TER.W;TER.H0=Math.max(terBase(0,0,seed),W+6);const H0=TER.H0;const [lx,lz,lr]=TER.lake;
-  TER.roads=[{p:[[0,7],[2,40],[28,68],[62,84],[lx-lr-4,lz]],end:W+0.9},{p:[[2,40],[-25,62],[-50,84],[-70,90]]},{p:[[2,30],[18,18],[30,8]]},{p:[[28,68],[36,110],[42,160]]},{p:[[2,40],[-15,170],[-30,300],[-25,410]]},{p:[[80,-18],[180,-75],[260,-40],[300,20]]},{p:[[-270,90],[-330,40],[-380,-10]]},{p:[[42,244],[30,330],[0,410]]}];
+  TER.roads=MAP.roads?JSON.parse(JSON.stringify(MAP.roads)):[{p:[[0,7],[2,40],[28,68],[62,84],[lx-lr-4,lz]],end:W+0.9},{p:[[2,40],[-25,62],[-50,84],[-70,90]]},{p:[[2,30],[18,18],[30,8]]},{p:[[28,68],[36,110],[42,160]]},{p:[[2,40],[-15,170],[-30,300],[-25,410]]},{p:[[80,-18],[180,-75],[260,-40],[300,20]]},{p:[[-270,90],[-330,40],[-380,-10]]},{p:[[42,244],[30,330],[0,410]]}];
   for(const Z of ZONES)Z.h=Z.fixedH?W+Z.lift:Math.max(terBase((Z.x0+Z.x1)/2,(Z.z0+Z.z1)/2,seed),W+Z.lift);
   for(let j=0;j<N1;j++)for(let i=0;i<N1;i++){const x=-S/2+i*c,z=-S/2+j*c;let y=terBase(x,z,seed);
     const dr=Math.abs(x-riverX(z));if(z<lz)y=Math.min(y,W-1.8+Math.max(0,dr-5)*0.45);
@@ -1017,6 +1026,65 @@ function genCities(seed,prog){const r=rng(seed+901);
     if(bi===1&&bj===1){warehouse(cx-4,cz,22,26,r);const sx=lx1-4,sz=lz0+4;const g=terH(sx,sz);foundation(sx-1.5,sz-1.5,sx+1.5,sz+1.5,g,3);for(let y=g+0.15;y<g+26;y+=1.2)for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]])nodeBox(MATS.brick,sx+a,y,sz+b,sx+a+1,y+1.2,sz+b+1)}
     else warehouse(cx,cz,lx1-lx0-4,lz1-lz0-6,r)}
   for(let i=0;i<=2;i++)for(let j=0;j<=2;j++)streetLamp(ZI.x0+i*ZI.block+ZI.street/2+0.6,ZI.z0+j*ZI.block+ZI.street/2+0.6,PI*0.75)}
+
+
+// ---- nowe mapy: osobne wielkie miasta (Stare Miasto, Wielkie Osiedle, Port i Huta) ----
+function zlot(Z,bi,bj){const m=Z.street/2+1.5;return [Z.x0+bi*Z.block+m,Z.z0+bj*Z.block+m,Z.x0+(bi+1)*Z.block-m,Z.z0+(bj+1)*Z.block-m]}
+function zlamps(Z){const nx=Math.round((Z.x1-Z.x0)/Z.block),nz=Math.round((Z.z1-Z.z0)/Z.block);for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++)streetLamp(Z.x0+i*Z.block+Z.street/2+0.6,Z.z0+j*Z.block+Z.street/2+0.6,PI*0.75)}
+function ztrees(r,x0,z0,x1,z1,n,s=0.9){for(let k=0;k<n;k++){const x=x0+r()*(x1-x0),z=z0+r()*(z1-z0);addTree(r()*3|0,[x,terH(x,z)-0.1,z],r()*TAU,s+r()*0.35)}}
+// komin z cegieł lub betonu
+function chimney(x,z,h,m,tint){const g=terH(x,z);foundation(x-2,z-2,x+2,z+2,g,4);const tn={tint:tint||[0.6,0.28,0.2,0]};
+  for(let y=g+0.15;y<g+h;y+=1.2)for(const [a,b] of [[-1,-1],[0,-1],[-1,0],[0,0]])nodeBox(m||MATS.brick,x+a,y,z+b,x+a+1,Math.min(g+h,y+1.2),z+b+1,tn)}
+// wieża (ratusz, kościół): murowany trzon + iglica
+function tower(x,z,w,h,spire,tint){const g=terH(x,z);foundation(x-w/2,z-w/2,x+w/2,z+w/2,g,4);const tn={tint:tint};const n=Math.max(2,Math.round(w/2.2)),c=w/n;
+  for(let y=g+0.15;y<g+h;y+=2.4)for(let i=0;i<n;i++)for(let k=0;k<n;k++){if(i>0&&i<n-1&&k>0&&k<n-1)continue;nodeBox(MATS.brick,x-w/2+i*c,y,z-w/2+k*c,x-w/2+(i+1)*c,Math.min(g+h,y+2.4),z-w/2+(k+1)*c,tn)}
+  nodeBox(MATS.stone,x-w/2-0.3,g+h,z-w/2-0.3,x+w/2+0.3,g+h+0.5,z+w/2+0.3);
+  let ww=w*0.8;for(let y=g+h+0.5,k=0;k<6;k++,y+=spire/6){nodeBox(MATS.metal,x-ww/2,y,z-ww/2,x+ww/2,y+spire/6,z+ww/2,{tint:[0.35,0.55,0.42,0]});ww*=0.68}}
+function zbuild(cx,cz,w,d,fl,kind,r){
+  if(kind==='tenement'){const br=r()<0.45;const tn=br?brightTint(r,0.06):PASTEL[(r()*PASTEL.length)|0];
+    bayBuilding(cx,cz,w,d,fl,{bay:2.8,pier:1.0,sill:0.9,top:0.8,pierM:br?MATS.brick:MATS.plaster,sillM:br?MATS.brick:MATS.plaster,topM:br?MATS.brick:MATS.plaster,FH:3.3,tint:tn,slab:4,roofBox:r()<0.3})}
+  else if(kind==='slab'){const t=[[0.86,0.84,0.8,0],[0.8,0.86,0.9,0],[0.92,0.86,0.72,0],[0.85,0.9,0.8,0]][(r()*4)|0];
+    bayBuilding(cx,cz,w,d,fl,{bay:3.2,pier:0.6,sill:1.0,top:0.5,pierM:MATS.concrete,sillM:MATS.concrete,topM:MATS.concrete,FH:2.8,tint:t,slab:6,roofBox:true})}
+  else if(kind==='office'){bayBuilding(cx,cz,w,d,fl,{bay:1.6,pier:0.35,sill:1.0,top:0,pierM:MATS.concrete,sillM:MATS.concrete,topM:MATS.concrete,FH:3.4,lobby:true,roofBox:true,tint:[0.62,0.64,0.66,0],glassTint:[0.42,0.6,0.72,0]})}}
+function genMapCity(seed){const r=rng(seed+901);CARSPOTS.length=0;
+  for(const Z of ZONES){const nx=Math.round((Z.x1-Z.x0)/Z.block),nz=Math.round((Z.z1-Z.z0)/Z.block);Z.parks=new Set();
+    if(Z.id==='stare'){Z.green=false;const ci=nx>>1,cj=nz>>1;Z.parks.add((ci-1)+','+(cj+1));
+      for(let bi=0;bi<nx;bi++)for(let bj=0;bj<nz;bj++){const [lx0,lz0,lx1,lz1]=zlot(Z,bi,bj);const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,LW=lx1-lx0,LD=lz1-lz0;
+        if(bi===ci&&bj===cj){// rynek z ratuszem
+          bayBuilding(cx,cz,22,14,4,{bay:2.6,pier:1.0,sill:1.0,top:0.8,pierM:MATS.brick,sillM:MATS.stone,topM:MATS.brick,FH:4.2,tint:[0.85,0.55,0.42,0],slab:4});tower(cx,cz-11,6,30,14,[0.82,0.5,0.38,0]);
+          for(const [ox,oz] of [[-LW/2+3,-LD/2+3],[LW/2-3,-LD/2+3],[-LW/2+3,LD/2-3],[LW/2-3,LD/2-3]])addTree(1,[cx+ox,terH(cx+ox,cz+oz)-0.1,cz+oz],r()*TAU,0.9);continue}
+        if(bi===ci&&bj===cj-1){// kościół
+          bayBuilding(cx,cz+4,14,30,3,{bay:3.2,pier:1.4,sill:1.2,top:1.2,pierM:MATS.brick,sillM:MATS.brick,topM:MATS.brick,FH:5.2,tint:[0.72,0.36,0.26,0],slab:4});tower(cx,cz-15,8,38,18,[0.7,0.35,0.25,0]);continue}
+        if(Z.parks.has(bi+','+bj)){ztrees(r,lx0+2,lz0+2,lx1-2,lz1-2,14);continue}
+        const edge=bi===0||bj===0||bi===nx-1||bj===nz-1;const n=edge?2:3;const seg=LW/n;const short=r()<0.35;
+        // pierzeje kamienic po dwóch stronach kwartału, podwórze w środku
+        for(let k=0;k<n;k++){const w=seg-0.8,fl=3+(r()*(edge?2:3)|0);zbuild(lx0+seg*(k+0.5),lz0+6,w,10,fl,'tenement',r);if((!edge&&!short)||r()<0.4)zbuild(lx0+seg*(k+0.5),lz1-6,w,10,3+(r()*2|0),'tenement',r)}
+        ztrees(r,lx0+10,cz-4,lx1-10,cz+4,2,0.7)}
+      zlamps(Z);for(let k=0;k<10;k++){const bi=(r()*nx)|0,bj=(r()*nz)|0;CARSPOTS.push([Z.x0+bi*Z.block+Z.block/2,Z.z0+bj*Z.block+2.6,0,'car'])}}
+    else if(Z.id==='osiedle'){Z.green=true;
+      for(let bi=0;bi<nx;bi++)for(let bj=0;bj<nz;bj++){const [lx0,lz0,lx1,lz1]=zlot(Z,bi,bj);const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,LW=lx1-lx0,LD=lz1-lz0;const k=(bi*7+bj*3+(r()*3|0))%6;
+        if(k<=2){zbuild(cx,lz0+7,LW-8,11,6+(r()*4|0),'slab',r);if(k!==1)zbuild(cx,lz1-7,LW-8,11,5+(r()*3|0),'slab',r);else ztrees(r,lx0+4,cz+4,lx1-4,lz1-4,8);ztrees(r,lx0+4,cz-8,lx1-4,cz+8,5)}
+        else if(k===3){zbuild(cx-LW/4,cz-LD/4,15,15,10+(r()*4|0),'slab',r);ztrees(r,cx,cz,lx1-3,lz1-3,5);ztrees(r,lx0+3,lz0+3,lx1-3,lz1-3,6)}
+        else if(k===4){zbuild(lx0+7,cz,11,LD-8,6+(r()*3|0),'slab',r);warehouse(cx+8,cz,24,18,r);ztrees(r,cx+2,lz0+3,lx1-3,lz0+10,4)}
+        else{bayBuilding(cx,cz-6,LW-12,14,3,{bay:3.0,pier:0.8,sill:1.0,top:0.6,pierM:MATS.brick,sillM:MATS.concrete,topM:MATS.concrete,FH:3.6,tint:[0.95,0.9,0.75,0],slab:4});ztrees(r,lx0+3,cz+6,lx1-3,lz1-3,8)}}
+      zlamps(Z);for(let k=0;k<12;k++){const bi=(r()*nx)|0,bj=(r()*nz)|0;CARSPOTS.push([Z.x0+bi*Z.block+Z.block/2,Z.z0+bj*Z.block+2.8,0,r()<0.15?'truck':'car'])}}
+    else if(Z.id==='harb'){Z.green=false;const cols=[[0.75,0.18,0.12,0],[0.15,0.35,0.62,0],[0.2,0.5,0.3,0],[0.85,0.6,0.15,0],[0.55,0.55,0.58,0]];
+      for(let bi=0;bi<nx;bi++)for(let bj=0;bj<nz;bj++){const [lx0,lz0,lx1,lz1]=zlot(Z,bi,bj);const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,LW=lx1-lx0,LD=lz1-lz0;
+        if(bj===nz-1){// nabrzeże: kontenery i dźwigi
+          const g=terH(cx,cz);for(let a=0;a<3;a++)for(let b=0;b<2;b++){if(r()<0.2)continue;let y=g+0.05;const hgt=1+(r()*3|0);for(let q=0;q<hgt;q++)y=container(lx0+6+a*13,y,lz0+6+b*4,false,cols[(r()*cols.length)|0])}
+          if(bi%2===0)crane(cx,lz1-12,r);continue}
+        const k=(bi+bj*2)%4;
+        if(k===0){warehouse(cx,cz,LW-6,LD-8,r)}
+        else if(k===1){for(const [ox,oz] of [[-9,-9],[9,-9],[-9,9],[9,9]])silo(cx+ox,cz+oz)}
+        else if(k===2){warehouse(cx-6,cz,LW-20,LD-10,r);chimney(lx1-5,lz0+5,24+r()*10)}
+        else{const g=terH(cx,cz);for(let a=0;a<3;a++)for(let b=0;b<3;b++){let y=g+0.05;const hgt=1+(r()*2|0);for(let q=0;q<hgt;q++)y=container(lx0+8+a*13,y,lz0+6+b*12,false,cols[(r()*cols.length)|0])}}}
+      zlamps(Z);for(let k=0;k<8;k++){const bi=(r()*nx)|0,bj=(r()*(nz-1))|0;CARSPOTS.push([Z.x0+bi*Z.block+Z.block/2,Z.z0+bj*Z.block+2.8,0,r()<0.5?'truck':'car'])}}
+    else if(Z.id==='huta'){Z.green=false;
+      for(let bi=0;bi<nx;bi++)for(let bj=0;bj<nz;bj++){const [lx0,lz0,lx1,lz1]=zlot(Z,bi,bj);const cx=(lx0+lx1)/2,cz=(lz0+lz1)/2,LW=lx1-lx0,LD=lz1-lz0;
+        if((bi+bj)%2===0){warehouse(cx,cz,LW-6,LD-10,r,{broken:0.15});chimney(lx0+5,lz0+5,34+r()*12);chimney(lx0+11,lz0+5,30+r()*10)}
+        else{silo(cx-8,cz-6);silo(cx+8,cz-6);bayBuilding(cx,cz+10,LW-14,10,3,{bay:3.0,pier:0.9,sill:1.0,top:0.6,pierM:MATS.brick,sillM:MATS.concrete,topM:MATS.brick,FH:4.0,tint:[0.7,0.42,0.32,0],slab:4})}}
+      zlamps(Z)}
+  }}
 
 // ---- extra zones: port, farm village, abandoned factory; barrels & car spots ----
 const CARSPOTS=[],BARRELS=[];
@@ -1445,11 +1513,13 @@ function setupShadow(){applyFine();const s=QUAL[ST.q].sm;if(SHSIZE===s)return;SH
   if(!SHFBO)SHFBO=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SHFBO);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,SHTEX,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function clearWorld(){for(const b of BATCHES)if(!b.keep){b.n=0;b.own=[];b.dirty=true}SH.clear();NODES.clear();BODIES.length=0;FROZEN.clear();TREES.length=0;ROCKS.length=0;LAMPS.length=0;BURNING.clear();AVS.length=0;
   CHARGES.length=0;PHYS.grab=null;PCOUNT=0;CHIP.n=0;RUB.list.length=0;stopAllHazards();DRIVE=null;CARS.length=0;METEORS.length=0;BOOMQ.length=0;QK.on=false;RAIN.on=false;if(HEIST.on)endHeist();for(const R of ROCKETS)if(R.o.batch)R.o.batch.remove(R.o);ROCKETS.length=0;PIPES.length=0;FOOT.clear();GID=0;GR.cells.clear();GR.key='';COPY.sel=null}
-function newWorld(seed,skipHouse){clearWorld();ST.seed=seed;genTerrain(seed);GENERATING=true;
+function newWorld(seed,skipHouse){clearWorld();ST.seed=seed;applyMapZones();genTerrain(seed);GENERATING=true;
   if(TERB){const i=BATCHES.indexOf(TERB);if(i>=0)BATCHES.splice(i,1)}
   TERB=new Batch(mkGeo(terrainGeo()),{id:'terrain'},1);TERB.keep=true;const o=mkOwner([1,1,1]);TERB.add(o);
-  CARSPOTS.length=0;BARRELS.length=0;genVegetation(seed);genHouse(seed);genCities(seed);genZonesExtra(seed);genFarms(seed);GENERATING=false;linkAll();solveSupport();spawnCars();GEN_N=NODES.size;HZ.floodH=Math.round(TER.H0+1-TER.W);if($('sFloodH'))syncSliders();
+  CARSPOTS.length=0;BARRELS.length=0;genVegetation(seed);genHouse(seed);if(MAP.classic){genCities(seed);genZonesExtra(seed)}else genMapCity(seed);genFarms(seed);GENERATING=false;refreshTeleports();linkAll();solveSupport();spawnCars();GEN_N=NODES.size;HZ.floodH=Math.round(TER.H0+1-TER.W);if($('sFloodH'))syncSliders();
   PL.p=[0.5,terH(0.5,13),13];PL.v=[0,0,0];ST.yaw=0;ST.pitch=-0.04;if(MAP.spawn>=0)teleport(MAP.spawn)}
+function refreshTeleports(){const row=$('tpRow');if(!row)return;row.innerHTML='<button data-tp="-1">Dom</button>'+ZONES.map((Z,i)=>`<button data-tp="${i}">${Z.name}</button>`).join('');
+  row.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();teleport(+b.dataset.tp);closeMenu()}))}
 function genFarms(seed){if(!MAP.farms)return;const r=rng(seed+4711);let made=0,tries=0;const S=TER.size/2-60;
   while(made<MAP.farms&&tries++<MAP.farms*40){const x=(r()-.5)*2*S,z=(r()-.5)*2*S;if(Math.hypot(x,z)<40)continue;if(zoneAt(x,z,25))continue;const [dr]=roadDist(x,z);if(dr<9||dr>60&&r()<0.7)continue;
     const y=terH(x,z);if(y<TER.W+1.2)continue;const nn=terN(x,z);if(nn[1]<0.93)continue;let ok=true;for(let k=0;k<6&&ok;k++){const a=k/6*TAU;const yy=terH(x+Math.cos(a)*8,z+Math.sin(a)*8);if(Math.abs(yy-y)>1.6||yy<TER.W+1)ok=false}if(!ok)continue;
@@ -1834,7 +1904,7 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   on('bRotL',()=>{BLD.yaw-=PI/12});on('bRotR',()=>{BLD.yaw+=PI/12});on('bTilt',()=>{BLD.tilt=(BLD.tilt+1)%3});on('bShorter',()=>{BLD.scale=Math.max(0.25,BLD.scale-0.25);updateBuildUI()});on('bLonger',()=>{BLD.scale=Math.min(4,BLD.scale+0.25);updateBuildUI()});
   on('bMode',()=>{BLD.precise=!BLD.precise;updateBuildUI()});on('bWeld',()=>{BLD.weld=!BLD.weld;updateBuildUI()});on('bScale',()=>{BLD.scale=1;updateBuildUI()});
   on('menuBtn',openMenu);on('mResume',closeMenu);on('mSave',()=>{saveSlot()});on('mLoad',()=>{loadSlot();closeMenu()});
-  on('mSplit',()=>trySplitFromMenu());on('mHeist',()=>{closeMenu();startHeist()});on('mVoice',()=>{ST.voice=!ST.voice;$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';try{localStorage.setItem('gruz_voice',ST.voice?'1':'0')}catch(e){}if(ST.voice)say('Czytanie nazw włączone')});
+  on('mSplit',()=>trySplitFromMenu());on('mHeist',()=>{if(!MAP.classic){toast('Wyzwanie jest na mapie „Metropolia i Dolina”',2500);return}closeMenu();startHeist()});on('mVoice',()=>{ST.voice=!ST.voice;$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';try{localStorage.setItem('gruz_voice',ST.voice?'1':'0')}catch(e){}if(ST.voice)say('Czytanie nazw włączone')});
   on('hTorn',()=>{spawnTornado();closeMenu()});on('hPath',()=>{HZ.tPath=(HZ.tPath+1)%4;$('hPath').textContent='Kierunek: '+PATHN[HZ.tPath];toast('Tornado: '+PATHN[HZ.tPath].toLowerCase(),1500);for(const T of TORS)if(HZ.tPath===2){const h=aim(300);T.tgt=h.kind?h.p.slice():vmad(camPos(),FWD,80)}});on('hTornHere',()=>{closeMenu();const h=aim(300);spawnTornado(h.kind?h.p:vmad(camPos(),FWD,60))});
   on('hTsu',()=>{startTsunami();closeMenu()});on('hBH',()=>{closeMenu();spawnBH()});on('hBHx',()=>{removeBHs();toast('Czarne dziury usunięte')});on('hStop',()=>{stopAllHazards();toast('Żywioły zatrzymane')});
   on('mFlood',()=>{if(FLOOD.on){FLOOD.t=Math.max(FLOOD.t,HZ.floodRise+HZ.floodDur)}else{FLOOD.on=true;FLOOD.t=0;toast('Powódź! Woda podniesie się o '+HZ.floodH+' m',3000)}closeMenu()});
@@ -1845,7 +1915,7 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   on('hFloodX',()=>{if(FLOOD.on)FLOOD.t=Math.max(FLOOD.t,HZ.floodRise+HZ.floodDur);toast('Woda opada')});
   on('hRain',()=>{RAIN.on=!RAIN.on;toast(RAIN.on?'Deszcz':'Koniec deszczu');closeMenu()});
   document.querySelectorAll('#menu .tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();menuTab(b.dataset.tab)}));menuTab('gra');
-  document.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();teleport(+b.dataset.tp);closeMenu()}));
+  refreshTeleports();
   on('mClear',()=>{for(const b of [...BODIES])if(b.kind==='debris'||b.kind==='proj')removeBody(b);for(const b of [...FROZEN])removeBody(b);toast('Gruz usunięty')});
   on('mNew',()=>{newWorld((Math.random()*1e9)|0);toast('Nowy świat');closeMenu()});on('mReset',()=>{newWorld(MAP.seed);toast('Mapa od nowa: '+MAP.name);closeMenu()});
   $('maps').innerHTML=MAPS.map((m,i)=>`<button data-map="${i}" title="${m.desc}">${m.name}</button>`).join('');

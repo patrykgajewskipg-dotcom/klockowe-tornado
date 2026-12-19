@@ -37,8 +37,8 @@
     {
       "id": "gruz",
       "nazwa": "GRUZ",
-      "podtytul": "Tornada i 4 mapy",
-      "opis": "Realistyczne tornado (wielkość, prędkość, kierunek), budynki rozpadające się na kawałki jak w Teardown, 4 mapy do wyboru.",
+      "podtytul": "Tornada, żywioły i 4 miasta",
+      "opis": "Niszczenie jak w Teardown: tornado, tsunami, czarna dziura, meteoryty, pioruny, trzęsienie ziemi – wszystko z ustawieniami. 4 osobne mapy: Metropolia, Stare Miasto, Wielkie Osiedle, Port i Huta.",
       "folder": "gruz/",
       "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
       "sciezka": "gruz",
