@@ -60,6 +60,7 @@ kbd{display:inline-block;min-width:2.2em;padding:.05em .45em;margin:0 .25em;bord
 .mgrid .mi.foc{transform:translateY(-.6vh) scale(1.04)}
 .wgrid .mgrid .mi .sw{width:2.4vh;height:2.4vh;border-radius:.6vh}
 .mi.dis{opacity:.35}
+.mi .mic{flex:none;display:block;width:4.2vh;height:4.2vh}.mi .mic svg{width:100%;height:100%;filter:drop-shadow(0 0 .6vh currentColor)}.mgrid .mi .mic{width:6vh;height:6vh}
 .mdesc{min-height:2.6em;color:var(--dim);font-size:2.1vh}
 .mfoot{color:var(--dim);font-size:1.9vh}
 .help .mi{cursor:default;font-size:2.2vh;padding:.6vh 1.2vh}
@@ -90,6 +91,12 @@ kbd{display:inline-block;min-width:2.2em;padding:.05em .45em;margin:0 .25em;bord
 .wi.on{border-color:var(--wc);box-shadow:0 0 2vh var(--wc),0 0 1vh var(--wc) inset;font-weight:800;transform:scale(1.06)}
 .wdesc{margin-top:1vh;font-size:2.1vh;color:var(--dim);display:inline-block;padding:.6vh 1.6vh;border-radius:1vh;background:rgba(6,9,16,.6)}
 .wdesc b{color:#fff}
+.wi{display:inline-flex;align-items:center;gap:1vh}.wi svg{width:3.4vh;height:3.4vh;flex:none;color:var(--wc);filter:drop-shadow(0 0 .5vh var(--wc))}
+.wi.on svg{width:4.2vh;height:4.2vh}
+.tab{display:inline-flex;align-items:center;gap:.7vh}.tab svg{width:2.6vh;height:2.6vh;flex:none}
+.tab:not(.on) .tn{display:none}.tab:not(.on){padding:.6vh 1vh}
+.wdesc .wic{display:inline-block;vertical-align:middle;margin-right:1vh;color:var(--wc)}.wdesc .wic svg{width:2.8vh;height:2.8vh;display:block}
+
 .wset{margin-left:1.4vh;color:var(--acc2)}
 #hints{position:fixed;right:3vh;top:3vh;display:none;z-index:10;font-size:1.8vh;color:var(--dim);text-align:right;max-width:44vh;line-height:2.2}
 #cross{position:fixed;left:0;top:0;width:0;height:0;display:none;z-index:11;pointer-events:none}

@@ -1,0 +1,56 @@
+# ŚWIAT BOHATERÓW – 55 kart
+S|Supermoc dla taty|Jaką supermoc dałbyś tacie?
+Y|Imiona bohaterów|Gdybyście byli drużyną bohaterów, jakie mielibyście imiona?
+Y|Wielki bałagan|Jak uratowalibyście miasto przed wielkim bałaganem?
+Y|Tajny pojazd|Jaki byłby Wasz tajny pojazd?
+D|Co to odwaga|Co oznacza być odważnym?
+T|Supermoc dla syna|Tato, jaką supermoc dałbyś swojemu synowi?
+Y|Kostiumy|Jak wyglądałyby Wasze kostiumy superbohaterów?|Peleryny? Maski? Jakie kolory?
+Y|Kryjówka|Gdzie jest kryjówka Waszej drużyny bohaterów?
+Y|Pomocnik zwierzak|Jakie zwierzę byłoby Waszym pomocnikiem i jaką ma moc?
+Z|Poza bohatera|Stańcie w najbardziej bohaterskiej pozie!|Ręce na biodrach, wzrok w dal!
+Y|Zły bałaganiarz|Wymyślcie śmiesznego przeciwnika, który rozrzuca skarpetki po mieście.
+Y|Ratunek dla kotka|Jak bohaterowie ratują kotka uwięzionego na księżycu?
+D|Prawdziwi bohaterowie|Kto jest prawdziwym bohaterem w życiu?|Strażak? Lekarz? Ktoś, kto pomaga?
+T|Bohater taty|Tato, kto był Twoim bohaterem, kiedy byłeś mały?
+S|Mój bohater|Kto jest Twoim bohaterem?
+D|Odważna chwila|Kiedy ostatnio byłeś odważny?
+T|Odwaga taty|Tato, kiedy musiałeś być odważny?
+Z|Misja ratunkowa|Uratujcie pluszaka z „lawy” (podłogi), skacząc po poduszkach.|Ostrożnie!
+Y|Gadżet|Wymyślcie superbohaterski gadżet. Co potrafi?
+Y|Hasło bohaterów|Jakie hasło krzyczą bohaterowie, zanim ruszą do akcji?
+Z|Bohaterski okrzyk|Krzyknijcie razem Wasze hasło bohaterów!
+Y|Supermoc miłości|Gdyby istniała supermoc dobroci, jak by działała?
+D|Pomaganie|Jak każdy z nas może być bohaterem dla innych?
+Y|Robot złoczyńca|Robot ukradł wszystkie łyżki w mieście. Jak go przekonacie, żeby je oddał?
+Y|Kosmiczna misja|Bohaterowie lecą na Marsa. Jaki mają cel?
+Z|Supersłabość|Każdy bohater ma śmieszną słabość. Pokażcie swoją!|Na przykład: kicha, gdy widzi brokuł.
+Y|Smok przyjaciel|Bohaterowie spotykają smoka, który jest smutny. Jak mu pomogą?
+D|Strach i odwaga|Czy można się bać i być odważnym jednocześnie?
+Y|Peleryna|Co potrafiłaby Twoja magiczna peleryna?
+Z|Lot bohatera|Pokażcie, jak latacie jak superbohaterowie po pokoju.
+Y|Tajna tożsamość|Kim jesteście za dnia, kiedy nie jesteście bohaterami?
+Y|Bohaterska kanapka|Jaką kanapkę jedzą bohaterowie przed misją?
+Y|Mapa misji|Narysujcie mapę misji ratowania zaginionej zabawki.
+Z|Ninja w ciszy|Przejdźcie przez pokój cicho jak ninja.|Kto zrobi to ciszej?
+Y|Zamrożone miasto|Ktoś zamroził miasto lodami. Jak je rozmrozicie?
+D|Moc, którą już masz|Jaką prawdziwą „supermoc” już masz?|Na przykład dobre serce albo szybkie bieganie.
+Y|Szkoła bohaterów|Czego uczą w szkole dla superbohaterów?
+Y|Wóz strażacki|Jak wyglądałby wóz strażacki przyszłości?
+Z|Zadanie detektywa|Schowajcie małą zabawkę i szukajcie jej jak detektywi.
+Y|Rycerze|Gdybyście byli rycerzami, co byłoby na Waszych tarczach?
+Y|Smoczy turniej|Wymyślcie turniej, w którym smoki zamiast walczyć, opowiadają żarty.
+D|Czym jest dobro|Jak poznać, że ktoś jest dobry?
+Y|Bohaterowie przyrody|Jak bohaterowie mogliby pomóc lasom i zwierzętom?
+Z|Sprzątanie świata|Bądźcie bohaterami porządku i ogarnijcie jedno miejsce w pokoju.
+Y|Pirat dobry|Wymyślcie pirata, który zamiast skarbów zbiera uśmiechy.
+Y|Bohater kucharz|Bohater kuchni ratuje przyjęcie. Co gotuje?
+D|Najtrudniejsza misja|Jaka misja byłaby dla Ciebie najtrudniejsza?
+Y|Stwór z bagna|Na bagnie mieszka stwór, który boi się ciemności. Jak mu pomożecie?
+Z|Drużyna w akcji|Udawajcie, że wsiadacie do bohaterskiego pojazdu i odlatujecie.
+Y|Super-zwierzę|Wymyślcie superbohaterskie zwierzę. Jak się nazywa?
+T|Tata się nie poddał|Tato, opowiedz, kiedy coś Ci nie wychodziło, ale się nie poddałeś.
+S|Nie poddam się|Co robisz, kiedy coś Ci nie wychodzi za pierwszym razem?
+Y|Medal bohaterów|Za co dalibyście sobie nawzajem medal?
+Y|Finałowa bitwa na poduszki|Bohaterowie kończą misję zabawą. Jaką?
+W|Przysięga bohaterów|Wymyślcie krótką przysięgę bohaterów i powiedzcie ją razem.

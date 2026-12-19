@@ -4,7 +4,8 @@ import { Renderer } from './render.js';
 import { Baker, loadEarthMask } from './bake.js';
 import { Planet, cubeSphere } from './planet.js';
 import { FX, P } from './fx.js';
-import { Audio } from './audio.js';
+import { Audio, Music, Voice } from './audio.js';
+import { weaponIcon } from './icons.js';
 import { Input } from './input.js';
 import { UI, Menu } from './ui.js';
 import { WEAPONS, CATS, explode } from './weapons.js';
@@ -117,9 +118,10 @@ class Game {
     this.scene = this.render.scene; this.camera = this.render.camera;
     this.input = new Input(this.canvas);
     this.audio = new Audio();
+    this.music = new Music(); this.voice = new Voice(this.music);
     this.baker = new Baker(this.render.renderer);
     this.ui = new UI(this);
-    this.settings = { power: 1, size: 1, count: 6, gravity: 1, timeScale: 1, quality: -1, volume: 0.8, vibration: true, autoRotate: true, showFps: false, cursorSpeed: 1, shake: true };
+    this.settings = { power: 1, size: 1, count: 6, gravity: 1, timeScale: 1, quality: -1, volume: 0.8, music: 0.45, voiceOn: true, vibration: true, autoRotate: true, showFps: false, cursorSpeed: 1, shake: true };
     try { Object.assign(this.settings, JSON.parse(localStorage.getItem('pd_settings') || '{}')); } catch (e) {}
     this.settings.power = 1; this.settings.size = 1; this.settings.timeScale = 1;
     this.quality = this.settings.quality >= 0 ? this.settings.quality : 2;
@@ -142,8 +144,9 @@ class Game {
     this.fx.onDebrisImpact = (c, d, sp) => this._debrisImpact(c, d, sp);
     this.debrisImpacts = 0;
     this.render.setQuality(this.quality); this.fx.setQuality(this.quality);
-    this.audio.setVolume(this.settings.volume);
+    this.audio.setVolume(this.settings.volume); this.music.setVolume(this.settings.music); this.voice.on = this.settings.voiceOn;
     addEventListener('resize', () => this.render.resize());
+    document.addEventListener('visibilitychange', () => this.music.pause(document.hidden));
     this.lastT = performance.now();
     window.__game = this;
   }
@@ -290,9 +293,9 @@ class Game {
   get weaponCats() { return this.useDefense ? [{ id: 'defense', name: 'Obrona planetarna' }] : CATS; }
   get weaponList() { const c = this.weaponCats[this.catIndex].id; return (this.useDefense ? DEFENSE : WEAPONS).filter(w => w.cat === c); }
   get weapon() { const l = this.weaponList; const i = this.wIndex[this.catIndex] ?? 0; return l[Math.min(i, l.length - 1)]; }
-  setCat(i) { this.releaseWeapon(); const n = this.weaponCats.length; this.catIndex = (i + n) % n; this.audio.ui('move'); }
-  setWeapon(d) { this.releaseWeapon(); const l = this.weaponList; this.wIndex[this.catIndex] = ((this.wIndex[this.catIndex] ?? 0) + d + l.length) % l.length; this.audio.ui('move'); }
-  selectWeaponById(id) { const w = WEAPONS.find(x => x.id === id); if (!w) return; this.releaseWeapon(); this.catIndex = CATS.findIndex(c => c.id === w.cat); this.wIndex[this.catIndex] = this.weaponList.indexOf(w); }
+  setCat(i) { this.releaseWeapon(); const n = this.weaponCats.length; this.catIndex = (i + n) % n; this.audio.ui('move'); this.voice.say(this.weaponCats[this.catIndex].name + '. ' + this.weapon.name); }
+  setWeapon(d) { this.releaseWeapon(); const l = this.weaponList; this.wIndex[this.catIndex] = ((this.wIndex[this.catIndex] ?? 0) + d + l.length) % l.length; this.audio.ui('move'); this.voice.say(this.weapon.name); }
+  selectWeaponById(id) { const w = WEAPONS.find(x => x.id === id); if (!w) return; this.releaseWeapon(); this.catIndex = CATS.findIndex(c => c.id === w.cat); this.wIndex[this.catIndex] = this.weaponList.indexOf(w); this.voice.say(w.name); }
   releaseWeapon() {
     for (const k of Object.keys(this.weaponState)) { if (k === 'railgun') continue; const st = this.weaponState[k]; st.cleanup?.(); delete this.weaponState[k]; }
     this.audio.loop('beam', false);
@@ -406,6 +409,8 @@ class Game {
       items: [
         { label: 'Jakość grafiki', kind: 'select', options: ['Automatyczna', ...QNAMES], get: () => s.quality + 1, set: v => { s.quality = v - 1; this.applyQuality(s.quality >= 0 ? s.quality : 2, true); this.saveSettings(); }, desc: 'Automatyczna dobiera rozdzielczość i efekty, by utrzymać płynność' },
         { label: 'Głośność', kind: 'slider', min: 0, max: 1, step: 0.05, get: () => s.volume, set: v => { s.volume = v; this.audio.setVolume(v); this.saveSettings(); }, fmt: v => Math.round(v * 100) + '%' },
+        { label: 'Muzyka', kind: 'slider', min: 0, max: 1, step: 0.05, get: () => s.music, set: v => { s.music = v; this.music.setVolume(v); this.saveSettings(); }, fmt: v => v > 0 ? Math.round(v * 100) + '%' : 'wyłączona' },
+        { label: 'Lektor (czyta nazwy broni)', kind: 'toggle', get: () => s.voiceOn, set: v => { s.voiceOn = v; this.voice.on = v; this.saveSettings(); if (v) this.voice.say('Lektor włączony'); }, desc: 'Używa polskiego głosu przeglądarki.' },
         { label: 'Wibracje pada', kind: 'toggle', get: () => s.vibration, set: v => { s.vibration = v; this.saveSettings(); } },
         { label: 'Wstrząsy kamery', kind: 'toggle', get: () => s.shake, set: v => { s.shake = v; this.saveSettings(); } },
         { label: 'Obrót planety', kind: 'toggle', get: () => s.autoRotate, set: v => { s.autoRotate = v; this.saveSettings(); } },
@@ -425,9 +430,10 @@ class Game {
     return m;
   }
   weaponGrid() {
-    const items = WEAPONS.map(w => ({ label: w.name, note: CATS.find(c => c.id === w.cat).name, desc: w.desc, swatch: '#' + w.col.getHexString(), onSelect: () => { this.selectWeaponById(w.id); this.ui.clear(); } }));
+    const items = WEAPONS.map(w => ({ label: w.name, note: CATS.find(c => c.id === w.cat).name, desc: w.desc, swatch: '#' + w.col.getHexString(), icon: weaponIcon(w), onSelect: () => { this.selectWeaponById(w.id); this.ui.clear(); } }));
     const m = new Menu({ title: 'Arsenał', cls: 'grid wgrid', cols: 4, items, closable: true, footer: '<kbd>A</kbd> wybierz &nbsp; <kbd>B</kbd> zamknij' });
     m.index = Math.max(0, WEAPONS.indexOf(this.weapon));
+    m.onFocus = (it) => { if (m._ready) this.voice.say(it.label); }; setTimeout(() => { m._ready = true; }, 50);
     m.render();
     return m;
   }
@@ -515,7 +521,7 @@ class Game {
     const dt = Math.min(rdt, 0.05);
     this.perfUpdate(rdt);
     this.input.poll(dt);
-    if (this.input.pressed('A') || this.input.mouse.left) this.audio.init();
+    if (this.input.pressed('A') || this.input.mouse.left) { this.audio.init(); this.music.start(); }
     if (this.state === 'boot') { if (this.input.pressed('A') || this.input.pressed('MENU') || this.input.mouse.left) this.begin(); }
     const menuOpen = this.ui.handle(this.input);
     if (!menuOpen && this.state === 'play') this.gameInput(dt);

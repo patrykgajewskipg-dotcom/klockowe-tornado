@@ -1,0 +1,71 @@
+# WYSPA ŚMIECHU – 70 kart
+Y|Tata kurczak|Gdyby tata był kurczakiem, jak by wyglądał?|A jak by gdakał? Pokaż!
+Y|Najgłupszy samochód|Jak wyglądałby najgłupszy samochód świata?
+Y|Gadające psy|Co by się stało, gdyby wszystkie psy zaczęły mówić?
+S|Śmieszne imię|Wymyśl śmieszne imię dla taty.
+Z|Taniec robota|Pokaż, jak tańczy robot po wypiciu magicznego soku.|Tata ocenia taniec na 100 gwiazdek!
+T|Śmieszne imię dla syna|Tato, wymyśl synowi najśmieszniejsze imię rycerza.|Na przykład „Sir Skarpeta Wielki”.
+Y|Latające kanapki|Co by było, gdyby kanapki umiały latać?
+Y|Kot prezydent|Gdyby kot został królem, jakie wprowadziłby prawa?
+Z|Chód pingwina|Przejdźcie się po pokoju jak pingwiny.|Kto zrobi śmieszniejszy kroczek?
+Z|Głos misia|Powiedzcie „dzień dobry” głosem wielkiego misia, a potem malutkiej myszki.
+D|Najśmieszniejsze zwierzę|Jakie zwierzę jest według Ciebie najśmieszniejsze? Dlaczego?
+Y|Spodnie na głowie|Co by było, gdyby wszyscy nosili spodnie na głowie?
+Y|Zupa z lodów|Wymyślcie najdziwniejszą zupę świata.|Jakie ma składniki? Kto by ją zjadł?
+D|Śmieszne słowo|Jakie słowo brzmi najśmieszniej na świecie?|Powtórzcie je pięć razy szybko!
+Z|Konkurs min|Kto zrobi minę bardziej zdziwionej żaby?
+Z|Wesoły pomidor|Udawajcie przez chwilę tańczące pomidory.
+Y|Słoń w wannie|Jak słoń zmieściłby się w naszej wannie?|Wymyślcie plan krok po kroku.
+Y|Tata dinozaur|Gdyby tata był dinozaurem, jaki miałby kolor i co by jadł?
+Y|Syn dinozaur|Gdyby {S} był dinozaurem, jak by się nazywał?
+Z|Ryk dinozaura|Ryknijcie jak dinozaury. Najpierw groźnie, potem jak dinozaur z czkawką.
+Y|Gadająca skarpetka|Gdyby Twoja skarpetka umiała mówić, co by powiedziała?|Może narzekałaby na zapach? Ups!
+Y|Zamiana z kotem|Co by się stało, gdybyś na jeden dzień zamienił się z kotem?
+D|Gdyby nos był bananem|Co by było, gdyby nos był bananem? Co byłoby najtrudniejsze?
+Z|Śmiech na zawołanie|Spróbujcie roześmiać się trzema różnymi śmiechami.|Śmiech czarownicy, śmiech Mikołaja, śmiech myszki.
+Y|Szkoła dla potworów|Czego uczą się potwory w szkole dla potworów?
+Y|Lodówka gada|Co mówi lodówka, kiedy ktoś za długo ją otwiera?
+Z|Robotyczny tata|Tata przez minutę mówi i rusza się jak robot. {S} wydaje mu polecenia.
+Z|Robotyczny syn|{S} przez minutę jest robotem. Tata wydaje mu śmieszne polecenia.|Na przykład: „Robot, zrób minę ziemniaka!”
+Y|Wakacje na Księżycu|Co spakowałbyś na wakacje na Księżycu?|Tylko śmieszne rzeczy!
+Y|Krowa w samolocie|Co by robiła krowa w samolocie?
+D|Ulubiony żart|Jaki jest Twój ulubiony żart albo śmieszna zagadka?
+T|Żart taty|Tato, opowiedz najgłupszy żart, jaki znasz.|{S} ocenia go od 1 do 10 bananów.
+Z|Wymyślcie żart|Wymyślcie razem nowy, zupełnie głupi żart.
+Y|Zamek z galaretki|Jak wyglądałby zamek zrobiony z galaretki?
+Y|Mówiące kluski|O czym rozmawiają kluski w garnku?
+Z|Pantomima|Pokaż bez słów: kota, który próbuje złapać motyla.|Tata zgaduje, potem zamiana.
+Z|Zgadnij, co robię|Pokaż bez słów, jak myjesz zęby w kosmosie.
+Y|Pies kucharz|Co ugotowałby pies, gdyby był kucharzem?
+Y|Dzień na opak|Jak wyglądałby dzień, w którym wszystko dzieje się na odwrót?|Kolacja rano, śniadanie w nocy...
+Z|Mówienie od tyłu|Spróbujcie powiedzieć swoje imię od tyłu.
+Y|Super nudna supermoc|Jaka byłaby najśmieszniejsza i najmniej przydatna supermoc?|Na przykład zamienianie butów w ogórki.
+D|Śmieszna sytuacja|Co ostatnio Cię bardzo rozśmieszyło?
+Y|Bałwan w lecie|Co robi bałwan, kiedy przychodzi lato?
+Z|Chodzenie jak...|Przejdźcie przez pokój jak: kaczka, potem kangur, potem ślimak.
+Y|Kosmici w sklepie|Co kupiliby kosmici w naszym sklepie?
+Y|Taniec warzyw|Jakie warzywo najlepiej tańczy?
+Z|Sztuczny wąs|Zróbcie sobie wąsy z palca i mówcie przez chwilę jak bardzo eleganccy panowie.
+Y|Krzesło gada|Na co narzekałoby krzesło w kuchni?
+Y|Muchy w parku|Co by było, gdyby wszystkie muchy nosiły maleńkie kapelusze?
+D|Jakim deserem jesteś|Gdybyś był deserem, jakim? Dlaczego?
+Z|Konkurs ziewania|Kto najśmieszniej ziewnie jak lew?
+Y|Wiewiórka w biurze|Jak wyglądałaby praca wiewiórki w biurze?
+Y|Ślimak wyścigowy|Jak przygotować ślimaka do wielkiego wyścigu?
+Z|Śpiewające zwierzęta|Zaśpiewajcie „Sto lat” jako krowa i jako kot.
+Y|Spaghetti z deszczu|Co by się stało, gdyby z nieba padało spaghetti?
+Y|Rower dla ryby|Jak zbudować rower dla ryby?
+Z|Lustro|Jeden jest lustrem i powtarza wszystkie ruchy drugiego. Potem zamiana.
+Y|Najdziwniejszy zawód|Wymyślcie najdziwniejszy zawód świata.|Na przykład testowanie, czy chmury są miękkie.
+D|Gdybyś był ciastkiem|Jakim ciastkiem byłby tata, a jakim {S}?
+Y|Wąż w bucie|Gdzie wąż schowałby swoje buty, gdyby jakieś miał?
+Z|Śmieszny chód|Wymyślcie i pokażcie najdziwniejszy sposób chodzenia.
+Y|Pingwin w Afryce|Co pingwin zabrałby na wycieczkę do gorącej Afryki?
+Y|Gruszka detektyw|Jak gruszka detektyw rozwiązałaby zagadkę zaginionej skarpetki?
+Z|Słowo-przeszkadzajka|Przez minutę nie wolno mówić słowa „tak”. Zadawajcie sobie podchwytliwe pytania!
+Y|Tata jako ciasto|Gdyby tata był tortem, jakie miałby dekoracje?
+Y|Hipopotam baletnica|Jak hipopotam uczyłby się baletu?
+Z|Brzuchomówca|Spróbujcie mówić bez ruszania ustami.|Kto się pierwszy roześmieje?
+Y|Zwariowana pogoda|Jaka byłaby najdziwniejsza prognoza pogody?|Na przykład: „Jutro deszcz żelków”.
+D|Najzabawniejszy dźwięk|Jaki dźwięk zawsze Cię rozśmiesza? Spróbuj go zrobić!
+Y|Królik z pianinem|Gdyby królik grał na pianinie, jaką piosenkę by zagrał?

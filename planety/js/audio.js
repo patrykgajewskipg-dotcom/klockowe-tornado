@@ -77,3 +77,66 @@ export class Audio {
   }
   stopAll() { for (const id of [...this.loops.keys()]) this.loop(id, false); }
 }
+
+// ---------- muzyka w tle: prawdziwe nagrania (CC0), losowa kolejność, płynne przejścia ----------
+export class Music {
+  constructor() {
+    this.tracks = ['music/m1.mp3', 'music/m2.mp3', 'music/m3.mp3', 'music/m4.mp3', 'music/m5.mp3'];
+    this.vol = 0.45; this.duck = 1; this.el = null; this.started = false; this.order = []; this.i = -1;
+  }
+  _next() {
+    if (!this.order.length || this.i >= this.order.length - 1) {
+      const last = this.order[this.order.length - 1];
+      this.order = this.tracks.map((_, k) => k).sort(() => Math.random() - 0.5);
+      if (this.order[0] === last && this.order.length > 1) this.order.push(this.order.shift());
+      this.i = -1;
+    }
+    this.i++;
+    return this.tracks[this.order[this.i]];
+  }
+  start() {
+    if (this.started) { if (this.el && this.el.paused && this.vol > 0) this.el.play().catch(() => {}); return; }
+    this.started = true;
+    const el = this.el = new window.Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous';
+    el.addEventListener('ended', () => this.play(this._next()));
+    el.addEventListener('error', () => setTimeout(() => this.play(this._next()), 1500));
+    // pierwszy utwór zawsze spokojny (kosmiczny ambient), potem losowo
+    this.order = [0]; this.i = -1;
+    this.play(this._next());
+  }
+  play(src) { const el = this.el; if (!el) return; el.src = src; this._apply(); if (this.vol > 0) el.play().catch(() => {}); }
+  _apply() { if (this.el) this.el.volume = Math.max(0, Math.min(1, this.vol * this.duck)); }
+  setVolume(v) { this.vol = v; this._apply(); if (this.el) { if (v <= 0) this.el.pause(); else if (this.started && this.el.paused) this.el.play().catch(() => {}); } }
+  // przyciszenie na czas wypowiedzi lektora
+  setDuck(d) { this.duck = d; this._apply(); }
+  pause(p) { if (!this.el) return; if (p) this.el.pause(); else if (this.vol > 0) this.el.play().catch(() => {}); }
+}
+
+// ---------- lektor: polski głos przeglądarki (najlepszy dostępny – naturalny, jeśli jest) ----------
+export class Voice {
+  constructor(music) {
+    this.on = true; this.music = music; this.voice = null; this.ok = 'speechSynthesis' in window; this.t = 0;
+    if (this.ok) { this._pick(); try { speechSynthesis.addEventListener('voiceschanged', () => this._pick()); } catch (e) {} }
+  }
+  _pick() {
+    let vs = []; try { vs = speechSynthesis.getVoices(); } catch (e) { return; }
+    const pl = vs.filter(v => /^pl/i.test(v.lang));
+    const score = v => (/natural|neural|online/i.test(v.name) ? 10 : 0) + (/zofia|marek|agnieszka/i.test(v.name) ? 4 : 0) + (/paulina|adam|ewa|jacek/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+    this.voice = pl.sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  get available() { return this.ok && !!this.voice; }
+  say(text) {
+    if (!this.on || !this.ok) return;
+    if (!this.voice) this._pick();
+    if (!this.voice) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.voice = this.voice; u.lang = this.voice.lang; u.rate = 1.05; u.pitch = 0.95; u.volume = 1;
+      u.onstart = () => this.music?.setDuck(0.45);
+      u.onend = u.onerror = () => this.music?.setDuck(1);
+      // krótka zwłoka – przy szybkim przewijaniu broni czyta tylko tę, na której się zatrzymasz
+      clearTimeout(this.t); this.t = setTimeout(() => { try { speechSynthesis.speak(u); } catch (e) {} }, 220);
+    } catch (e) {}
+  }
+}

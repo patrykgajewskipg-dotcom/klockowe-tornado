@@ -81,8 +81,8 @@
     {
       "id": "tata-syn",
       "nazwa": "Tata & Syn",
-      "podtytul": "Gra rodzinna",
-      "opis": "Gra rodzinna dla taty i syna. Pojawi się tu sama, gdy tylko będzie gotowa.",
+      "podtytul": "Nasza Przygoda",
+      "opis": "500 kart w 8 krainach dla taty i syna, lektor czyta karty na głos, Księga Wspomnień i odznaki.",
       "folder": "tata-syn/",
       "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
       "sciezka": "tata-syn",

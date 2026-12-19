@@ -1,0 +1,66 @@
+# KRAINA MARZEŃ – 65 kart
+D|Wyprawa z tatą|Gdzie chciałbyś pojechać razem?
+Y|Wymarzony dom|Gdybyśmy mogli zbudować dowolny dom, jak by wyglądał?|Ile pięter? Zjeżdżalnia? Basen z budyniem?
+S|Trzy supermoce|Jakie trzy supermoce chciałbyś mieć?
+Y|Nasza planeta|Jak wyglądałaby nasza wymarzona planeta?|Jak się nazywa? Kto na niej mieszka?
+W|Kiedyś razem|Co chcielibyście kiedyś zrobić razem?
+T|Marzenie taty|Tato, o czym marzyłeś, kiedy byłeś mały?
+T|Marzenie taty dziś|Tato, o czym marzysz teraz?
+S|Kim zostanę|Kim chciałbyś być, kiedy dorośniesz? A może kilkoma osobami naraz?
+T|Kim chciał być tata|Tato, kim chciałeś zostać, kiedy byłeś mały?
+Y|Wymarzony pojazd|Jakim pojazdem chcielibyście podróżować po świecie?
+Y|Zamek w chmurach|Gdybyście mieli zamek w chmurach, co by w nim było?
+D|Wymarzony dzień|Jak wyglądałby Twój wymarzony dzień od rana do wieczora?
+Y|Podwodne miasto|Jak wyglądałoby nasze miasto pod wodą?
+Y|Kosmiczna wycieczka|Którą planetę odwiedzilibyście jako pierwszą? Co tam zobaczycie?
+D|Wymarzone zwierzę|Jakie zwierzę chciałbyś mieć, nawet całkiem niemożliwe?
+Y|Smok w domu|Gdyby w naszym domu mieszkał mały smok, jak byśmy o niego dbali?
+S|Gdybym był dorosły|Co zrobiłbyś najpierw, gdybyś był dorosły na jeden dzień?
+T|Gdyby tata był dzieckiem|Tato, co zrobiłbyś, gdybyś znowu był dzieckiem przez jeden dzień?
+Y|Wynalazek|Jaki wynalazek chcielibyście wymyślić?|Coś, co pomaga ludziom albo jest bardzo śmieszne.
+Y|Maszyna do snów|Gdyby istniała maszyna do wybierania snów, co byś dziś wybrał?
+D|Najpiękniejsze miejsce|Jakie jest najpiękniejsze miejsce, jakie potrafisz sobie wyobrazić?
+Y|Wyspa skarbów|Wymyślcie własną wyspę skarbów. Co jest skarbem?
+W|Plan na weekend|Wymyślcie jedną małą przygodę, którą możecie przeżyć w najbliższy weekend.
+W|Wspólny projekt|Co moglibyście razem zbudować albo zrobić w tym miesiącu?
+Y|Ogród marzeń|Jakie rośliny rosłyby w ogrodzie marzeń? Może drzewo z lodami?
+D|Supermoc na jeden dzień|Gdybyś miał supermoc tylko na jeden dzień, jaką byś wybrał?
+Y|Gadające zwierzęta|Z jakim zwierzęciem chciałbyś porozmawiać i o co byś je zapytał?
+Y|Nasz statek|Jak wyglądałby nasz statek do pływania po oceanie?|Jak się nazywa? Kto jest kapitanem?
+D|Podróż w czasie|Gdybyś mógł pojechać w przeszłość albo w przyszłość, gdzie byś pojechał?
+Y|Dinozaury dziś|Co by było, gdyby dinozaury żyły teraz w parku obok?
+S|Gdzie mieszkać|Gdzie chciałbyś mieszkać, gdybyś mógł wybrać dowolne miejsce na świecie?
+Y|Domek na drzewie|Jak wyglądałby nasz idealny domek na drzewie?
+Y|Wymarzone urodziny|Jak wyglądałyby najbardziej niesamowite urodziny?
+D|Wymarzony obiad|Co byłoby na Twoim wymarzonym obiedzie?
+Y|Pociąg marzeń|Wymyślcie pociąg, który jeździ do krainy marzeń. Jakie ma wagony?
+Y|Latanie|Gdybyście umieli latać, dokąd polecielibyście najpierw?
+D|Moje marzenie|Jakie masz jedno małe marzenie, które może się spełnić niedługo?
+T|Spełnione marzenie|Tato, które Twoje marzenie już się spełniło?
+Y|Własna kraina|Wymyślcie nową krainę do tej gry. Jak się nazywa?
+Y|Robot pomocnik|Jakiego robota pomocnika chcielibyście mieć w domu? Co by robił?
+D|Wymarzona praca|Jaka praca byłaby najfajniejsza na świecie?
+Y|Wyprawa w dżunglę|Co zabralibyście na wyprawę do dżungli?
+Y|Biegun Północny|Co robilibyście razem na Biegunie Północnym?
+Y|Niewidzialność|Co zrobiłbyś, gdybyś na chwilę stał się niewidzialny?|Tylko miłe i zabawne rzeczy!
+D|Nowa umiejętność|Czego chciałbyś się nauczyć w tym roku?
+W|Nauczymy się razem|Czego moglibyście nauczyć się razem?
+Y|Muzeum marzeń|Co pokazalibyście w muzeum swoich marzeń?
+Y|Balon|Dokąd polecielibyście balonem? Co widać z góry?
+Y|Kraina słodyczy|Jak wyglądałaby kraina zbudowana ze słodyczy?
+D|Najlepszy prezent|Jaki prezent dałbyś komuś, gdybyś mógł dać wszystko?
+Y|Magiczne drzwi|Za magicznymi drzwiami w Twoim pokoju jest inny świat. Co tam jest?
+Y|Plecak bez dna|Co zmieściłbyś w plecaku bez dna?
+Y|Gwiazda dla nas|Gdyby jedna gwiazda na niebie była nasza, jak byśmy ją nazwali?
+D|Kiedy będę starszy|Na co najbardziej czekasz, kiedy będziesz starszy?
+T|Tata za 10 lat|Tato, co chciałbyś robić razem z synem, kiedy będzie starszy?
+Y|Ogromny i malutki|Gdybyś mógł zrobić się malutki jak mrówka, co byś zwiedził?
+Y|Olbrzym|Gdybyś był olbrzymem, co mógłbyś zrobić, żeby pomóc ludziom?
+Y|Cyrk marzeń|Jakie numery pokazalibyście w swoim cyrku?
+D|Supermiejsce w mieście|Jakie nowe miejsce zbudowałbyś w naszym mieście?|Plac zabaw? Park dinozaurów?
+Y|Lodowy pałac|Jak wyglądałby pałac z lodu i kto by w nim mieszkał?
+Y|Własna gra|Wymyślcie własną grę planszową. O czym jest?
+W|Wspólny rysunek marzeń|Narysujcie razem jedno wspólne marzenie.|Każdy rysuje jedną część.
+Y|Księżyc z sera|Gdyby Księżyc był z sera, co byśmy z nim zrobili?
+D|Najdalej|Jak daleko chciałbyś kiedyś pojechać?
+Y|Mapa przygód|Narysujcie w powietrzu mapę miejsc, które chcecie razem odwiedzić.

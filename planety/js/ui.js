@@ -1,3 +1,4 @@
+import { weaponIcon, catIcon } from './icons.js';
 // Interfejs: menu sterowane padem (D-pad/gałka, A/B), HUD, pasek broni, komunikaty.
 import { CATS } from './weapons.js';
 
@@ -44,7 +45,7 @@ export class Menu {
       const o = it.options[it.get()] ?? it.options[0];
       e.innerHTML = `<span class="ml">${esc(it.label)}</span><span class="mv sel">‹ ${esc(o)} ›</span>`;
     } else {
-      e.innerHTML = (it.swatch ? `<span class="sw" style="background:${it.swatch}"></span>` : '') + `<span class="ml">${esc(it.label)}</span>` + (it.note ? `<span class="mn">${esc(it.note)}</span>` : '');
+      e.innerHTML = (it.icon ? `<span class="mic" style="color:${it.swatch || '#fff'}">${it.icon}</span>` : it.swatch ? `<span class="sw" style="background:${it.swatch}"></span>` : '') + `<span class="ml">${esc(it.label)}</span>` + (it.note ? `<span class="mn">${esc(it.note)}</span>` : '');
     }
   }
   refresh() { this.items.forEach(it => this._fill(it)); }
@@ -140,11 +141,11 @@ export class UI {
     const w = G.weapon, cats = G.weaponCats, list = G.weaponList;
     const key = [w.id, G.catIndex, G.settings.power, G.settings.size, G.settings.count, G.mode].join('|');
     if (this._barKey === key) return; this._barKey = key;
-    const tabs = cats.map((c, i) => `<span class="tab ${i === G.catIndex ? 'on' : ''}">${esc(c.name)}</span>`).join('');
-    const items = list.map(x => `<span class="wi ${x.id === w.id ? 'on' : ''}" style="--wc:${'#' + x.col.getHexString()}">${esc(x.name)}</span>`).join('');
+    const tabs = cats.map((c, i) => `<span class="tab ${i === G.catIndex ? 'on' : ''}">${catIcon(c)}<span class="tn">${esc(c.name)}</span></span>`).join('');
+    const items = list.map(x => `<span class="wi ${x.id === w.id ? 'on' : ''}" style="--wc:${'#' + x.col.getHexString()}">${weaponIcon(x)}<span>${esc(x.name)}</span></span>`).join('');
     const s = G.settings;
     this.bar.innerHTML = `<div class="tabs"><kbd>LB</kbd>${tabs}<kbd>RB</kbd></div><div class="wrow"><kbd>◀</kbd><div class="wis">${items}</div><kbd>▶</kbd></div>` +
-      `<div class="wdesc"><b>${esc(w.name)}</b> — ${esc(w.desc)}<span class="wset">Moc ${s.power.toFixed(1)} · Rozmiar ${s.size.toFixed(1)} · Ilość ${s.count}</span></div>`;
+      `<div class="wdesc"><i class="wic" style="--wc:${'#' + w.col.getHexString()}">${weaponIcon(w)}</i><b>${esc(w.name)}</b> — ${esc(w.desc)}<span class="wset">Moc ${s.power.toFixed(1)} · Rozmiar ${s.size.toFixed(1)} · Ilość ${s.count}</span></div>`;
     const on = this.bar.querySelector('.wi.on'); on?.scrollIntoView?.({ inline: 'center', block: 'nearest' });
   }
   setHints(html) { if (this._hints !== html) { this._hints = html; this.hints.innerHTML = html; } }

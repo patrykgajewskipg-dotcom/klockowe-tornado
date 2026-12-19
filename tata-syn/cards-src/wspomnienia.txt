@@ -1,0 +1,62 @@
+# DOLINA WSPOMNIEŃ – 60 kart
+# Uwaga: przy każdej karcie z tej krainy gra pokazuje przycisk „Nie pamiętam – inne pytanie”.
+D|Najfajniejszy dzień|Jaki był najfajniejszy dzień, który spędziliście razem?
+W|Śmieszna chwila|Co ostatnio razem zrobiliście śmiesznego?
+S|Przygoda do powtórki|Jaką przygodę chciałbyś powtórzyć?
+S|Ostatnia zabawa|Co najbardziej zapamiętałeś z waszej ostatniej zabawy?
+T|Tata pamięta|Tato, którą wspólną chwilę z synem pamiętasz najbardziej?
+T|Pierwszy dzień|Tato, co pamiętasz z dnia, w którym {S} się urodził?|Tata opowiada, co wtedy czuł.
+T|Tata jako dziecko|Tato, jaka była Twoja ulubiona zabawa, kiedy byłeś mały?
+T|Ulubiona zabawka taty|Tato, jaką zabawkę najbardziej lubiłeś, kiedy byłeś dzieckiem?
+D|Ulubiona zabawka|Jaka zabawka była Twoją ulubioną, kiedy byłeś młodszy?
+D|Wakacje|Co najbardziej pamiętasz z jakichś wakacji?
+D|Pyszne wspomnienie|Jakie jedzenie przypomina Ci jakąś miłą chwilę?
+W|Wspólny sukces|Co udało Wam się razem zrobić i byliście z tego dumni?
+S|Pierwszy raz|Co pierwszy raz zrobiłeś w tym roku?|Na przykład pierwszy raz pojechałeś na rowerze albo zjadłeś coś nowego.
+T|Pierwszy raz taty|Tato, co zrobiłeś pierwszy raz w życiu, kiedy byłeś w takim wieku jak teraz {S}?
+D|Zimowe wspomnienie|Jaka zimowa chwila była najfajniejsza?
+D|Letnie wspomnienie|Jaka letnia chwila była najfajniejsza?
+D|Spacer|Jaki spacer zapamiętałeś najbardziej?
+W|Najdziwniejsza rzecz|Jaką najdziwniejszą rzecz widzieliście razem?
+S|Prezent|Jaki prezent bardzo Cię ucieszył?
+T|Prezent taty|Tato, jaki prezent dostałeś jako dziecko i bardzo się ucieszyłeś?
+D|Śmieszna wpadka|Jaka zabawna wpadka zdarzyła Ci się kiedyś?|Tylko taka, którą wspominasz ze śmiechem.
+T|Wpadka taty|Tato, opowiedz o śmiesznej wpadce z Twojego dzieciństwa.
+W|Wspólna piosenka|Jaka piosenka kojarzy Wam się ze wspólnymi chwilami?|Możecie ją zanucić!
+D|Ulubiona bajka|Jaka bajka albo książka zostanie Ci w pamięci na zawsze?
+T|Bajka taty|Tato, jaką bajkę lubiłeś, kiedy byłeś mały?
+W|Wspólne gotowanie|Co ugotowaliście albo upiekliście kiedyś razem?
+D|Odważna chwila|Kiedy byłeś bardzo odważny?
+S|Nowy kolega|Jak poznałeś swojego kolegę albo koleżankę?
+T|Jak tata poznał przyjaciela|Tato, jak poznałeś swojego najlepszego przyjaciela?
+D|Zwierzęta|Jakie spotkanie ze zwierzęciem najbardziej pamiętasz?
+W|Wspólna budowla|Co kiedyś razem zbudowaliście?|Z klocków, z piasku, z poduszek?
+D|Śnieg albo deszcz|Pamiętasz jakąś zabawę w śniegu albo w deszczu?
+S|Najśmieszniejszy tata|Kiedy tata był najzabawniejszy?
+T|Najzabawniejszy syn|Tato, kiedy {S} najbardziej Cię rozśmieszył?
+D|Wycieczka|Jaka wycieczka była najlepsza?
+W|Jutro też będzie|Co z dzisiejszego dnia chcecie zapamiętać?|Możecie zapisać to w Księdze Wspomnień.
+D|Najlepsza noc|Jaki wieczór albo noc była wyjątkowa?|Może patrzenie na gwiazdy albo piżamowe kino?
+T|Babcia i dziadek taty|Tato, w co bawiłeś się z babcią albo dziadkiem, kiedy byłeś mały?
+D|Plac zabaw|Jaki plac zabaw był najlepszy?
+D|Urodziny|Jakie urodziny pamiętasz najbardziej?
+W|Tradycja|Co robicie razem zawsze, kiedy jest jakieś święto albo specjalny dzień?
+T|Tata się nauczył|Tato, jak nauczyłeś się jeździć na rowerze?
+S|Nauczyłem się|Czego nauczyłeś się sam i byłeś bardzo dumny?
+D|Dźwięk wspomnienia|Jaki dźwięk przypomina Ci coś miłego?
+W|Zdjęcie w głowie|Zamknijcie oczy. Jaki obrazek z waszych wspólnych chwil widzicie?
+D|Ulubiony sweter|Jakie ubranie bardzo lubiłeś albo lubisz?
+T|Szkoła taty|Tato, co pamiętasz ze swojego pierwszego dnia w szkole?
+S|Przedszkole albo szkoła|Co było najfajniejsze w przedszkolu albo szkole w tym tygodniu?
+W|Piknik|Pamiętacie jakiś piknik albo jedzenie na dworze?
+D|Najdłuższa droga|Jaka była najdłuższa podróż, jaką pamiętasz?
+T|Pierwszy samochód|Tato, jaki był Twój pierwszy rower albo samochód?
+D|Kiedy było trudno|Pamiętasz, kiedy coś było trudne, a potem się udało?
+W|Wymyślona gra|Jaką zabawę wymyśliliście kiedyś sami?
+D|Najlepszy sen|Jaki najfajniejszy sen pamiętasz?
+T|Sen taty|Tato, jaki sen z dzieciństwa pamiętasz?
+W|Wspólny śmiech|Kiedy razem śmialiście się najdłużej?
+S|Miłe słowa|Jakie miłe słowa od kogoś zapamiętałeś?
+D|Zmiana|Co się zmieniło w Tobie od zeszłego roku?|Urosłeś? Umiesz coś nowego?
+T|Tata od roku|Tato, co się zmieniło w Tobie od zeszłego roku?
+W|Kapsuła czasu|Gdybyście zrobili kapsułę czasu, co byście do niej włożyli?

@@ -1,0 +1,66 @@
+# WYSPA DRUŻYNY – 65 kart
+Z|Tajny uścisk|Wymyślcie tajny uścisk dłoni.|Minimum trzy ruchy i jeden śmieszny dźwięk!
+Z|Klocki razem|Zbudujcie razem coś z klocków.|Każdy dokłada po jednym klocku na zmianę.
+Y|Nazwa drużyny|Wymyślcie nazwę dla swojej drużyny.
+Y|Wspólny superbohater|Narysujcie albo opiszcie wspólnego superbohatera.
+Y|Rodzinne święto|Wymyślcie własne rodzinne święto.|Jak się nazywa? Kiedy jest? Co się wtedy je?
+Y|Okrzyk drużyny|Wymyślcie okrzyk Waszej drużyny i krzyknijcie go razem!
+Y|Herb drużyny|Jaki byłby herb Waszej drużyny? Jakie zwierzę i jakie kolory?
+Z|Wieża z poduszek|Zbudujcie najwyższą wieżę z poduszek albo z tego, co jest pod ręką.
+Z|Fort|Zbudujcie mały fort z koca i krzeseł.|Tylko bezpiecznie!
+Z|Wspólny rysunek|Narysujcie jeden obrazek, rysując na zmianę po jednej kresce.
+Z|Lustrzany taniec|Zatańczcie tak, żeby ruszać się dokładnie tak samo.
+W|Reguły drużyny|Wymyślcie trzy zasady Waszej drużyny.|Na przykład: „Pomagamy sobie” i „Śmiejemy się z żartów taty”.
+Z|Liczenie razem|Policzcie razem do dwudziestu, mówiąc liczby na zmianę.|A teraz od tyłu!
+Z|Balon w powietrzu|Odbijajcie razem balon albo miękką piłkę, żeby nie spadła.|Ile odbić dacie radę?
+Z|Ślepy przewodnik|Jedna osoba zamyka oczy, druga prowadzi ją ostrożnie słowami.|Tylko w bezpiecznym miejscu.
+Z|Wspólne sprzątanie|Posprzątajcie razem jedną półkę w 3 minuty jak drużyna wyścigowa.
+Y|Maskotka drużyny|Wymyślcie maskotkę Waszej drużyny. Jak ma na imię?
+Z|Domek z kart|Spróbujcie zbudować razem domek z kart albo z książek.
+Z|Tor przeszkód|Ustawcie mały tor przeszkód z poduszek i przejdźcie go razem.
+Z|Papierowy samolot|Zróbcie razem papierowy samolot. Jak daleko poleci?
+Y|Statek drużyny|Jaki statek albo rakietę zbudowałaby Wasza drużyna?
+Z|Wspólna historia|Opowiedzcie historię o drużynie, która znalazła tajemniczy klucz. Na zmianę po zdaniu.
+W|Mocne strony|Powiedzcie, w czym każdy z Was jest dobry w drużynie.
+Z|Przenoszenie skarbu|Przenieście razem pluszaka przez pokój, trzymając go tylko łokciami.
+Z|Budowa mostu|Zbudujcie most z klocków albo książek, po którym przejedzie autko.
+Z|Zgadywanka rysunkowa|Jeden rysuje palcem na plecach drugiego literę albo kształt. Zgadnij!
+Y|Tajna baza|Gdzie byłaby tajna baza drużyny i co by w niej było?
+Z|Wspólny rytm|Wystukajcie razem rytm na stole. Jeden zaczyna, drugi powtarza.
+Z|Piosenka drużyny|Wymyślcie krótką piosenkę o Waszej drużynie.
+Y|Plan ratunkowy|Jak drużyna uratowałaby kotka z drzewa? Wymyślcie plan.
+Z|Wyścig ślimaków|Ścigajcie się, kto przejdzie przez pokój najwolniej!
+Z|Puzzle|Ułóżcie razem kawałek puzzli albo prostą układankę.
+Y|Flaga drużyny|Jak wyglądałaby flaga Waszej drużyny?
+W|Kto co robi|Kto w Waszej drużynie jest kapitanem, a kto mechanikiem? Rozdzielcie role.
+Z|Wieża z kubków|Zbudujcie wieżę z plastikowych kubków albo pudełek.
+Z|Zamiana rąk|Spróbujcie razem narysować kota: jeden rysuje lewą ręką, drugi prawą.
+Y|Drużynowy pojazd|Wymyślcie pojazd, który prowadzicie razem: jeden kręci, drugi naciska pedały.
+Z|Morskie fale|Udawajcie razem statek na wielkich falach.
+Z|Złap i powiedz|Rzucajcie sobie miękką piłkę. Kto złapie, mówi jedno ulubione jedzenie.
+Y|Hasło drużyny|Wymyślcie tajne hasło do Waszej bazy.
+Z|Robot z dwóch osób|Jeden jest rękami robota, drugi głosem. Zróbcie razem kanapkę na niby.
+Z|Pomoc w domu|Wybierzcie jedną rzecz, w której razem pomożecie w domu dziś lub jutro.
+W|Drużynowa nagroda|Jak drużyna świętuje, kiedy coś się uda?|Wymyślcie taniec zwycięstwa!
+Z|Taniec zwycięstwa|Zatańczcie razem taniec zwycięstwa!
+Z|Ogród razem|Posadźcie razem nasionko albo zadbajcie razem o roślinę.
+Y|Sklep drużyny|Gdybyście razem prowadzili sklep, co byście sprzedawali?
+Z|Głuchy telefon|Szepnijcie sobie słowo do ucha i sprawdźcie, czy dotarło dobrze.
+Z|Wspólny ludzik|Ulepcie albo narysujcie razem ludzika. Każdy robi połowę.
+Y|Klub drużyny|Wymyślcie klub. Kto może do niego należeć i co się w nim robi?
+Z|Klaskanie|Wymyślcie wspólny rytm klaskania i powtórzcie go trzy razy bez pomyłki.
+Z|Gazeta drużyny|Wymyślcie pierwszy nagłówek gazety o Waszej drużynie.
+Z|Mapa domu|Narysujcie razem mapę mieszkania jak mapę skarbów.
+Y|Drużynowe zwierzaki|Gdyby Wasza drużyna była zwierzętami, kim byłby tata, a kim {S}?
+Z|Bitwa na papierowe kulki|Zróbcie papierowe śnieżki i spróbujcie trafić do kosza.|Liczy się drużyna, nie wynik.
+Z|Wspólne śniadanie|Zaplanujcie razem jutrzejsze śniadanie.
+W|Pomagamy innym|Komu Wasza drużyna mogłaby pomóc w tym tygodniu?
+Z|Zagadka dla drużyny|Ile przedmiotów w kolorze niebieskim znajdziecie razem w minutę?
+Z|Lustro min|Jeden robi minę, drugi ją powtarza. Potem zamiana.
+Y|Drużynowy film|Gdyby nakręcono film o Waszej drużynie, jaki miałby tytuł?
+Z|Kolorowa wieża|Ułóżcie przedmioty w kolorach tęczy.
+Z|Pomnik|Stańcie razem jak pomnik drużyny. Ktoś może zrobić zdjęcie!
+Y|Przepis drużyny|Wymyślcie przepis na koktajl drużynowej mocy.
+Z|Zaplanuj przygodę|Zaplanujcie krótką wyprawę po domu lub podwórku. Co zabieracie?
+W|Drużyna mówi dziękuję|Podziękujcie sobie za coś, w czym ostatnio sobie pomogliście.
+Z|Wyzwanie palców|Spróbujcie razem zrobić z dłoni domek. Każdy daje jedną rękę.

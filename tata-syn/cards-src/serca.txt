@@ -1,0 +1,73 @@
+# KRÓLESTWO SERC – 70 kart
+# Format: TYP|Tytuł|Treść|Dodatek (opcjonalnie)
+# Typy: W wspólna, T taty, S synka, D dwóch odpowiedzi, Z zadanie, Y wyobraźnia, N niespodzianka, B bliskość
+S|Kochany|Co sprawia, że czujesz się kochany?|Może to jakieś słowo, gest albo wspólna chwila.
+S|Ktoś mnie lubi|Po czym poznajesz, że ktoś Cię lubi?
+S|Najlepsze z tatą|Co najbardziej lubisz robić z tatą?
+S|Smutny dzień|Co tata może zrobić, kiedy masz smutny dzień?|Nie ma złej odpowiedzi. Może być „nic, tylko posiedź obok”.
+D|Coś wyjątkowego|Co jest w Tobie wyjątkowego?|Najpierw powiedz o sobie. Potem możecie powiedzieć coś miłego o sobie nawzajem.
+T|Tata i miłość|Tato, po czym poznajesz, że Ty jesteś kochany?
+T|Kiedy byłeś mały|Tato, kto Cię przytulał, kiedy byłeś mały i było Ci smutno?
+D|Bezpieczne miejsce|Gdzie czujesz się najbezpieczniej na świecie?
+S|Prośba o pomoc|Jak możesz poprosić tatę o pomoc, kiedy coś jest za trudne?|Wymyślcie razem hasło, które będzie znaczyło: „Tato, pomóż mi”.
+W|Tajne hasło pomocy|Wymyślcie tajne słowo, które znaczy: „Potrzebuję pomocy”.|Może być śmieszne, na przykład „ogórek” albo „wulkan”.
+D|Złość|Co pomaga Ci, kiedy jesteś zły?|Tata też powie, co jemu pomaga, kiedy się złości.
+T|Tata się złości|Tato, co robisz, kiedy jesteś zły, żeby się uspokoić?
+S|Złość w ciele|Gdzie czujesz złość w swoim ciele?|W brzuchu? W rękach? W głowie? Możesz pokazać palcem.
+Y|Potwór Złości|Jak wyglądałby mały potwór złości? Jakiego jest koloru?|A co go uspokaja? Kakao? Głaskanie? Śpiewanie?
+D|Radość|Co ostatnio sprawiło Ci dużo radości?
+D|Kolor radości|Gdyby radość miała kolor, jaki by to był kolor?
+D|Kolor smutku|Gdyby smutek miał kolor, jaki by to był kolor?|A co mogłoby ten kolor rozjaśnić?
+S|Przyjaciel|Kto jest Twoim przyjacielem i co razem robicie?
+T|Przyjaciel taty|Tato, kto był Twoim najlepszym przyjacielem, kiedy byłeś w takim wieku jak teraz {S}?
+D|Dobry przyjaciel|Jaki jest dobry przyjaciel? Wymyśl trzy rzeczy.
+B|Dziękuję|Powiedzcie sobie nawzajem po jednym „dziękuję” za coś z tego tygodnia.
+D|Wdzięczność za dziś|Za jaką jedną rzecz z dzisiejszego dnia jesteś wdzięczny?|Może być malutka, na przykład pyszna kanapka.
+B|Piątka mocy|Przybijcie sobie najmocniejszą piątkę świata!|Potem najdelikatniejszą. Która była lepsza?
+B|Ciepłe słowo|Powiedzcie sobie nawzajem jedno ciepłe, miłe słowo.
+B|Przytulas jeśli chcecie|Jeśli obaj macie ochotę, zróbcie misiowego przytulasa.|Można też wybrać piątkę, żółwika albo machanie. Każdy wybór jest dobry.
+S|Potrzebuję|Kiedy jesteś zmęczony, czego najbardziej potrzebujesz?|Snu? Ciszy? Przekąski? Przytulenia? Zabawy?
+S|Głodny czy smutny|Po czym poznajesz, że jesteś głodny, a po czym, że jesteś smutny?
+D|Duma|Z czego ostatnio byłeś dumny?
+T|Tata jest dumny|Tato, z czego jesteś dumny, kiedy myślisz o sobie?|Tata mówi o sobie: o tym, co mu się udało.
+T|Tata się bał|Tato, czego bałeś się, kiedy byłeś mały?
+D|Odwaga w sercu|Co robisz, kiedy trochę się boisz?
+S|Kiedy się boisz|Co może zrobić tata, kiedy się czegoś boisz?
+T|Błąd taty|Tato, opowiedz o błędzie, który kiedyś zrobiłeś. Czego się nauczyłeś?|Każdy popełnia błędy. Dorośli też.
+D|Przepraszam|Jak można kogoś przeprosić bez słów?|Pokażcie to.
+T|Tata przeprasza|Tato, za co ostatnio chciałeś kogoś przeprosić?
+D|Miłe zaskoczenie|Jaka niespodzianka sprawiłaby Ci radość?
+W|Serce w liczbach|Na ile serduszek od 1 do 10 oceniacie dzisiejszy dzień?|Każdy mówi swoją liczbę. Każda liczba jest w porządku.
+S|Super tata|Co tata robi naprawdę dobrze?
+T|Super syn|Tato, co {S} robi naprawdę dobrze?
+D|Ulubiony dźwięk|Jaki dźwięk sprawia, że robi Ci się miło?|Mruczenie kota? Deszcz? Śmiech?
+D|Ulubiony zapach|Jaki zapach kojarzy Ci się z domem?
+W|Rodzinne słowo|Wymyślcie słowo, które będzie znaczyło: „lubię być z Tobą”.
+S|Najlepszy uścisk|Jaki gest od taty lubisz najbardziej?|Piątka, żółwik, przytulas, czochranie włosów, coś innego?
+D|Dobry dzień|Co musi się wydarzyć, żeby dzień był naprawdę dobry?
+D|Gorszy dzień|Co pomaga, kiedy dzień jest trochę gorszy?
+T|Tata ma gorszy dzień|Tato, co robisz, kiedy masz gorszy dzień?|Tata sam o siebie dba. To nie jest zadanie dla dziecka.
+S|Spokój|Co sprawia, że czujesz się spokojny?
+Z|Oddech balonika|Zróbcie razem trzy oddechy balonika: wdech nosem, długi wydech buzią.|Wyobraźcie sobie, że dmuchacie wielki kolorowy balon.
+Z|Żółw spokoju|Udawajcie przez chwilę bardzo powolne żółwie. Kto ruszy się wolniej?
+D|Moc uśmiechu|Co najszybciej wywołuje u Ciebie uśmiech?
+S|Ktoś był miły|Kto ostatnio był dla Ciebie miły? Co zrobił?
+D|Ja byłem miły|Dla kogo Ty byłeś ostatnio miły?
+D|Pomocna dłoń|Jak można pomóc komuś, kto płacze?
+W|Słoik dobrych chwil|Gdybyście mieli słoik dobrych chwil, jaką chwilę z dziś do niego wrzucacie?
+S|Moje miejsce w domu|Które miejsce w domu najbardziej lubisz i dlaczego?
+T|Tata kocha|Tato, co najbardziej lubisz w byciu tatą?
+D|Wielkie i małe|Co sprawia Ci małą radość, a co wielką radość?
+D|Zwierzątko uczuć|Gdybyś dziś był zwierzątkiem, jakim? Co to mówi o Twoim humorze?
+S|Nie chcę gadać|Co możesz powiedzieć, kiedy nie masz ochoty rozmawiać?|Na przykład: „Pogadamy później”. To jest w porządku.
+D|Kocyk|Gdyby uczucie bezpieczeństwa było kocykiem, jaki miałby wzór?
+B|Rozmowa na kanapie|Usiądźcie wygodnie i opowiedzcie sobie, co dziś było najlepsze.
+B|Lusterko uśmiechów|Popatrzcie na siebie i spróbujcie wytrzymać bez uśmiechu.|Kto pierwszy się uśmiechnie, mówi coś miłego.
+B|Żółwik przyjaźni|Zróbcie żółwika i wymyślcie dla niego wybuchowy dźwięk.
+B|Komplement|Powiedz drugiej osobie, co w niej lubisz.
+S|Silne uczucie|Jakie uczucie jest dla Ciebie najtrudniejsze?|Możesz też powiedzieć „nie wiem”. To dobra odpowiedź.
+T|Tata płakał|Tato, czy zdarza Ci się płakać? Co wtedy pomaga?|Dorośli też płaczą. To normalne.
+D|Super moment|Jaka chwila sprawia, że czujesz się silny?
+W|Obietnica na dziś|Wymyślcie jedną miłą rzecz, którą zrobicie dla siebie jutro.|Na przykład wspólne śniadanie albo krótki spacer.
+B|Ręce w serduszko|Zróbcie razem z dłoni jedno wielkie serduszko.|Każdy robi połowę serca.
+B|Opowieść na dobranoc|Opowiedzcie sobie krótko, za co lubicie wieczory razem.

@@ -1,0 +1,7 @@
+Muzyka w tle – utwory z kolekcji „CC0 Music” (github.com/meme2-cmd2/CC0-Music, folder "CC0 For folyo"),
+oznaczonej jako CC0 (domena publiczna). Głośność wyrównana (loudnorm -18 LUFS), zapis MP3 112 kb/s.
+m1.mp3 – Space Ambience
+m2.mp3 – Epic Blockbuster 2
+m3.mp3 – Dawn of the Apocalypse
+m4.mp3 – Kings Trailer
+m5.mp3 – Mothership

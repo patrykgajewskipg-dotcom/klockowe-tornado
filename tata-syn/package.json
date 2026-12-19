@@ -1,0 +1,13 @@
+{
+  "name": "tata-i-syn-nasza-przygoda",
+  "version": "1.0.0",
+  "description": "TATA & SYN – NASZA PRZYGODA: rodzinna gra karciana dla taty i syna (HTML5, pad Xbox, offline).",
+  "private": true,
+  "scripts": {
+    "build:cards": "node tools/build-cards.js",
+    "test": "node --test tests/data.test.js tests/engine.test.js",
+    "test:e2e": "node tests/e2e.js",
+    "serve": "python3 -m http.server 8765"
+  },
+  "license": "UNLICENSED"
+}

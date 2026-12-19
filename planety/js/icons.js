@@ -1,0 +1,116 @@
+// Ikony broni i kategorii (SVG 24×24, linia w kolorze broni).
+const S = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const PL = '<path d="M3 20.5a9 4.5 0 0 0 18 0"/>'; // fragment planety na dole
+
+export const GLYPHS = {
+  // ---- kategorie ----
+  c_space: '<rect x="9" y="9" width="6" height="6" rx="1"/><path d="M3 7h6v3H3zM15 14h6v3h-6zM9 12H6M18 12h-3"/><path d="M12 15v5"/>',
+  c_missiles: '<path d="M12 2c3 3 3 9 3 12H9c0-3 0-9 3-12z"/><path d="M9 14l-2.5 3V20L9 18M15 14l2.5 3V20L15 18"/><path d="M11 18v4M13 18v3"/>',
+  c_objects: '<path d="M6 8l5-4 6 2 3 6-3 6-6 2-5-3-2-5z"/><circle cx="10" cy="10" r="1.3"/><circle cx="15" cy="14" r="1.8"/>',
+  c_cataclysm: '<path d="M3 21l6-10h6l6 10z"/><path d="M10 11l1-3 2 3M12 4v2M8.5 5l1 1.5M15.5 5l-1 1.5"/>',
+  c_fantasy: '<path d="M12 3l2.2 5.8L20 9.5l-4.6 3.8 1.6 6L12 16l-5 3.3 1.6-6L4 9.5l5.8-.7z"/>',
+  c_bombard: '<circle cx="11" cy="14" r="6.5"/><path d="M15 9l2-2M17 7l1.5-1.5M19 4.5l.8-.8M18 7.5l1.6.4M17.3 5l-.4-1.6"/>',
+  c_nature: '<path d="M2 15c3-3 5-3 7 0s4 3 6 0 4-3 7 0"/><path d="M2 20c3-3 5-3 7 0s4 3 6 0 4-3 7 0"/><path d="M8 4c4 0 6 3 6 6-4 0-6-3-6-6z"/>',
+  c_alien: '<ellipse cx="12" cy="12" rx="10" ry="3.5"/><path d="M7 11c0-3.5 2-6 5-6s5 2.5 5 6"/><path d="M8 18l-1.5 3M16 18l1.5 3M12 18v3.5"/>',
+  c_fun: '<circle cx="12" cy="12" r="9"/><path d="M8 14.5c2 2.5 6 2.5 8 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/>',
+  c_defense: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+
+  // ---- wiązki ----
+  beam: '<path d="M12 2v13"/><path d="M9 4h6"/>' + PL + '<circle cx="12" cy="17" r="2.2"/>',
+  beamWide: '<path d="M8 2l2.5 13M16 2l-2.5 13"/><path d="M6 2h12"/>' + PL + '<path d="M9 17h6"/>',
+  beamBolt: '<path d="M12 2l-2 4 3 2-2 4 3 2-2 3"/>' + PL + '<circle cx="12" cy="17.5" r="1.8"/>',
+  deathray: '<path d="M10 2v12M14 2v12"/><circle cx="12" cy="16.5" r="3.2"/><path d="M5 16.5h2M17 16.5h2"/>',
+  wavebeam: '<path d="M12 2c-3 2 3 4 0 6s3 4 0 6"/>' + PL + '<path d="M9.5 17.5h5"/>',
+  plasma: '<circle cx="12" cy="10" r="4.5"/><circle cx="12" cy="10" r="1.6"/><path d="M5 18l3-3M19 18l-3-3M12 18v3"/>',
+  rail: '<path d="M4 20L18 6"/><path d="M14 4h6v6"/><path d="M3 15l2 2M6 12l2 2"/>',
+  satellite: '<rect x="9.5" y="9.5" width="5" height="5" transform="rotate(45 12 12)"/><path d="M4 4l4 4M16 16l4 4M2.5 7.5l5-5M16.5 21.5l5-5"/>',
+  station: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><rect x="2" y="10" width="3" height="4"/><rect x="19" y="10" width="3" height="4"/>',
+  sun: '<circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  mirror: '<path d="M4 6l8-3 8 3-8 4z"/><path d="M12 10v5"/><path d="M8 21l4-6 4 6"/>',
+  // ---- pociski ----
+  missile: '<path d="M5 19L15 9"/><path d="M15 9l4-4-1 5z"/><path d="M7 14l-2 0 0 2M10 17l0 2 2 0"/><circle cx="5" cy="19" r="1.2"/>',
+  mirv: '<path d="M12 3v7"/><path d="M12 10l-6 9M12 10v10M12 10l6 9"/><path d="M10 3h4"/>',
+  rocket: '<path d="M12 2c3.5 3 3.5 10 3 14H9c-.5-4-.5-11 3-14z"/><path d="M9 16l-3 3v2l3-1.5M15 16l3 3v2l-3-1.5"/><circle cx="12" cy="9" r="1.6"/>',
+  nuke: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 10.5L9.5 6a7 7 0 0 1 5 0zM13.3 12.8l4.4 2.6a7 7 0 0 1-2.6 4.3zM10.7 12.8l-4.4 2.6a7 7 0 0 0 2.6 4.3z"/>',
+  mushroom: '<path d="M5 11c0-4 3-7 7-7s7 3 7 7c0 2-2 3-4 3H9c-2 0-4-1-4-3z"/><path d="M10 14v5M14 14v5"/><path d="M6 21h12"/>',
+  rain: '<path d="M5 3l2 5M11 3l2 5M17 3l2 5M8 11l2 5M14 11l2 5"/>' + PL,
+  salvo: '<path d="M4 20l6-10M9 20l6-10M14 20l6-10"/><path d="M10 10l1-2.5M15 10l1-2.5M20 10l1-2.5"/>',
+  chain: '<circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="12" r="3"/><circle cx="19" cy="7" r="2.5"/><path d="M7 15.5l2-1.5M14.5 10l2.5-1.5"/>',
+  bomb: '<circle cx="11" cy="14" r="6.5"/><path d="M15 9.5l2-2"/><path d="M18 6.5l1.5-1.5M18.5 8.5h2M16.5 4.5V3"/>',
+  cluster: '<circle cx="12" cy="6" r="3"/><circle cx="6" cy="16" r="2.2"/><circle cx="12" cy="18" r="2.2"/><circle cx="18" cy="16" r="2.2"/><path d="M10.5 8.5l-3 5M12 9v6.5M13.5 8.5l3 5"/>',
+  drill: '<path d="M8 3h8v5l-4 13-4-13z"/><path d="M8 8l8 2M8.8 11l6.4 1.7M9.7 14l4.6 1.2"/>',
+  grid: '<path d="M4 4h16v16H4z"/><circle cx="8" cy="8" r="1.3"/><circle cx="16" cy="8" r="1.3"/><circle cx="8" cy="16" r="1.3"/><circle cx="16" cy="16" r="1.3"/><circle cx="12" cy="12" r="1.3"/>',
+  spiral: '<path d="M12 12a1.5 1.5 0 1 1 1.5-1.5A3.5 3.5 0 1 1 9 14a5.5 5.5 0 1 1 9-6"/><circle cx="18" cy="8" r="1.4"/>',
+  ringBomb: '<circle cx="12" cy="12" r="7.5" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2"/>',
+  line: '<path d="M3 18L21 6"/><circle cx="6" cy="16" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="8" r="1.6"/>',
+  torpedo: '<path d="M3 12h13l4-3v6l-4-3"/><path d="M6 9.5v5M3 12a3 2.5 0 0 0 3 2.5"/>',
+  // ---- obiekty ----
+  rock: '<path d="M6 8l5-4 6 2 3 6-3 6-6 2-5-3-2-5z"/><circle cx="11" cy="10" r="1.3"/>',
+  meteor: '<circle cx="16" cy="16" r="4.5"/><path d="M3 3l9.5 9.5M6 2.5l7 7M2.5 6l7 7"/>',
+  comet: '<circle cx="17" cy="17" r="3.5"/><path d="M2 2l12 12M5 2l10 10M2 5l10 10" stroke-dasharray="2 2"/>',
+  moon: '<path d="M15 3a8 8 0 1 0 6 12A7 7 0 0 1 15 3z"/><path d="M3 4l3 3"/>',
+  collide: '<circle cx="7.5" cy="12" r="5"/><circle cx="17.5" cy="12" r="4"/><path d="M12.5 9.5l1-1.5M12.8 14.5l1 1.5"/>',
+  blackhole: '<circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="3.5"/><path d="M12 5a7 7 0 0 1 7 7"/>',
+  star: '<path d="M12 2l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z"/>',
+  ring: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10.5" ry="3" transform="rotate(-20 12 12)"/>',
+  swarm: '<circle cx="6" cy="6" r="1.8"/><circle cx="14" cy="5" r="1.2"/><circle cx="18" cy="11" r="2"/><circle cx="9" cy="12" r="1.4"/><circle cx="14" cy="17" r="1.7"/><circle cx="5" cy="18" r="1"/>',
+  // ---- kataklizmy i natura ----
+  quake: '<path d="M2 12h4l2-5 3 10 3-8 2 3h6"/>',
+  crackPlanet: '<circle cx="12" cy="12" r="9"/><path d="M6 6l4 5-3 3M12 3l1 6 4 2M14 21l-1-5 5-3"/>',
+  volcano: '<path d="M3 21l6-10h6l6 10z"/><path d="M10 11l1-3 2 3M12 4v2M8.5 5l1 1.5M15.5 5l-1 1.5"/>',
+  fire: '<path d="M12 21c-4 0-7-2.5-7-6.5 0-3 2-5 3.5-7 .5 2 1.5 3 3 3.5C11 8 12 5 15 3c0 3 4 5.5 4 11 0 4-3 7-7 7z"/>',
+  storm: '<path d="M6 14a4 4 0 0 1 .5-8A6 6 0 0 1 18 7a3.5 3.5 0 0 1 0 7z"/><path d="M12 14l-2 4h3l-2 4"/>',
+  rings: '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9.5" stroke-dasharray="2.5 2"/>',
+  wave: '<path d="M2 18c4 0 5-11 12-11 3 0 5 2 5 4-2-1-5 0-5 3 0 2 2 4 8 4"/><path d="M2 21h20"/>',
+  tornado: '<path d="M3 4h18M5 8h13M7 12h9M9 16h5M11 20h2"/>',
+  snow: '<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"/><path d="M9.5 4L12 6l2.5-2M9.5 20L12 18l2.5 2"/>',
+  hail: '<path d="M6 13a4 4 0 0 1 .5-8A6 6 0 0 1 18 6a3.5 3.5 0 0 1 0 7z"/><circle cx="8" cy="17" r="1.3"/><circle cx="13" cy="19" r="1.3"/><circle cx="17" cy="16" r="1.3"/>',
+  drop: '<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/>',
+  wind: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
+  leaf: '<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19L14 10"/>',
+  acid: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  lightning: '<path d="M13 2L5 13h6l-1 9 8-11h-6z"/>',
+  dust: '<path d="M3 8h10M5 12h14M3 16h12M8 20h8"/><circle cx="18" cy="7" r="1.5"/>',
+  // ---- fantastyczne / sci-fi ----
+  atom: '<circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(120 12 12)"/>',
+  gravity: '<path d="M2 5c5 0 7 3 8 8l2 8 2-8c1-5 3-8 8-8"/><path d="M4 9c4 0 5.5 2 6.5 5M20 9c-4 0-5.5 2-6.5 5"/>',
+  hourglass: '<path d="M6 2h12M6 22h12M7 2c0 6 10 6 10 10S7 16 7 22M17 2c0 6-10 6-10 10s10 4 10 10"/>',
+  magnet: '<path d="M5 3v9a7 7 0 0 0 14 0V3h-4v9a3 3 0 0 1-6 0V3z"/><path d="M5 7h4M15 7h4"/>',
+  portal: '<ellipse cx="12" cy="12" rx="6" ry="9"/><ellipse cx="12" cy="12" rx="3" ry="5.5"/><path d="M12 6.5v1"/>',
+  crystal: '<path d="M12 2l6 6-6 14L6 8z"/><path d="M6 8h12M12 2v20"/>',
+  ufo: '<ellipse cx="12" cy="11" rx="10" ry="3.5"/><path d="M7 10c0-3 2-5.5 5-5.5s5 2.5 5 5.5"/><path d="M9 15l-3 6h12l-3-6" stroke-dasharray="2 1.6"/>',
+  tentacle: '<path d="M6 21c0-6 3-8 6-8s4-3 2-5-5 0-4 2"/><path d="M16 21c0-4 2-6 4-6"/><circle cx="9.5" cy="17" r=".8"/><circle cx="12" cy="15" r=".8"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  cube: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  nanites: '<path d="M4 4h4v4H4zM10 6h3v3h-3zM16 4h4v4h-4zM6 11h3v3H6zM13 12h4v4h-4zM4 17h3v3H4zM10 17h4v4h-4zM18 17h2v2h-2z"/>',
+  worm: '<path d="M3 19c3 0 3-4 6-4s3 4 6 4 3-6 6-6"/><circle cx="21" cy="11" r="1.5"/><path d="M19 6l2 3"/>',
+  hand: '<path d="M7 11V5a1.5 1.5 0 0 1 3 0v5M10 10V3.5a1.5 1.5 0 0 1 3 0V10M13 10V4.5a1.5 1.5 0 0 1 3 0V11M16 11V7a1.5 1.5 0 0 1 3 0v7a8 8 0 0 1-8 8c-3 0-5-1.5-7-4l-2-3a1.5 1.5 0 0 1 2.5-1.6L7 15"/>',
+  sword: '<path d="M14.5 3H21v6.5L9 21.5 2.5 15z"/><path d="M5 12l7 7M3 21l3-3"/>',
+  // ---- zabawne ----
+  duck: '<path d="M4 14c0 4 3 6 8 6s8-2 8-6c-2 1-4 1-6 0 2-1 3-3 3-5a5 5 0 0 0-10 0c0 2 1 3 2 4-2 0-4 0-5 1z"/><path d="M17 8.5h3" stroke-width="2.4"/><circle cx="13" cy="8" r=".6"/>',
+  bowling: '<circle cx="12" cy="12" r="9"/><circle cx="9" cy="8.5" r="1"/><circle cx="12.5" cy="7.5" r="1"/><circle cx="11" cy="11" r="1"/>',
+  hammer: '<path d="M4 6h10v5H4z"/><path d="M14 8h3M9 11v10"/>',
+  piano: '<path d="M3 6h18v12H3z"/><path d="M7 6v12M11 6v12M15 6v12M19 6v12"/><path d="M5.5 6v6M9.5 6v6M13.5 6v6M17.5 6v6" stroke-width="2.4"/>',
+  watermelon: '<path d="M2 9a10 10 0 0 0 20 0z"/><path d="M5 9a7 7 0 0 0 14 0"/><path d="M9 12h.01M12 14h.01M15 12h.01" stroke-width="2.6"/>',
+  cow: '<path d="M6 9c0-3 3-5 6-5s6 2 6 5v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4z"/><path d="M6 8L3 6M18 8l3-2"/><path d="M10 15h.01M14 15h.01" stroke-width="2.4"/><circle cx="9" cy="9.5" r=".7"/><circle cx="15" cy="9.5" r=".7"/>',
+  cheese: '<path d="M2 17l10-11 10 6v5z"/><path d="M2 17h20"/><circle cx="9" cy="13" r="1.2"/><circle cx="15" cy="14" r="1"/><circle cx="17" cy="11.5" r=".8"/>',
+  balloon: '<path d="M12 15c-4 0-6-3.5-6-6.5a6 6 0 0 1 12 0c0 3-2 6.5-6 6.5z"/><path d="M11 15h2l-1 2zM12 17c-2 2 2 3 0 5"/>',
+  candy: '<circle cx="12" cy="12" r="5"/><path d="M7 12l-4-3v6zM17 12l4-3v6z"/><path d="M10 9c1 2 3 4 4 6"/>',
+  sock: '<path d="M8 2h7v10l4 4a3 3 0 0 1-4 4l-7-6z"/><path d="M8 5h7"/>',
+  fart: '<circle cx="8" cy="15" r="4"/><circle cx="15" cy="11" r="3.2"/><circle cx="19" cy="6" r="2"/>',
+  pizza: '<path d="M3 5c6-3 12-3 18 0L12 22z"/><path d="M4.5 8c5-2 10-2 15 0"/><circle cx="10" cy="11" r="1.2"/><circle cx="14" cy="14" r="1.2"/>',
+  bubble: '<circle cx="12" cy="12" r="8"/><path d="M8 9a4 4 0 0 1 3-2.5"/><circle cx="18.5" cy="4.5" r="1.5"/>',
+};
+
+export function icon(name) { return S(GLYPHS[name] || GLYPHS.star); }
+
+// ikony dla broni bez własnego pola "ic"
+export const WEAPON_ICON = {
+  olaser: 'beam', giantlaser: 'beamWide', ebeam: 'beamBolt', deathray: 'deathray', plasma: 'plasma', railgun: 'rail', sats: 'satellite',
+  smallm: 'missile', mirv: 'mirv', bigrocket: 'rocket', nuke: 'nuke', tsar: 'mushroom', rain: 'rain', salvo: 'salvo', chain: 'chain',
+  asteroid: 'rock', meteor: 'meteor', comet: 'comet', moonfall: 'moon', collide: 'collide', blackhole: 'blackhole',
+  quake: 'quake', globalcrack: 'crackPlanet', volcano: 'volcano', wildfire: 'fire', storm: 'storm', shockwave: 'rings',
+  antimatter: 'atom', gravity: 'gravity', disruptor: 'wavebeam', freeze: 'snow', tesla: 'lightning', anomaly: 'hourglass',
+};
+export const weaponIcon = w => icon(w.ic || WEAPON_ICON[w.id] || 'star');
+export const catIcon = c => icon(c.ic || ('c_' + c.id));

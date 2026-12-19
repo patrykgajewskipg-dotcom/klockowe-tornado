@@ -1,0 +1,61 @@
+# AKADEMIA POZNANIA – 60 kart
+S|Naucz tatę|Czego chciałbyś nauczyć tatę?
+S|Co Cię ciekawi|Co najbardziej Cię ciekawi?
+D|Wolny czas|Co lubisz robić, kiedy masz wolny czas?
+S|Tata się uczy|Czego tata mógłby się od Ciebie nauczyć?
+D|Podziw|Co najbardziej podziwiasz w innych ludziach?
+D|Ulubiony kolor|Jaki jest Twój ulubiony kolor i z czym Ci się kojarzy?
+D|Ulubione jedzenie|Jakie jest Twoje ulubione jedzenie? A którego nie lubisz?
+T|Tata nie lubi|Tato, jakiego jedzenia nie lubiłeś jako dziecko?
+D|Ulubione zwierzę|Jakie jest Twoje ulubione zwierzę i dlaczego?
+S|Ulubiona zabawa|W co najbardziej lubisz się bawić?
+T|Praca taty|Tato, co robisz w pracy? Co w niej lubisz?
+D|Rano czy wieczorem|Wolisz poranki czy wieczory? Dlaczego?
+D|Lato czy zima|Wolisz lato czy zimę?
+D|Morze czy góry|Wolisz morze czy góry?
+D|Pies czy kot|Wolisz psy czy koty?
+S|Ulubiona książka|Jaka jest Twoja ulubiona książka albo bajka?
+T|Ulubiona książka taty|Tato, jaka jest Twoja ulubiona książka?
+D|Ulubiona piosenka|Jaką piosenkę lubisz śpiewać?
+D|Trudne i łatwe|Co jest dla Ciebie łatwe, a co trudne?
+T|Trudne dla taty|Tato, co jest dla Ciebie trudne?|Dorośli też mają trudne rzeczy.
+S|Jestem dobry w|W czym jesteś naprawdę dobry?
+T|Tata jest dobry w|Tato, w czym jesteś dobry?
+D|Lubię u siebie|Co lubisz w sobie?
+S|Ulubiony dzień tygodnia|Jaki dzień tygodnia lubisz najbardziej?
+D|Słodkie czy słone|Wolisz słodkie czy słone przekąski?
+D|Ulubiona pora roku|Jaka jest Twoja ulubiona pora roku?
+S|Ciekawe pytanie|O co chciałbyś zapytać tatę? Może o coś, czego jeszcze nie wiesz?|Tata odpowiada na Twoje pytanie.
+T|Pytanie taty|Tato, o co chciałbyś zapytać swojego syna?|Zadaj jedno ciekawe pytanie.
+D|Zgadnij ulubione|Zgadnij, jakie jest ulubione jedzenie drugiej osoby.|Najpierw zgaduje jeden, potem drugi.
+D|Zgadnij kolor|Zgadnij, jaki jest ulubiony kolor drugiej osoby.
+D|Superbohater idol|Którą postać z bajki lubisz najbardziej i dlaczego?
+T|Bohater taty|Tato, kogo podziwiałeś, kiedy byłeś mały?
+D|Hałas czy cisza|Lubisz bardziej hałas i zabawę czy ciszę i spokój?
+S|Co Cię dziwi|Co na świecie bardzo Cię dziwi?
+D|Najciekawsze zwierzę|O jakim zwierzęciu chciałbyś wiedzieć więcej?
+W|Pytanie do świata|Jakie pytanie chcielibyście zadać mądrej sowie, która wie wszystko?
+S|Ulubiony sport|Jaki sport albo ruch lubisz najbardziej?
+T|Sport taty|Tato, jaki sport uprawiałeś albo lubisz?
+D|Ulubione miejsce|Jakie jest Twoje ulubione miejsce poza domem?
+D|Gdybyś był kolorem|Gdybyś był kolorem, jakim?
+D|Gdybyś był instrumentem|Gdybyś był instrumentem muzycznym, jakim?
+D|Gdybyś był pogodą|Gdybyś był pogodą, jaką? Słońcem? Burzą? Tęczą?
+S|Co lubię w tacie|Co najbardziej lubisz w tacie?
+T|Co tata lubi w synu|Tato, co najbardziej lubisz w swoim synu?
+D|Ulubiona gra|Jaka jest Twoja ulubiona gra?
+S|Co chcesz umieć|Co chciałbyś umieć zrobić sam?
+D|Ulubione słowo|Jakie jest Twoje ulubione słowo?
+T|Tata się uczy teraz|Tato, czego uczysz się teraz?|Dorośli też ciągle się uczą.
+D|Co Cię rozśmiesza|Co zawsze Cię rozśmiesza?
+S|Najlepszy przysmak|Jaki przysmak mógłbyś jeść codziennie?
+D|Rysunek siebie|Narysujcie siebie jako zwierzaka. Kim jesteście?
+D|Trzy słowa o mnie|Jakimi trzema słowami opisałbyś siebie?
+B|Trzy słowa o Tobie|Jakimi trzema miłymi słowami opisałbyś drugą osobę?
+S|Ulubiona część dnia|Która część dnia jest najfajniejsza?
+D|Woda czy piasek|Wolisz zabawę w wodzie czy w piasku?
+T|Tata i hobby|Tato, co lubisz robić dla przyjemności?
+D|Gdybyś był jedzeniem|Gdybyś był jedzeniem, czym byś był?
+S|Moja kolekcja|Co chciałbyś kolekcjonować?
+D|Najfajniejszy wynalazek|Jaki wynalazek na świecie jest najfajniejszy?
+W|Odkrywcy|Czego nowego dowiedzieliście się dzisiaj o sobie nawzajem?
