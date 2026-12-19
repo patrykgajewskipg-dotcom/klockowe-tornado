@@ -59,6 +59,7 @@ body.touch .kd,body:not(.touch) .kt{display:none}.kp{display:none!important}body
 .hz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hzc{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hzc b{font:700 20px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px}
 .hzc label{display:block;font-size:14px;color:var(--mut);margin-top:2px}.hzc label output{float:right;color:var(--ink);font-weight:600}.hzc input[type=range]{width:100%;height:32px}.hzc .row{margin-top:6px}.hzc button{min-height:40px;font-size:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.tabs{border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:6px}.tab.on{background:#f0a020;color:#1a1000;font-weight:700}#menu section[hidden]{display:none}
 #mResume{background:var(--acc);border-color:var(--acc);color:#fff}
 input[type=range]{width:220px;accent-color:var(--acc);height:44px}
 textarea{width:100%;height:76px;font:13px/1.3 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:rgba(255,255,255,.75);resize:vertical;user-select:text;-webkit-user-select:text}
@@ -228,30 +229,53 @@ body.pad #kidsRead:after{content:"  (X)"}body.pad #kidsClose:after{content:"  (A
 <div id="uw"></div>
 <div id="menu" hidden><div class="pan">
   <h2>Pauza</h2>
-  <div class="row"><button id="mResume">Wróć do gry</button><button id="mHub">🏠 Menu gier</button><button id="mKids">🧒 Instrukcja dla dziecka (F1)</button><button id="mSave">Zapisz świat</button><button id="mLoad">Wczytaj zapis</button><button id="mSplit">Dwóch graczy (podzielony ekran)</button><button id="mHeist">Wyzwanie: skok z alarmem</button><button id="mVoice">Czytaj nazwy: tak</button></div>
-  <h3>Żywioły i siła</h3>
-  <div class="hz">
-    <div class="hzc"><b>Tornado</b><label>Siła <output></output><input type="range" data-k="tStr" min="0.3" max="3" step="0.1"></label><label>Średnica <output></output><input type="range" data-k="tSize" min="3" max="45" step="1"></label><label>Czas trwania <output></output><input type="range" data-k="tLife" min="20" max="300" step="10"></label><label>Prędkość przesuwania <output></output><input type="range" data-k="tSpd" min="2" max="30" step="1"></label>
+  <p class="note" style="margin:0 0 4px">LB / RB – przełączanie zakładek</p><div class="row tabs"><button class="tab" data-tab="gra">Gra</button><button class="tab" data-tab="zyw">Żywioły</button><button class="tab" data-tab="swiat">Świat</button><button class="tab" data-tab="ust">Ustawienia</button><button class="tab" data-tab="zapis">Zapis</button></div>
+  <section data-sec="gra">
+    <div class="row"><button id="mResume">Wróć do gry</button><button id="mHub">🏠 Menu gier</button></div>
+    <h3>Tryby</h3>
+    <div class="row"><button id="mSplit">Dwóch graczy (podzielony ekran)</button><button id="mHeist">Wyzwanie: skok z alarmem</button></div>
+    <h3>Pomoc</h3>
+    <div class="row"><button id="mKids">🧒 Instrukcja dla dziecka (F1)</button><button id="mVoice">Czytaj nazwy: tak</button></div>
+  </section>
+  <section data-sec="zyw" hidden>
+    <div class="row"><button id="hStop">Zatrzymaj wszystkie żywioły</button><button id="mClear">Usuń gruz</button></div>
+    <div class="hz">
+    <div class="hzc"><b>🌪️ Tornado</b><label>Siła <output></output><input type="range" data-k="tStr" min="0.3" max="3" step="0.1"></label><label>Średnica <output></output><input type="range" data-k="tSize" min="3" max="45" step="1"></label><label>Czas trwania <output></output><input type="range" data-k="tLife" min="20" max="300" step="10"></label><label>Prędkość przesuwania <output></output><input type="range" data-k="tSpd" min="2" max="30" step="1"></label>
       <div class="row"><button id="hPath">Kierunek: Za mną</button></div>
       <div class="row"><button id="hTorn">Przywołaj</button><button id="hTornHere">Tam, gdzie celuję</button></div></div>
-    <div class="hzc"><b>Tsunami</b><label>Wysokość fali <output></output><input type="range" data-k="tsuH" min="4" max="35" step="1"></label><label>Prędkość <output></output><input type="range" data-k="tsuV" min="6" max="30" step="1"></label>
+    <div class="hzc"><b>🌊 Tsunami</b><label>Wysokość fali <output></output><input type="range" data-k="tsuH" min="4" max="35" step="1"></label><label>Prędkość <output></output><input type="range" data-k="tsuV" min="6" max="30" step="1"></label><label>Zasięg <output></output><input type="range" data-k="tsuLen" min="150" max="800" step="10"></label>
       <div class="row"><button id="hTsu">Przywołaj z przodu</button></div></div>
-    <div class="hzc"><b>Czarna dziura</b><label>Siła <output></output><input type="range" data-k="bhStr" min="0.3" max="3" step="0.1"></label><label>Rozmiar <output></output><input type="range" data-k="bhSize" min="0.5" max="4" step="0.1"></label>
+    <div class="hzc"><b>☄️ Meteoryty</b><label>Wielkość <output></output><input type="range" data-k="mSize" min="0.5" max="4" step="0.1"></label><label>Liczba w deszczu <output></output><input type="range" data-k="mCount" min="2" max="40" step="1"></label><label>Obszar deszczu <output></output><input type="range" data-k="mArea" min="10" max="150" step="5"></label>
+      <div class="row"><button id="hMet">Jeden meteoryt</button><button id="hMetRain">Deszcz meteorytów</button></div></div>
+    <div class="hzc"><b>⚡ Pioruny</b><label>Siła uderzenia <output></output><input type="range" data-k="lPow" min="0.3" max="3" step="0.1"></label><label>Liczba w burzy <output></output><input type="range" data-k="lCount" min="1" max="25" step="1"></label><label>Szansa pożaru <output></output><input type="range" data-k="lFire" min="0" max="1" step="0.05"></label>
+      <div class="row"><button id="hLight">Jeden piorun</button><button id="hLightStorm">Burza piorunów</button></div></div>
+    <div class="hzc"><b>🌋 Trzęsienie ziemi</b><label>Siła <output></output><input type="range" data-k="qStr" min="0.3" max="3" step="0.1"></label><label>Czas trwania <output></output><input type="range" data-k="qDur" min="5" max="60" step="1"></label><label>Zasięg <output></output><input type="range" data-k="qRad" min="60" max="400" step="10"></label>
+      <div class="row"><button id="hQuake">Zacznij</button><button id="hQuakeX">Zatrzymaj</button></div></div>
+    <div class="hzc"><b>💧 Powódź</b><label>Poziom wody <output></output><input type="range" data-k="floodH" min="2" max="25" step="1"></label><label>Czas narastania <output></output><input type="range" data-k="floodRise" min="5" max="60" step="1"></label><label>Czas utrzymania <output></output><input type="range" data-k="floodDur" min="10" max="240" step="5"></label>
+      <div class="row"><button id="mFlood">Powódź</button><button id="hFloodX">Opadanie</button></div></div>
+    <div class="hzc"><b>🌧️ Deszcz</b><label>Intensywność <output></output><input type="range" data-k="rainInt" min="0.2" max="3" step="0.1"></label><label>Wiatr <output></output><input type="range" data-k="rainWind" min="0" max="3" step="0.1"></label>
+      <div class="row"><button id="hRain">Deszcz: wł./wył.</button></div></div>
+    <div class="hzc"><b>🕳️ Czarna dziura</b><label>Siła <output></output><input type="range" data-k="bhStr" min="0.3" max="3" step="0.1"></label><label>Rozmiar <output></output><input type="range" data-k="bhSize" min="0.5" max="4" step="0.1"></label>
       <div class="row"><button id="hBH">Utwórz przed sobą</button><button id="hBHx">Usuń</button></div></div>
-    <div class="hzc"><b>Powódź i wybuchy</b><label>Poziom wody <output></output><input type="range" data-k="floodH" min="2" max="25" step="1"></label><label>Siła ładunków i rakiet <output></output><input type="range" data-k="boom" min="0.5" max="3" step="0.1"></label>
-      <div class="row"><button id="mFlood">Powódź</button><button id="hStop">Zatrzymaj żywioły</button><button id="mClear">Usuń gruz</button></div></div>
-  </div>
-  <div class="grid2">
-    <div><h3>Teleport</h3><div class="row"><button data-tp="-1">Dom</button><button data-tp="0">Metropolia</button><button data-tp="1">Miasteczko</button><button data-tp="2">Strefa przemysłowa</button><button data-tp="3">Port</button><button data-tp="4">Wieś</button><button data-tp="5">Stara fabryka</button></div></div>
-    <div><h3>Jakość grafiki</h3><div class="row" id="qual"></div></div>
-    <div><h3>Pora dnia</h3><div class="row"><input id="time" type="range" min="0" max="24" step="0.05" value="15.6" aria-label="Pora dnia"><button id="mAuto">Upływ czasu: nie</button></div></div>
-    <div><h3>Świat</h3><div class="row"><button id="mNew">Nowy losowy świat</button><button id="mReset">Od nowa ta mapa</button></div></div>
-    <div><h3>Mapa</h3><div class="row" id="maps"></div></div>
-  </div>
-  <h3>Przenoszenie zapisu (tekst)</h3>
-  <textarea id="io" placeholder="Wklej tu zapis, aby go wczytać — albo kliknij Eksportuj"></textarea>
-  <div class="row" style="margin-top:8px"><button id="mExport">Eksportuj</button><button id="mCopy">Kopiuj</button><button id="mImport">Wczytaj z tekstu</button></div>
-  <p class="note">Zapis trafia do pamięci tej przeglądarki. Eksport tekstowy pozwala przenieść świat na inne urządzenie.</p>
+    <div class="hzc"><b>💥 Wybuchy</b><label>Siła ładunków i rakiet <output></output><input type="range" data-k="boom" min="0.5" max="3" step="0.1"></label></div>
+    </div>
+  </section>
+  <section data-sec="swiat" hidden>
+    <h3>Mapa</h3><div class="row" id="maps"></div>
+    <div class="row"><button id="mReset">Od nowa ta mapa</button><button id="mNew">Nowy losowy świat</button></div>
+    <h3>Teleport</h3><div class="row"><button data-tp="-1">Dom</button><button data-tp="0">Metropolia</button><button data-tp="1">Miasteczko</button><button data-tp="2">Strefa przemysłowa</button><button data-tp="3">Port</button><button data-tp="4">Wieś</button><button data-tp="5">Stara fabryka</button></div>
+    <h3>Pora dnia</h3><div class="row"><input id="time" type="range" min="0" max="24" step="0.05" value="15.6" aria-label="Pora dnia"><button id="mAuto">Upływ czasu: nie</button></div>
+  </section>
+  <section data-sec="ust" hidden>
+    <h3>Jakość grafiki</h3><div class="row" id="qual"></div>
+  </section>
+  <section data-sec="zapis" hidden>
+    <div class="row"><button id="mSave">Zapisz świat</button><button id="mLoad">Wczytaj zapis</button></div>
+    <h3>Przenoszenie zapisu (tekst)</h3>
+    <textarea id="io" placeholder="Wklej tu zapis, aby go wczytać — albo kliknij Eksportuj"></textarea>
+    <div class="row" style="margin-top:8px"><button id="mExport">Eksportuj</button><button id="mCopy">Kopiuj</button><button id="mImport">Wczytaj z tekstu</button></div>
+    <p class="note">Zapis trafia do pamięci tej przeglądarki. Eksport tekstowy pozwala przenieść świat na inne urządzenie.</p>
+  </section>
 </div></div>
 <div id="err"></div>
 <script>
@@ -1807,8 +1831,14 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   on('mSplit',()=>trySplitFromMenu());on('mHeist',()=>{closeMenu();startHeist()});on('mVoice',()=>{ST.voice=!ST.voice;$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';try{localStorage.setItem('gruz_voice',ST.voice?'1':'0')}catch(e){}if(ST.voice)say('Czytanie nazw włączone')});
   on('hTorn',()=>{spawnTornado();closeMenu()});on('hPath',()=>{HZ.tPath=(HZ.tPath+1)%4;$('hPath').textContent='Kierunek: '+PATHN[HZ.tPath];toast('Tornado: '+PATHN[HZ.tPath].toLowerCase(),1500);for(const T of TORS)if(HZ.tPath===2){const h=aim(300);T.tgt=h.kind?h.p.slice():vmad(camPos(),FWD,80)}});on('hTornHere',()=>{closeMenu();const h=aim(300);spawnTornado(h.kind?h.p:vmad(camPos(),FWD,60))});
   on('hTsu',()=>{startTsunami();closeMenu()});on('hBH',()=>{closeMenu();spawnBH()});on('hBHx',()=>{removeBHs();toast('Czarne dziury usunięte')});on('hStop',()=>{stopAllHazards();toast('Żywioły zatrzymane')});
-  on('mFlood',()=>{if(FLOOD.on){FLOOD.t=Math.max(FLOOD.t,60)}else{FLOOD.on=true;FLOOD.t=0;toast('Powódź! Woda podniesie się o '+HZ.floodH+' m',3000)}closeMenu()});
+  on('mFlood',()=>{if(FLOOD.on){FLOOD.t=Math.max(FLOOD.t,HZ.floodRise+HZ.floodDur)}else{FLOOD.on=true;FLOOD.t=0;toast('Powódź! Woda podniesie się o '+HZ.floodH+' m',3000)}closeMenu()});
   document.querySelectorAll('input[data-k]').forEach(el=>el.addEventListener('input',()=>{HZ[el.dataset.k]=+el.value;syncSliders()}));syncSliders();
+  on('hMet',()=>{closeMenu();meteor(aimFar())});on('hMetRain',()=>{closeMenu();meteorRain(aimFar())});
+  on('hLight',()=>{closeMenu();lightning(aimFar())});on('hLightStorm',()=>{closeMenu();lightStorm(aimFar())});
+  on('hQuake',()=>{closeMenu();startQuake()});on('hQuakeX',()=>{QK.on=false;toast('Wstrząsy zatrzymane')});
+  on('hFloodX',()=>{if(FLOOD.on)FLOOD.t=Math.max(FLOOD.t,HZ.floodRise+HZ.floodDur);toast('Woda opada')});
+  on('hRain',()=>{RAIN.on=!RAIN.on;toast(RAIN.on?'Deszcz':'Koniec deszczu');closeMenu()});
+  document.querySelectorAll('#menu .tab').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();menuTab(b.dataset.tab)}));menuTab('gra');
   document.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();teleport(+b.dataset.tp);closeMenu()}));
   on('mClear',()=>{for(const b of [...BODIES])if(b.kind==='debris'||b.kind==='proj')removeBody(b);for(const b of [...FROZEN])removeBody(b);toast('Gruz usunięty')});
   on('mNew',()=>{newWorld((Math.random()*1e9)|0);toast('Nowy świat');closeMenu()});on('mReset',()=>{newWorld(MAP.seed);toast('Mapa od nowa: '+MAP.name);closeMenu()});
@@ -1866,7 +1896,7 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   hold('bFly',()=>setFly(!ST.fly));
   addEventListener('resize',()=>{});}
 const PATHN=['Prosto przed siebie','Za mną','Tam, gdzie celuję','Losowo'];
-const SLF={tSpd:v=>v+' m/s · '+Math.round(v*3.6)+' km/h',tStr:v=>{const V=torVmax(v);return 'EF'+efOf(V)+' · '+Math.round(V*3.6)+' km/h'},tSize:v=>Math.round(v*2)+' m',tLife:v=>v+' s',tsuH:v=>v+' m',tsuV:v=>v+' m/s',bhStr:v=>v.toFixed(1)+'×',bhSize:v=>v.toFixed(1)+' m',floodH:v=>v+' m',boom:v=>v.toFixed(1)+'×'};
+const SLF={tSpd:v=>v+' m/s · '+Math.round(v*3.6)+' km/h',tStr:v=>{const V=torVmax(v);return 'EF'+efOf(V)+' · '+Math.round(V*3.6)+' km/h'},tSize:v=>Math.round(v*2)+' m',tLife:v=>v+' s',tsuH:v=>v+' m',tsuV:v=>v+' m/s',bhStr:v=>v.toFixed(1)+'×',bhSize:v=>v.toFixed(1)+' m',floodH:v=>v+' m',boom:v=>v.toFixed(1)+'×',tsuLen:v=>v+' m',floodRise:v=>v+' s',floodDur:v=>v+' s',mSize:v=>v.toFixed(1)+'×',mCount:v=>v+' szt.',mArea:v=>v+' m',lPow:v=>v.toFixed(1)+'×',lCount:v=>v+' szt.',lFire:v=>Math.round(v*100)+'%',qStr:v=>v.toFixed(1)+'×',qDur:v=>v+' s',qRad:v=>v+' m',rainInt:v=>v.toFixed(1)+'×',rainWind:v=>v.toFixed(1)+'×'};
 function syncSliders(){document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k;if(document.activeElement!==el)el.value=HZ[k];const o=el.parentNode.querySelector('output');if(o)o.textContent=SLF[k](HZ[k])})}
 function teleport(i){if(DRIVE)exitCar();let x,z,yaw=0;if(i<0){x=0.5;z=13}else{const Z=ZONES[i];const k=i===0?2:1;x=Z.x0+Math.min(Z.block*k,(Z.x1-Z.x0)/2);z=Z.z0+Math.min(Z.block*k,(Z.z1-Z.z0)/2);yaw=Math.atan2(-((Z.x0+Z.x1)/2-x),-((Z.z0+Z.z1)/2-z))}
   PL.p=[x,terH(x,z)+0.05,z];PL.v=[0,0,0];ST.yaw=yaw;ST.pitch=0.05;toast(i<0?'Dom':ZONES[i].name)}
@@ -1874,6 +1904,7 @@ function setFly(v){ST.fly=v;$('bFly').classList.toggle('on',v);$('bDown').hidden
 function startPlay(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})}catch(e){}ST.playing=true;ST.started=true;$('start').hidden=true;$('hud').hidden=false;closeMenu(true);
   if(!TOUCH){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{ST.noLock=true;toast('Przeciągnij myszą, aby się rozglądać')})}catch(e){ST.noLock=true}}
   if(!ST.welcomed){ST.welcomed=true;toast(TOUCH?'Lewy kciuk: ruch · prawy: rozglądanie · Użyj: akcja':'WASD ruch · mysz rozglądanie · 1–8 narzędzia · Esc menu',4500)}}
+function menuTab(id){document.querySelectorAll('#menu section').forEach(x=>x.hidden=x.dataset.sec!==id);document.querySelectorAll('#menu .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===id));const p=document.querySelector('#menu .pan');if(p)p.scrollTop=0}
 function openMenu(){ST.menu=true;ST.playing=false;$('menu').hidden=false;KEY.held=false;MV=[0,0];if(document.pointerLockElement)document.exitPointerLock()}
 function closeMenu(noLock){ST.menu=false;if(PAD.focus){PAD.focus.classList.remove('pf');PAD.focus=null}$('menu').hidden=true;if(ST.started){ST.playing=true;if(!TOUCH&&!noLock&&!ST.noLock){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{ST.noLock=true})}catch(e){ST.noLock=true}}}}
 function exposeG(){window.__G={spawnTornado,TORS,HZ,PL,ST,teleport,ZONES,TER,FWD:()=>FWD,dbgC:(ids)=>{let r={n:NC,ab:0,an:0,dep:0};for(let i=0;i<NC;i++){const c=CT[i];if(ids.includes(c.a.id)){if(c.b)r.ab++;else r.an++;r.dep=Math.max(r.dep,c.d)}}return r},physStep,mkBodyFromBoxes,MATS,terH,BODIES_:()=>BODIES,explode,SPLIT,PLAYERS,startSplit,stopSplit,loadP,saveP,CARS,enterCar,exitCar,interact,startHeist,HEIST,BARRELS,meteor,lightning,startQuake,RAIN,QK,CHIP,openArsenal,closeArsenal,holdTool,adv:(sec)=>{const t0=performance.now();const T={hz:0,ph:0,so:0};for(let i=0;i<sec*60;i++){const dt=1/60;let a=performance.now();updateHazards(dt);updateWeapons(dt);updateCharges(dt);fireTick(dt);T.hz+=performance.now()-a;a=performance.now();physStep(1/100);physStep(1/100);processImpacts();T.ph+=performance.now()-a;a=performance.now();if(i%5===0){let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport()}T.so+=performance.now()-a;manage(dt);updateRubble(dt);updateParticles(dt,0.5)}const N=sec*60;const pr=Object.assign({},PROF);for(const k in PROF)PROF[k]=0;return {pr:Object.fromEntries(Object.entries(pr).map(([k,v])=>[k,Math.round(v/N/2*100)/100])),ms:(performance.now()-t0)/N,hz:T.hz/N,ph:T.ph/N,so:T.so/N,b:BODIES.length,n:NODES.size,bh:BHS.length,bhn:BHGEO.n,p:PCOUNT,tsu:TSU.amp,tor:TORS.length}},spawnTornado,startTsunami,spawnBH,stopAllHazards,HZ,TORS,TSU,BHS,ZONES,teleport:(i)=>teleport(i),stats:()=>{return {drawn:ST.trisPrev,rs:ST.rs,ft:ST.ftAvg,trees:TREES.length,rocks:ROCKS.length,grass:GR.n}},sim:(sec)=>{const t0=performance.now();const n=Math.round(sec*100);for(let i=0;i<n;i++){physStep(0.01);processImpacts();let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport();manage(0.01)}return {ms:(performance.now()-t0)/n,awake:BODIES.filter(b=>!b.sleep).length,b:BODIES.length,f:FROZEN.size,n:NODES.size}},ST,PL,NODES,BODIES,FROZEN,TOOLS,primary,secondary,setTool,explode,FLOOD,BLD,serialize,deserialize,aim,PHYS,startPlay,ignite,BURNING,TREES};}
@@ -1884,7 +1915,7 @@ function hzDetach(list,v,cap){let k=0;const over=BODIES.length>QUAL[ST.q].maxB;c
     if(n.mat===MATS.glass){shatterGlass(n,vnorm(vv));continue}
     if(over||budgetLeft()<=0)rubble(n,vv);else detachNodes([n],{single:true,v:vv,spin:4})}
   if(k)STRUCT_DIRTY=true}
-const HZ={tStr:1,tSize:9,tLife:120,tSpd:8,tPath:1,tsuH:14,tsuV:13,bhStr:1,bhSize:1.5,floodH:9,boom:1};
+const HZ={tStr:1,tSize:9,tLife:120,tSpd:8,tPath:1,tsuH:14,tsuV:13,tsuLen:380,bhStr:1,bhSize:1.5,floodH:9,floodRise:25,floodDur:35,boom:1,mSize:1,mCount:8,mArea:60,lPow:1,lCount:5,lFire:0.6,qStr:1,qDur:14,qRad:260,rainInt:1,rainWind:0.3};
 const TRATE={roof:1.8,glass:2.2,plaster:0.55,wood:0.7,brick:0.14,concrete:0.035,metal:0.06,stone:0.03,lamp:1.2,sign:1,fabric:1,ash:1};
 const TORS=[];let TORID=1;
 // ---- tornado: Rankine vortex + surface inflow + annular updraft, drag-based forces, EF-scale damage ----
@@ -1941,7 +1972,7 @@ function orbitP(i,dt,t,f){const o=PA.o[i];
     PA.x[i]=AX[0]+Math.cos(a)*rad;PA.z[i]=AX[1]+Math.sin(a)*rad;PA.y[i]=T.g+T.H+PA.vy[i]+rad*0.035;return true}
   return true}
 let FLASH=0,flashT=6,thunderQ=[];
-function updateTornados(dt){const any=TORS.length>0;const tgt=any?1:RAIN.on?0.7:QK.on?0.25:0;ST.storm=ST.storm<tgt?Math.min(tgt,ST.storm+dt*0.12):Math.max(tgt,ST.storm-dt*0.05);
+function updateTornados(dt){const any=TORS.length>0;const tgt=any?1:RAIN.on?Math.min(1,0.35+0.35*HZ.rainInt):QK.on?0.25:0;ST.storm=ST.storm<tgt?Math.min(tgt,ST.storm+dt*0.12):Math.max(tgt,ST.storm-dt*0.05);
   FLASH=Math.max(0,FLASH-dt*5);if(ST.storm>0.5){flashT-=dt;if(flashT<0){flashT=3+Math.random()*8;FLASH=1;thunderQ.push(1+Math.random()*2.5)}}
   for(let k=thunderQ.length-1;k>=0;k--){thunderQ[k]-=dt;if(thunderQ[k]<0){thunderQ.splice(k,1);sfx('boom',null,0.6)}}
   if(!any){PHYS.wind=[0,0,0];if(WINDG&&!TSU.on&&!QK.on)WINDG.gain.value=RAIN.on?0.12:0.02;return}
@@ -1982,7 +2013,7 @@ function tsuLevel(x,z){if(!TSU.on||TSU.amp<=0)return -1e9;const s=x*TSU.dir[0]+z
 function waterAt(x,z){const t=tsuLevel(x,z);return t>PHYS.water?t:PHYS.water}
 function tsuFlow(b,fs,dt){const s=b.p[0]*TSU.dir[0]+b.p[2]*TSU.dir[1]-TSU.front;const k=s>12||s<-120?0:s>0?Math.exp(-s/5):Math.exp(s/35);const f=TSU.v*1.5*k*fs*dt*2.2*TSU.amp;
   b.v[0]+=TSU.dir[0]*f;b.v[2]+=TSU.dir[1]*f;if(s>-10&&s<5)b.v[1]+=6*k*fs*dt}
-function startTsunami(){const d=vnorm([-FWD[0],0,-FWD[2]]);TSU.dir=[d[0],d[2]];TSU.A=HZ.tsuH;TSU.v=HZ.tsuV;const sp=PL.p[0]*d[0]+PL.p[2]*d[2];TSU.front=sp-250;TSU.end=sp+380;TSU.amp=0;TSU.on=true;TSU.t=0;
+function startTsunami(){const d=vnorm([-FWD[0],0,-FWD[2]]);TSU.dir=[d[0],d[2]];TSU.A=HZ.tsuH;TSU.v=HZ.tsuV;const sp=PL.p[0]*d[0]+PL.p[2]*d[2];TSU.front=sp-250;TSU.end=sp+HZ.tsuLen;TSU.amp=0;TSU.on=true;TSU.t=0;
   toast('Tsunami! Fala '+Math.round(HZ.tsuH)+' m nadciąga przed tobą',3200)}
 function updateTsunami(dt){if(!TSU.on)return;TSU.t+=dt;TSU.front+=TSU.v*dt;const left=TSU.end-TSU.front;TSU.amp=Math.min(1,TSU.t/5,Math.max(0,left/120));
   if(TSU.amp<=0.001&&TSU.t>6){TSU.on=false;toast('Fala minęła');return}
@@ -2022,12 +2053,12 @@ function updateBHs(dt){for(let bi=BHS.length-1;bi>=0;bi--){const B=BHS[bi];B.t+=
       hzDetach(det,n=>vmul(vnorm(vsub(B.p,n.p)),3))}}}
 // ---- flood ----
 const FLOOD={on:false,t:0};
-function updateFlood(dt){if(!FLOOD.on)return;FLOOD.t+=dt;const t=FLOOD.t;const e=t<25?smooth(0,25,t):t<60?1:1-smooth(60,90,t);PHYS.water=TER.W+HZ.floodH*e;PHYS.flow=e>0.05?[2.2,1.4]:null;
-  if(t<60&&Math.random()<dt*4){const p=[PL.p[0]+(Math.random()-.5)*40,PHYS.water,PL.p[2]+(Math.random()-.5)*40];for(let i=0;i<3;i++)emit(1,p[0],p[1],p[2],(Math.random()-.5),0.5,(Math.random()-.5),1.2,0.3,1.2,0.75,0.8,0.82,0.35)}
+function updateFlood(dt){if(!FLOOD.on)return;FLOOD.t+=dt;const t=FLOOD.t;const R=HZ.floodRise,Dh=R+HZ.floodDur;const e=t<R?smooth(0,R,t):t<Dh?1:1-smooth(Dh,Dh+30,t);PHYS.water=TER.W+HZ.floodH*e;PHYS.flow=e>0.05?[2.2,1.4]:null;
+  if(t<Dh&&Math.random()<dt*4){const p=[PL.p[0]+(Math.random()-.5)*40,PHYS.water,PL.p[2]+(Math.random()-.5)*40];for(let i=0;i<3;i++)emit(1,p[0],p[1],p[2],(Math.random()-.5),0.5,(Math.random()-.5),1.2,0.3,1.2,0.75,0.8,0.82,0.35)}
   if(Math.random()<dt*2){let k=0;for(const n of NODES){if(k>4)break;if(n.p[1]<PHYS.water-0.2&&(n.door||n.mat===MATS.glass||n.mat===MATS.fabric||(n.mat===MATS.wood&&n.placed))&&Math.random()<0.05){k++;if(n.mat===MATS.glass)shatterGlass(n,[1,0,0]);else detachNodes([n],{single:true});STRUCT_DIRTY=true}}}
-  if(t>90){FLOOD.on=false;PHYS.water=TER.W;PHYS.flow=null;toast('Woda opadła')}}
+  if(t>Dh+30){FLOOD.on=false;PHYS.water=TER.W;PHYS.flow=null;toast('Woda opadła')}}
 function updateHazards(dt){updateTornados(dt);updateTsunami(dt);updateBHs(dt);updateFlood(dt)}
-function stopAllHazards(){stopTornados();TSU.on=false;removeBHs();FLOOD.on=false;PHYS.water=TER.W;PHYS.flow=null}
+function stopAllHazards(){stopTornados();TSU.on=false;removeBHs();FLOOD.on=false;PHYS.water=TER.W;PHYS.flow=null;QK.on=false;RAIN.on=false}
 
 // ================= WEAPONS (Teardown-style) =================
 const ROCKETS=[],PIPES=[];
@@ -2139,9 +2170,9 @@ function secondary2(t){if(t==='wball'){for(const b of WBALLS)if(!b.dead)removeBo
   if(t==='spray'){sprayI=(sprayI+1)%SPRAYC.length;toast('Kolor farby zmieniony',800);$('toolname').style.color=`rgb(${SPRAYC[sprayI].map(v=>v*255|0)})`}
   else if(t==='plank'){PLK.a=null;toast('Anulowano deskę',800)}
   else if(t==='h_tornado'){stopTornados();toast('Tornada zatrzymane')}else if(t==='h_tsunami'){TSU.on=false}else if(t==='h_bh'){removeBHs()}
-  else if(t==='h_meteor'){const c=aimFar();for(let i=0;i<8;i++)setTimeout(()=>meteor(vadd(c,[(Math.random()-.5)*60,0,(Math.random()-.5)*60])),i*350);toast('Deszcz meteorytów!')}
-  else if(t==='h_light'){const c=aimFar();for(let i=0;i<5;i++)setTimeout(()=>lightning(vadd(c,[(Math.random()-.5)*40,0,(Math.random()-.5)*40])),i*500)}
-  else if(t==='h_quake'){QK.on=false}else if(t==='h_flood'){if(FLOOD.on)FLOOD.t=Math.max(FLOOD.t,60)}else if(t==='h_rain'){RAIN.on=false}}
+  else if(t==='h_meteor'){meteorRain(aimFar())}
+  else if(t==='h_light'){lightStorm(aimFar())}
+  else if(t==='h_quake'){QK.on=false}else if(t==='h_flood'){if(FLOOD.on)FLOOD.t=Math.max(FLOOD.t,HZ.floodRise+HZ.floodDur)}else if(t==='h_rain'){RAIN.on=false}}
 function holdTool2(id,dt){const c=camPos();
   if(id==='laser'){const h=rayAll(c,FWD,90);const L=h.kind?h.t:90;for(let i=0;i<10;i++){const p=vmad(vadd(c,vmul(UPV,-0.12)),FWD,0.6+Math.random()*(L-0.6));emit(2,p[0],p[1],p[2],0,0,0,0.06,0.05,0.03,1.6,0.25,0.2,2)}
     if(Math.random()<0.25)sfx('fire',c,0.4);ST.kick=0.005;QK.lz=(QK.lz||0)+dt;if(!h.kind)return true;sparks(h.p,3,[1,0.3,0.2],4);EXPL.push({p:vmad(h.p,h.n||FWD,0.3),c:[3,0.6,0.4],life:0.05,max:0.05});
@@ -2158,28 +2189,30 @@ function holdTool2(id,dt){const c=camPos();
     else if(h.kind==='body'){for(const o of h.part.owners){o.tint=[col[0]*1.2,col[1]*1.2,col[2]*1.2,0];o.batch&&o.batch.write(o)}}return true}
   return false}
 // ---- meteors / lightning / quake / rain ----
-function meteor(tgt){const p=vadd(tgt,[(Math.random()-.5)*60,170,(Math.random()-.5)*60]);const v=vmul(vnorm(vsub(tgt,p)),75);const o=mkOwner([1.1,1.1,1.1],[0,0,0],[0.3,0.2,0.15,1.5]);o.wp=p;o.wq=qaxis(vnorm([1,1,0]),Math.random()*6);boxBatch(MATS.stone).add(o);METEORS.push({p,v,o,life:6});sfx('shoot',p,1)}
+function meteor(tgt){const p=vadd(tgt,[(Math.random()-.5)*60,170,(Math.random()-.5)*60]);const v=vmul(vnorm(vsub(tgt,p)),75);const ms=1.1*HZ.mSize;const o=mkOwner([ms,ms,ms],[0,0,0],[0.3,0.2,0.15,1.5]);o.wp=p;o.wq=qaxis(vnorm([1,1,0]),Math.random()*6);boxBatch(MATS.stone).add(o);METEORS.push({p,v,o,life:6,sz:HZ.mSize});sfx('shoot',p,1)}
 function lightning(tgt){FLASH=1;const top=vadd(tgt,[(Math.random()-.5)*20,140,(Math.random()-.5)*20]);let a=top;for(let s=1;s<=14;s++){const b=s===14?tgt:vadd(vmul(vadd(vmul(top,1-s/14),vmul(tgt,s/14)),1),[(Math.random()-.5)*8,0,(Math.random()-.5)*8]);
     for(let k=0;k<6;k++){const p=vadd(vmul(a,1-k/6),vmul(b,k/6));emit(3,p[0],p[1],p[2],0,0,0,0.25,0.35,0.3,1.4,1.5,2,3)}a=b}
-  EXPL.push({p:vadd(tgt,[0,2,0]),c:[40,45,60],life:0.4,max:0.4});sfx('boom',tgt,1.6);explode(tgt,0.55);queryStatic([tgt[0]-3,tgt[1]-3,tgt[2]-3,tgt[0]+3,tgt[1]+3,tgt[2]+3],s=>{if(s.kind==='node'&&s.mat.burn)ignite(s);if(s.kind==='tree')igniteTree(s.ref)})}
-function startQuake(){QK.on=true;QK.t=0;QK.dur=14;toast('Trzęsienie ziemi!',2500)}
+  EXPL.push({p:vadd(tgt,[0,2,0]),c:[40,45,60],life:0.4,max:0.4});sfx('boom',tgt,1.6);explode(tgt,0.55*HZ.lPow);const lr=3*Math.sqrt(HZ.lPow);queryStatic([tgt[0]-lr,tgt[1]-lr,tgt[2]-lr,tgt[0]+lr,tgt[1]+lr,tgt[2]+lr],s=>{if(Math.random()>HZ.lFire)return;if(s.kind==='node'&&s.mat.burn)ignite(s);if(s.kind==='tree')igniteTree(s.ref)})}
+function meteorRain(c){const n=HZ.mCount,a=HZ.mArea;for(let i=0;i<n;i++)setTimeout(()=>meteor(vadd(c,[(Math.random()-.5)*a,0,(Math.random()-.5)*a])),i*Math.max(120,2800/n));toast('Deszcz meteorytów: '+n,2200)}
+function lightStorm(c){const n=HZ.lCount;for(let i=0;i<n;i++)setTimeout(()=>lightning(vadd(c,[(Math.random()-.5)*50,0,(Math.random()-.5)*50])),i*Math.max(150,2500/n));toast('Burza piorunów!',2000)}
+function startQuake(){QK.on=true;QK.t=0;QK.dur=HZ.qDur;QK.arr=null;toast('Trzęsienie ziemi! siła '+HZ.qStr.toFixed(1)+'×, '+HZ.qDur+' s',2500)}
 function queueBoom(b,t){if(b.dead||b.qb)return;b.qb=true;BOOMQ.push({b,t})}
 function updateExtras(dt){updateWeapons3(dt);
   for(let i=METEORS.length-1;i>=0;i--){const M=METEORS[i];M.life-=dt;const sp=vlen(M.v),d=vmul(M.v,1/sp),st=sp*dt;const h=rayAll(M.p,d,st+0.5);
     for(let k=0;k<4;k++){const q=vmad(M.p,d,-Math.random()*3);emit(2,q[0],q[1],q[2],(Math.random()-.5)*2,(Math.random()-.5)*2,(Math.random()-.5)*2,0.5,1.2,0.4,1.6,0.6,0.2,1.5)}emit(0,M.p[0],M.p[1],M.p[2],0,0,0,4,1.5,5,0.3,0.28,0.26,0.6);
-    if(h.kind&&h.t<=st+0.5||M.life<=0){if(M.o.batch)M.o.batch.remove(M.o);METEORS.splice(i,1);const c=h.kind?h.p:M.p;explode(c,2.4*HZ.boom);FLASH=Math.max(FLASH,0.6);chips(c,{dust:[0.35,0.3,0.25]},60,12);
-      queryStatic([c[0]-5,c[1]-5,c[2]-5,c[0]+5,c[1]+5,c[2]+5],s=>{if(s.kind==='node'&&s.mat.burn&&Math.random()<0.5)ignite(s);if(s.kind==='tree')igniteTree(s.ref)});continue}
+    if(h.kind&&h.t<=st+0.5||M.life<=0){if(M.o.batch)M.o.batch.remove(M.o);METEORS.splice(i,1);const c=h.kind?h.p:M.p;const mz=M.sz||1;explode(c,2.4*mz);FLASH=Math.max(FLASH,0.6);chips(c,{dust:[0.35,0.3,0.25]},Math.round(60*Math.min(mz,2.5)),12*mz);const mr=5*mz;
+      queryStatic([c[0]-mr,c[1]-mr,c[2]-mr,c[0]+mr,c[1]+mr,c[2]+mr],s=>{if(s.kind==='node'&&s.mat.burn&&Math.random()<0.5)ignite(s);if(s.kind==='tree')igniteTree(s.ref)});continue}
     M.p=vmad(M.p,M.v,dt);M.o.wp=M.p;M.o.batch.write(M.o)}
   for(let i=BOOMQ.length-1;i>=0;i--){const q=BOOMQ[i];q.t-=dt;if(q.b.dead){BOOMQ.splice(i,1);continue}if(q.b.kind==='barrel'&&q.b.boom<1&&q.t<1)q.b.v[1]+=dt*25;if(q.t<=0){BOOMQ.splice(i,1);const p=q.b.p.slice(),pw=q.b.boom||1;removeBody(q.b);explode(p,pw*HZ.boom);chips(p,MATS.metal,20,8)}}
   if(Math.random()<dt*2)for(const b of BARRELS){if(b.dead||b.qb)continue;if(b.burn>0){queueBoom(b,1+Math.random()*2);continue}for(const n of BURNING)if(vdist(n.p,b.p)<2.2){queueBoom(b,1.5+Math.random()*2);break}}
-  if(QK.on){QK.t+=dt;const f=Math.min(1,QK.t/2,(QK.dur-QK.t)/2)*HZ.tStr;ST.shake=Math.max(ST.shake,0.55*f);if(WINDG)WINDG.gain.value=Math.max(WINDG.gain.value,0.5*f);
+  if(QK.on){QK.t+=dt;const f=Math.min(1,QK.t/2,(QK.dur-QK.t)/2)*HZ.qStr;ST.shake=Math.max(ST.shake,0.55*f);if(WINDG)WINDG.gain.value=Math.max(WINDG.gain.value,0.5*f);
     if(PL.ground&&!ST.fly){PL.v[0]+=(Math.random()-.5)*f*30*dt;PL.v[2]+=(Math.random()-.5)*f*30*dt}
-    QK.acc+=dt;if(QK.acc>0.1){QK.acc=0;QK.arrT-=0.1;if(!QK.arr||QK.arrT<=0){QK.arr=[...NODES].filter(n=>vdist(n.p,PL.p)<260);QK.arrT=1}
+    QK.acc+=dt;if(QK.acc>0.1){QK.acc=0;QK.arrT-=0.1;if(!QK.arr||QK.arrT<=0){QK.arr=[...NODES].filter(n=>vdist(n.p,PL.p)<HZ.qRad);QK.arrT=1}
       const det=[];for(let k=0;k<60&&QK.arr.length;k++){const n=QK.arr[(Math.random()*QK.arr.length)|0];if(!n.alive)continue;if(Math.random()<((TRATE[n.mat.id]||0.3)*0.5+0.04)*f*(6-Math.min(n.nb.size,6))/3)det.push(n)}hzDetach(det,[0,1,0]);
-      for(const b of BODIES)if(vdist(b.p,PL.p)<120&&b.kind!=='car'){wake(b);b.v[0]+=(Math.random()-.5)*f*2;b.v[1]+=Math.random()*f*1.5;b.v[2]+=(Math.random()-.5)*f*2}
+      for(const b of BODIES)if(vdist(b.p,PL.p)<HZ.qRad*0.5&&b.kind!=='car'){wake(b);b.v[0]+=(Math.random()-.5)*f*2;b.v[1]+=Math.random()*f*1.5;b.v[2]+=(Math.random()-.5)*f*2}
       for(let k=0;k<3;k++){const x=PL.p[0]+(Math.random()-.5)*40,z=PL.p[2]+(Math.random()-.5)*40;puff([x,terH(x,z)+0.2,z],[0.45,0.4,0.33],1,1,1.5)}}
     if(QK.t>QK.dur){QK.on=false;toast('Wstrząsy ustały')}}
-  if(RAIN.on){const c=camPos();const n=Math.round(700*dt*QUAL[ST.q].part+5);for(let i=0;i<n;i++){const x=c[0]+(Math.random()-.5)*44,z=c[2]+(Math.random()-.5)*44;emit(10,x,c[1]+14+Math.random()*6,z,PHYS.wind[0]*0.3,-16,PHYS.wind[2]*0.3,1.4,0.022,0.022,0.7,0.76,0.85,0.55)}
+  if(RAIN.on){const c=camPos();const n=Math.round(700*dt*QUAL[ST.q].part*HZ.rainInt+5);for(let i=0;i<n;i++){const x=c[0]+(Math.random()-.5)*44,z=c[2]+(Math.random()-.5)*44;emit(10,x,c[1]+14+Math.random()*6,z,PHYS.wind[0]*0.3+HZ.rainWind*3,-16-HZ.rainInt*3,PHYS.wind[2]*0.3+HZ.rainWind*1.5,1.4,0.022,0.022,0.7,0.76,0.85,0.55)}
     if(Math.random()<dt)for(const n of [...BURNING])if(Math.random()<0.08){n.burn=0;BURNING.delete(n);n.tint[3]=0;nodeTint(n)}}
   updateHeist(dt)}
 // ---- heist challenge (Teardown-style: collect valuables, alarm, escape) ----
@@ -2283,6 +2316,7 @@ function pollPad(dt){const g=getPad();if(!g)return;const b=g.buttons.map(x=>x.pr
   if(!ST.started){if(P(0)&&!$('play').disabled){audioInit();startPlay()}else if(P(3))$('kidsBtn').click();PAD.prev=b;return}
   if(ST.menu||ST.arsenal){PAD.rep-=dt;let dx=0,dy=0;if(b[14]||lx<-0.5)dx=-1;else if(b[15]||lx>0.5)dx=1;else if(b[12]||ly<-0.5)dy=-1;else if(b[13]||ly>0.5)dy=1;
     if(dx||dy){if(PAD.rep<=0){PAD.rep=PAD.moved?0.13:0.3;PAD.moved=true;const f=PAD.focus;if(f&&f.type==='range'&&dx){const st=+f.step||0.1;f.value=clamp(+f.value+dx*st,+f.min,+f.max);f.dispatchEvent(new Event('input'))}else menuMove(dx,dy)}}else{PAD.rep=0;PAD.moved=false}
+    if(ST.menu&&!ST.arsenal&&(P(4)||P(5))){const tabs=[...document.querySelectorAll('#menu .tab')];let i=tabs.findIndex(t=>t.classList.contains('on'));i=(i+(P(5)?1:-1)+tabs.length)%tabs.length;menuTab(tabs[i].dataset.tab);if(PAD.focus)PAD.focus.classList.remove('pf');padFocus(tabs[i])}
     if(P(0)&&PAD.focus&&PAD.focus.tagName==='BUTTON')PAD.focus.click();if(ST.arsenal){if(P(1)||P(8))closeArsenal()}else if(P(1)||P(9))closeMenu(true);if(!PAD.focus&&(ST.menu||ST.arsenal))padFocus(menuItems()[0]);PAD.prev=b;return}
   if(P(9)){openMenu();padFocus(menuItems()[0]);PAD.prev=b;return}
   if(!ST.playing){PAD.prev=b;return}
