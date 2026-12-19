@@ -231,7 +231,8 @@ body.pad #kidsRead:after{content:"  (X)"}body.pad #kidsClose:after{content:"  (A
   <div class="row"><button id="mResume">Wróć do gry</button><button id="mHub">🏠 Menu gier</button><button id="mKids">🧒 Instrukcja dla dziecka (F1)</button><button id="mSave">Zapisz świat</button><button id="mLoad">Wczytaj zapis</button><button id="mSplit">Dwóch graczy (podzielony ekran)</button><button id="mHeist">Wyzwanie: skok z alarmem</button><button id="mVoice">Czytaj nazwy: tak</button></div>
   <h3>Żywioły i siła</h3>
   <div class="hz">
-    <div class="hzc"><b>Tornado</b><label>Siła <output></output><input type="range" data-k="tStr" min="0.3" max="3" step="0.1"></label><label>Średnica <output></output><input type="range" data-k="tSize" min="3" max="25" step="1"></label><label>Czas trwania <output></output><input type="range" data-k="tLife" min="20" max="240" step="10"></label>
+    <div class="hzc"><b>Tornado</b><label>Siła <output></output><input type="range" data-k="tStr" min="0.3" max="3" step="0.1"></label><label>Średnica <output></output><input type="range" data-k="tSize" min="3" max="45" step="1"></label><label>Czas trwania <output></output><input type="range" data-k="tLife" min="20" max="300" step="10"></label><label>Prędkość przesuwania <output></output><input type="range" data-k="tSpd" min="2" max="30" step="1"></label>
+      <div class="row"><button id="hPath">Kierunek: Za mną</button></div>
       <div class="row"><button id="hTorn">Przywołaj</button><button id="hTornHere">Tam, gdzie celuję</button></div></div>
     <div class="hzc"><b>Tsunami</b><label>Wysokość fali <output></output><input type="range" data-k="tsuH" min="4" max="35" step="1"></label><label>Prędkość <output></output><input type="range" data-k="tsuV" min="6" max="30" step="1"></label>
       <div class="row"><button id="hTsu">Przywołaj z przodu</button></div></div>
@@ -244,7 +245,8 @@ body.pad #kidsRead:after{content:"  (X)"}body.pad #kidsClose:after{content:"  (A
     <div><h3>Teleport</h3><div class="row"><button data-tp="-1">Dom</button><button data-tp="0">Metropolia</button><button data-tp="1">Miasteczko</button><button data-tp="2">Strefa przemysłowa</button><button data-tp="3">Port</button><button data-tp="4">Wieś</button><button data-tp="5">Stara fabryka</button></div></div>
     <div><h3>Jakość grafiki</h3><div class="row" id="qual"></div></div>
     <div><h3>Pora dnia</h3><div class="row"><input id="time" type="range" min="0" max="24" step="0.05" value="15.6" aria-label="Pora dnia"><button id="mAuto">Upływ czasu: nie</button></div></div>
-    <div><h3>Świat</h3><div class="row"><button id="mNew">Nowy losowy świat</button><button id="mReset">Świat startowy</button></div></div>
+    <div><h3>Świat</h3><div class="row"><button id="mNew">Nowy losowy świat</button><button id="mReset">Od nowa ta mapa</button></div></div>
+    <div><h3>Mapa</h3><div class="row" id="maps"></div></div>
   </div>
   <h3>Przenoszenie zapisu (tekst)</h3>
   <textarea id="io" placeholder="Wklej tu zapis, aby go wczytać — albo kliknij Eksportuj"></textarea>
@@ -389,10 +391,10 @@ float shadowF(vec3 wp,vec3 n){vec4 sp=uSM*vec4(wp+n*0.07,1.0);vec3 s=sp.xyz/sp.w
  float r=texture(uShadow,vec3(s.xy,z))*2.0+texture(uShadow,vec3(s.xy+vec2(t,t),z))+texture(uShadow,vec3(s.xy+vec2(-t,t),z))+texture(uShadow,vec3(s.xy+vec2(t,-t),z))+texture(uShadow,vec3(s.xy+vec2(-t,-t),z));
  float e=max(abs(s.x-0.5),abs(s.y-0.5));return mix(r/6.0,1.0,smoothstep(0.42,0.5,e));}
 vec3 fogit(vec3 c,vec3 wp){vec3 v=wp-uCam;float d=length(v);vec3 dir=v/max(d,1e-3);
- float dens=uFogD*(1.0+uStorm*4.0);float hf=exp(-max(wp.y-uWater,0.0)*0.012);
+ float dens=uFogD*(1.0+uStorm*1.8);float hf=exp(-max(wp.y-uWater,0.0)*0.012);
  float f=1.0-exp(-d*dens*(0.35+hf));vec2 sd=normalize(uSun.xz+vec2(1e-4)),dd=normalize(dir.xz+vec2(1e-4));float tw=dot(sd,dd)*0.5+0.5;vec3 fc=uFogC+uDusk*tw*tw;
  fc+=uSunCol*pow(max(dot(dir,uSun),0.0),8.0)*0.06;return mix(c,fc,clamp(f,0.0,1.0));}
-vec3 tonemap(vec3 x){x*=uExpo;vec3 a=x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14);return pow(clamp(a,0.0,1.0),vec3(1.0/2.2));}
+vec3 tonemap(vec3 x){x*=uExpo;vec3 a=x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14);a=clamp(a,0.0,1.0);float l=dot(a,vec3(0.2126,0.7152,0.0722));a=clamp(mix(vec3(l),a,1.28),0.0,1.0);a=a*a*(3.0-2.0*a)*0.18+a*0.82;return pow(a,vec3(1.0/2.2));}
 vec3 qrot(vec4 q,vec3 v){return v+2.0*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
@@ -554,6 +556,57 @@ void main(){float r=length(vUV);if(r>1.0)discard;
  if(uAdd>0.5){float a=pow(1.0-r,1.6);vec3 c=vC.rgb*a*vC.a*uExpo;o=vec4(c/(1.0+c),1.0);}
  else{float a=smoothstep(1.0,0.15,r)*vC.a;o=vec4(pow(vC.rgb,vec3(1.0/2.2)),a);}}`;
 
+
+// ---- lej tornada: siatka podążająca za osią wiru, wirujące pasma kondensacji (dwie warstwy) ----
+const FUN_NR=34,FUN_NS=56;
+const VS_FUN=`layout(location=0) in vec2 aRA;uniform mat4 uVP;uniform vec4 uAx[${FUN_NR}];uniform float uShell,uSpin,uTime;
+out vec3 vWP,vN;out float vT,vA;
+void main(){float t=aRA.x;int i=int(floor(t*${(FUN_NR-1).toFixed(1)}+0.5));vec4 a=uAx[i];
+ float an=aRA.y;float w=1.0+0.07*sin(an*3.0+t*22.0-uTime*5.0)+0.05*sin(an*5.0-t*35.0+uTime*3.0);
+ vec3 n=vec3(cos(an),0.0,sin(an));vec3 p=a.xyz+n*a.w*uShell*w;vWP=p;vN=n;vT=t;vA=an;gl_Position=uVP*vec4(p,1.0);}`;
+const FS_FUN=GLSL_COMMON+`in vec3 vWP,vN;in float vT,vA;uniform float uSpin,uForm,uOp,uDust,uShell,uH;uniform vec3 uDC;out vec4 o;
+float h31(vec3 p){p=fract(p*0.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+ return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+void main(){
+ float a=vA+uSpin*(1.4-vT*0.7)+vT*2.2;           // obrót szybszy u dołu, pasma lekko skręcone
+ vec3 q=vec3(cos(a)*2.2,vT*uH*0.09,sin(a)*2.2);
+ float n=vn3(q*vec3(1.0,1.0,1.0))*0.55+vn3(q*vec3(2.3,0.6,2.3)+3.1)*0.3+vn3(q*vec3(5.0,0.35,5.0)+7.7)*0.15;
+ float streak=smoothstep(0.25,0.85,n);
+ vec3 V=normalize(uCam-vWP);float ndv=abs(dot(normalize(vN),V));
+ float edge=smoothstep(0.0,0.38,ndv);
+ float vis=smoothstep(1.0-uForm-0.06,1.0-uForm+0.04,vT);   // lej opada z chmury
+ float ground=smoothstep(0.0,0.03,vT), top=1.0-smoothstep(0.8,0.97,vT);
+ float al=uOp*edge*vis*ground*top*(0.55+0.6*streak);
+ // światło: boczne od słońca + ciemniejszy rdzeń i dół
+ vec3 N=normalize(vN);float lit=0.45+0.55*max(dot(N,normalize(vec3(uL.x,0.0,uL.z)+vec3(1e-4))),0.0);
+ vec3 cloud=mix(vec3(0.13,0.13,0.135),vec3(0.36,0.355,0.35),streak);
+ float hm=vT*uH;float dust=uDust*(1.0-smoothstep(4.0,28.0,hm));
+ vec3 c=mix(cloud,uDC*(0.7+0.5*streak),dust);
+ c*=mix(0.55,1.0,smoothstep(0.0,0.5,vT));
+ float amb=dot(uHS,vec3(0.3,0.5,0.2));c*=(uLc*0.22*lit+vec3(amb*1.15)+vec3(0.03));
+ c=mix(c,fogit(c,vWP),0.6);
+ o=vec4(tonemap(c),clamp(al,0.0,0.97));}`;
+let FUNVAO=null,FUNN=0;
+function initFunnel(){PROG.fun=program(VS_FUN,FS_FUN);const P=[],I=[];
+  for(let j=0;j<FUN_NR;j++)for(let i=0;i<=FUN_NS;i++)P.push(j/(FUN_NR-1),i/FUN_NS*TAU);
+  for(let j=0;j<FUN_NR-1;j++)for(let i=0;i<FUN_NS;i++){const a=j*(FUN_NS+1)+i,b=a+FUN_NS+1;I.push(a,b,a+1,a+1,b,b+1)}
+  FUNVAO=gl.createVertexArray();gl.bindVertexArray(FUNVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mkBuf(new Float32Array(P)));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mkBuf(new Uint16Array(I),gl.ELEMENT_ARRAY_BUFFER));FUNN=I.length;gl.bindVertexArray(null)}
+const FUNAX=new Float32Array(FUN_NR*4);
+function drawFunnels(S,cam){if(!TORS.length||!FUNVAO||window.__nofun)return;const P=PROG.fun;setCommon(P,S,cam);gl.bindVertexArray(FUNVAO);gl.depthMask(false);gl.disable(gl.CULL_FACE);
+  for(const T of TORS){const rope=smooth(T.life*0.78,T.life,T.t);
+    for(let j=0;j<FUN_NR;j++){const t=j/(FUN_NR-1),h=t*T.H;const A=torAxis(T,h);
+      // profil leja: wąski przy ziemi, rozszerza się ku chmurze; przy zaniku – cienka „lina”
+      const r=T.re*(0.55+1.9*Math.pow(t,2.6))*(1-0.45*rope)+(t>0.85?(t-0.85)*(t-0.85)*T.r*40:0);
+      FUNAX[j*4]=A[0];FUNAX[j*4+1]=T.g+h;FUNAX[j*4+2]=A[1];FUNAX[j*4+3]=Math.max(0.4,r)}
+    gl.uniform4fv(P.u.uAx,FUNAX);gl.uniform1f(P.u.uSpin,T.sv*0.35);gl.uniform1f(P.u.uForm,clamp(T.form,0,1));gl.uniform1f(P.u.uH,T.H);
+    gl.uniform1f(P.u.uDust,clamp(T.int*1.2,0,1));gl.uniform3f(P.u.uDC,0.36,0.29,0.21);
+    const fade=Math.min(1,(T.life-T.t)/4);
+    gl.uniform1f(P.u.uShell,1.0);gl.uniform1f(P.u.uOp,0.88*fade);gl.drawElements(gl.TRIANGLES,FUNN,gl.UNSIGNED_SHORT,0);
+    gl.uniform1f(P.u.uShell,0.72);gl.uniform1f(P.u.uSpin,T.sv*0.5+1.7);gl.uniform1f(P.u.uOp,0.95*fade);gl.drawElements(gl.TRIANGLES,FUNN,gl.UNSIGNED_SHORT,0)}
+  gl.bindVertexArray(null)}
+
 // ================= TEXTURES =================
 const TS=256;
 function genTex(fn,str=2.0,S=TS){const alb=new Uint8Array(S*S*4),H=new Float32Array(S*S),R=new Float32Array(S*S),A=new Float32Array(S*S),o=new Float32Array(8);
@@ -693,6 +746,12 @@ function treeGeo(kind,seed,lod){const r=rng(seed);const sb=lod?0:1,ts=lod?4:8,bs
 function rockGeo(seed){const {V,F}=icosphere(2);const VV=V.map(v=>{const d=1+0.35*n3(v[0]*1.6,v[1]*1.6,v[2]*1.6,seed)+0.12*n3(v[0]*5,v[1]*5,v[2]*5,seed+3);const f=Math.max(d,0.6);return [v[0]*f,v[1]*f*0.68,v[2]*f]});return meshFrom(VV,F)}
 
 // ================= TERRAIN =================
+// mapy: różne ukształtowanie, roślinność i zabudowa (ten sam silnik, inny świat)
+const MAPS=[{id:'dolina',name:'Dolina',desc:'Dom, miasteczko, metropolia, port, wieś i stara fabryka',seed:20261201,relief:1,forest:0,farms:0,spawn:-1},
+  {id:'prerie',name:'Aleja Tornad',desc:'Płaska preria z farmami rozsianymi wzdłuż dróg – idealna dla tornad',seed:5150,relief:0.25,forest:-0.35,farms:34,spawn:-1},
+  {id:'las',name:'Wielki Las',desc:'Gęste lasy na wzgórzach i drewniane domy',seed:777,relief:1.25,forest:0.55,farms:10,spawn:-1},
+  {id:'miasto',name:'Metropolia',desc:'Start w centrum wielkiego miasta pełnego wieżowców',seed:4242,relief:0.7,forest:-0.1,farms:0,spawn:0}];
+let MAP=MAPS[0];try{const k=localStorage.getItem('gruz_map');const f=MAPS.find(m=>m.id===k);if(f)MAP=f}catch(e){}
 const TER={size:1120,n:400,cell:2.8,h:null,W:3,H0:12,seed:1,roads:[],lake:[130,90,48]};
 const ZONES=[{id:'metro',name:'Metropolia',x0:-270,x1:-70,z0:50,z1:250,block:40,street:10,blend:30,lift:4},
   {id:'town',name:'Miasteczko',x0:28,x1:80,z0:-44,z1:8,block:26,street:7,blend:14,lift:5},
@@ -704,8 +763,8 @@ function zoneAt(x,z,m=0){for(const Z of ZONES)if(x>Z.x0-m&&x<Z.x1+m&&z>Z.z0-m&&z
 function streetDist(Z,x,z){const b=Z.block;const u=x-Z.x0,v=z-Z.z0;const du=Math.abs(u-Math.round(u/b)*b),dv=Math.abs(v-Math.round(v/b)*b);return Math.min(du,dv)}
 const FOOT=new Set();const fkey=(x,z)=>Math.floor(x/4)*100000+Math.floor(z/4);
 function addFoot(x0,z0,x1,z1){for(let x=Math.floor(x0/4)*4;x<x1;x+=4)for(let z=Math.floor(z0/4)*4;z<z1;z+=4)FOOT.add(fkey(x,z))}
-function terBase(x,z,s){let h=6+12*(fbm(x/170,z/170,5,s)*0.5+0.5)+4*fbm(x/45,z/45,4,s+5);
-  h-=smooth(420,560,z)*42;const m=smooth(-60,-260,z)*(1-smooth(-480,-330,x)*0.6);const ridge=1-Math.abs(fbm(x/110,z/110,5,s+9));h+=m*(72*ridge*ridge+8);return h}
+function terBase(x,z,s){const rl=MAP.relief;let h=6+(12*(fbm(x/170,z/170,5,s)*0.5+0.5)+4*fbm(x/45,z/45,4,s+5))*rl+(1-rl)*6;
+  h-=smooth(420,560,z)*42;const m=smooth(-60,-260,z)*(1-smooth(-480,-330,x)*0.6);const ridge=1-Math.abs(fbm(x/110,z/110,5,s+9));h+=m*(72*ridge*ridge+8)*rl;return h}
 function riverX(z){return 130+28*Math.sin(z/50)+10*Math.sin(z/17)}
 function segDist(px,pz,a,b){const dx=b[0]-a[0],dz=b[1]-a[1];const t=clamp(((px-a[0])*dx+(pz-a[1])*dz)/(dx*dx+dz*dz),0,1);return [Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t),t]}
 function roadDist(x,z){let best=1e9,bi=0,bt=0,br=0;for(let k=0;k<TER.roads.length;k++){const R=TER.roads[k].p;for(let i=0;i<R.length-1;i++){const [d,t]=segDist(x,z,R[i],R[i+1]);if(d<best){best=d;bi=i;bt=t;br=k}}}return [best,bi,bt,br]}
@@ -752,7 +811,7 @@ function genVegetation(seed){const r=rng(seed+77);const S=TER.size/2-20;
   for(let gz=-S;gz<S;gz+=7.5)for(let gx=-S;gx<S;gx+=7.5){const x=gx+r()*6,z=gz+r()*6;const y=terH(x,z);if(y<TER.W+0.8)continue;
     const nn=terN(x,z);if(nn[1]<0.78)continue;if(Math.abs(x)<17&&Math.abs(z)<14)continue;if(zoneAt(x,z,8))continue;const [dr]=roadDist(x,z);if(dr<6)continue;
     if(Math.abs(x-riverX(z))<9&&z<TER.lake[1])continue;
-    const forest=smooth(0.0,0.3,fbm(x/120,z/120,3,seed+33));const dens=forest*0.9+0.04-smooth(35,60,y)*0.8;if(r()>dens)continue;
+    const forest=smooth(0.0,0.3,fbm(x/120,z/120,3,seed+33));const dens=forest*0.9+0.04+MAP.forest-smooth(35,60,y)*0.8;if(r()>dens)continue;
     const con=y>22||fbm(x/60,z/60,2,seed+3)>0.25;addTree(con?3+(r()*2|0):(r()*3|0),[x,y-0.1,z],r()*TAU,0.8+r()*0.45)}
   for(const [x,z] of [[-11,-6],[11,8],[-12,9],[16,-11]])addTree(r()*3|0,[x,terH(x,z)-0.1,z],r()*TAU,0.9+r()*0.3);
   for(let i=0;i<480;i++){let x=(r()-.5)*(TER.size-80),z=(r()-.5)*(TER.size-80);if(i<120){z=-90-r()*420}if(z>470&&!(i<60&&i>=40))continue;if(i<60&&i>=40){const zz=(r()-.5)*300-60;z=zz;x=riverX(zz)+(r()<.5?-1:1)*(6+r()*8)}
@@ -1249,10 +1308,53 @@ function updateChips(dt){if(!CHIP.x)return;const X=CHIP.x,D=CHIP.b.data;let n=CH
     const life=X[o+12]-X[o+11];const sc=s*Math.min(1,life/1.2);const k=i*IST;const q=qmul(qaxis([1,0,0],X[o+6]),qaxis([0,1,0],X[o+7]));
     D[k]=X[o];D[k+1]=X[o+1];D[k+2]=X[o+2];D[k+3]=q[0];D[k+4]=q[1];D[k+5]=q[2];D[k+6]=q[3];D[k+7]=sc;D[k+8]=sc*(0.7+(i%3)*0.15);D[k+9]=sc*(0.8+(i%5)*0.08);D[k+10]=i*0.37;D[k+11]=i*0.11;D[k+12]=0;D[k+13]=X[o+13];D[k+14]=X[o+14];D[k+15]=X[o+15];D[k+16]=0}
   CHIP.n=n;CHIP.b.n=n;CHIP.b.dirty=true}
-// knock pieces out: physical bodies while budget allows, otherwise chips + dust
+
+// ================= RUBBLE (Teardown-style: elements break into textured chunks instead of vanishing) =================
+const RUB={list:[],max:0,tmpq:[0,0,0,1]};
+function rubMax(){return XBOX?1600:TOUCH?1400:3200}
+function rubble(n,v,opt={}){if(!n.alive)return;const m=n.mat;if(m===MATS.glass){shatterGlass(n,vnorm(v||[0,1,0]));return}
+  const md=Math.max(n.h[0],n.h[1],n.h[2])*2;const want=opt.pieces||clamp(Math.round(md/0.35),2,10);
+  let size=Math.max((FINE[m.id]||0.15)*1.7,md/Math.max(2,Math.cbrt(want)*1.3));
+  let pcs=splitBox(n.h,size,4,Math.random);if(pcs.length>14){pcs.sort(()=>Math.random()-.5);pcs.length=14}
+  const R=n.R;const base=v||[0,0,0];
+  for(const pc of pcs){const c=pc.c;const p=[n.p[0]+R[0]*c[0]+R[1]*c[1]+R[2]*c[2],n.p[1]+R[3]*c[0]+R[4]*c[1]+R[5]*c[2],n.p[2]+R[6]*c[0]+R[7]*c[1]+R[8]*c[2]];
+    const tn=n.tint.slice();const k=0.85+Math.random()*0.18;tn[0]*=k;tn[1]*=k;tn[2]*=k;
+    const o=mkOwner([pc.h[0]*2,pc.h[1]*2,pc.h[2]*2],vadd(n.t,c),tn);o.wp=p.slice();o.wq=n.q.slice();boxBatch(m).add(o);
+    const out=vnorm(vsub(p,n.p));const sp=(opt.burst||1.5);
+    RUB.list.push({o,m,p:o.wp,q:o.wq,h:pc.h,r:Math.min(pc.h[0],pc.h[1],pc.h[2]),v:[base[0]+out[0]*sp+(Math.random()-.5)*2,base[1]+out[1]*sp+Math.random()*1.5,base[2]+out[2]*sp+(Math.random()-.5)*2],
+      w:[(Math.random()-.5)*7,(Math.random()-.5)*7,(Math.random()-.5)*7],sl:0,age:0,a:Math.min(1,0.3/Math.max(0.05,pc.h[0]*pc.h[1]*pc.h[2]*8)**0.33)})}
+  chips(n.p,m,4,vlen(base)*0.4+2,vlen(base)>0.1?vnorm(base):null);puff(n.p,m.dust,2,Math.min(0.8,md*0.4),1.2);removeNode(n);
+  const mx=rubMax();if(RUB.list.length>mx){let k=RUB.list.length-mx;// drop the oldest resting pieces first
+    for(let i=0;i<RUB.list.length&&k>0;i++){const r=RUB.list[i];if(r.sl>0.5||k>mx*0.2){r.o.batch&&r.o.batch.remove(r.o);r.dead=true;k--}}RUB.list=RUB.list.filter(r=>!r.dead)}}
+// turn a rigid body into rubble (instead of deleting it)
+function bodyToRubble(b){if(b.dead||!b.parts)return false;const v=b.v.slice();for(const P of b.parts){const fake={mat:P.mat,h:P.h,p:P.wp.slice(),q:P.wq.slice(),t:P.t,tint:P.tint};fake.R=qmat(fake.q);rubbleRaw(fake,v)}return true}
+function rubbleRaw(n,v){const m=n.mat;const md=Math.max(n.h[0],n.h[1],n.h[2])*2;const size=Math.max((FINE[m.id]||0.15)*1.7,md/3);let pcs=splitBox(n.h,size,3,Math.random);if(pcs.length>10)pcs.length=10;const R=n.R;
+  for(const pc of pcs){const c=pc.c;const p=[n.p[0]+R[0]*c[0]+R[1]*c[1]+R[2]*c[2],n.p[1]+R[3]*c[0]+R[4]*c[1]+R[5]*c[2],n.p[2]+R[6]*c[0]+R[7]*c[1]+R[8]*c[2]];
+    const o=mkOwner([pc.h[0]*2,pc.h[1]*2,pc.h[2]*2],vadd(n.t,c),n.tint.slice());o.wp=p.slice();o.wq=n.q.slice();boxBatch(m).add(o);
+    RUB.list.push({o,m,p:o.wp,q:o.wq,h:pc.h,r:Math.min(pc.h[0],pc.h[1],pc.h[2]),v:[v[0]+(Math.random()-.5),v[1]+Math.random(),v[2]+(Math.random()-.5)],w:[(Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5],sl:0,age:0,a:1})}}
+function updateRubble(dt){const L=RUB.list;if(!L.length)return;let moved=false;
+  for(const r of L){r.age+=dt;
+    // tornado / black-hole wind lifts light pieces even when resting
+    for(const T of TORS){const dx=r.p[0]-T.p[0],dz=r.p[2]-T.p[1];if(dx*dx+dz*dz<T.re*T.re*16){const u=torWind(T,r.p[0],r.p[1],r.p[2],AW);if(u>14){const f=Math.min(0.85,dt*(1.2+2.5*r.a)*Math.min(1,u/40));
+          r.v[0]+=(AW[0]-r.v[0])*f;r.v[1]+=(AW[1]*1.1-r.v[1])*f;r.v[2]+=(AW[2]-r.v[2])*f;r.sl=0;r.w[0]+=(Math.random()-.5)*u*0.05;r.w[2]+=(Math.random()-.5)*u*0.05}}}
+    if(r.sl>0.6)continue;moved=true;
+    r.v[1]-=G*dt;const dr=1-dt*0.05;r.v[0]*=dr;r.v[2]*=dr;
+    r.p[0]+=r.v[0]*dt;r.p[1]+=r.v[1]*dt;r.p[2]+=r.v[2]*dt;
+    const wl=Math.hypot(r.w[0],r.w[1],r.w[2]);if(wl>1e-4){const qa=qaxis([r.w[0]/wl,r.w[1]/wl,r.w[2]/wl],wl*dt);const nq=qmul(qa,r.q);r.q[0]=nq[0];r.q[1]=nq[1];r.q[2]=nq[2];r.q[3]=nq[3]}
+    let hit=false;const th=terH(r.p[0],r.p[2])+r.r;
+    if(r.p[1]<th){r.p[1]=th;hit=true;if(r.v[1]<0)r.v[1]*=-0.22}
+    else{const c=SH.get(ckey(Math.floor(r.p[0]/CELL),Math.floor(r.p[1]/CELL),Math.floor(r.p[2]/CELL)));if(c)for(const q of c){if(q.kind==='tree')continue;if(pointInOBB(r.p[0],r.p[1],r.p[2],q.p,q.R,q.h)){
+          r.p[0]+=PIO.nx*(PIO.d+r.r*0.5);r.p[1]+=PIO.ny*(PIO.d+r.r*0.5);r.p[2]+=PIO.nz*(PIO.d+r.r*0.5);const vn=r.v[0]*PIO.nx+r.v[1]*PIO.ny+r.v[2]*PIO.nz;if(vn<0){r.v[0]-=1.25*vn*PIO.nx;r.v[1]-=1.25*vn*PIO.ny;r.v[2]-=1.25*vn*PIO.nz}hit=true;break}}}
+    if(hit){r.v[0]*=0.6;r.v[2]*=0.6;r.w[0]*=0.6;r.w[1]*=0.6;r.w[2]*=0.6;const sp=r.v[0]*r.v[0]+r.v[1]*r.v[1]+r.v[2]*r.v[2];
+      if(sp>9&&Math.random()<0.15)puff(r.p,r.m.dust,1,0.25,0.6);
+      if(sp<0.25){r.sl+=dt*3;if(r.sl>0.6){r.v[0]=r.v[1]=r.v[2]=0;r.w[0]=r.w[1]=r.w[2]=0}}else r.sl=0}
+    r.o.batch&&r.o.batch.write(r.o)}
+  if(moved)ST.dynBodies=true}
+
+// knock pieces out: physical bodies while budget allows, otherwise textured rubble
 function knockOut(pieces,vfn,opt={}){let left=budgetLeft();const out=[];
   for(const n of pieces){if(!n.alive)continue;if(n.mat===MATS.glass){shatterGlass(n,vnorm(vfn(n)));continue}const v=vfn(n);const vp=typeof opt.vapor==='function'?opt.vapor(n):(opt.vapor||0);
-    if(Math.random()<vp||left<=0){const vol=8*n.h[0]*n.h[1]*n.h[2];chips(n.p,n.mat,clamp(Math.round(vol/0.0015),3,14),vlen(v)*0.5+2,vnorm(v));puff(n.p,n.mat.dust,1,0.35,1.5);removeNode(n);continue}
+    if(Math.random()<vp||left<=0){if(Math.random()<vp*0.35){const vol=8*n.h[0]*n.h[1]*n.h[2];chips(n.p,n.mat,clamp(Math.round(vol/0.0015),3,14),vlen(v)*0.5+2,vnorm(v));puff(n.p,n.mat.dust,1,0.35,1.5);removeNode(n)}else rubble(n,v);continue}
     chips(n.p,n.mat,3,vlen(v)*0.4+1.5,vnorm(v));left--;const b=detachNodes([n],{single:true,v,spin:opt.spin||6})[0];if(b){b.fine=true;if(Math.max(...b.parts[0].h)*2>(FINE[n.mat.id]||0.15)*2.2&&left>4){const fs=fractureBody(b,Math.min(12,left));left-=fs.length-1;out.push(...fs)}else out.push(b)}}
   STRUCT_DIRTY=true;return out}
 // fracture a single-part body into small bodies (on impact / hits)
@@ -1294,13 +1396,13 @@ async function init(){
   // static VAOs
   FSVAO=gl.createVertexArray();gl.bindVertexArray(FSVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mkBuf(new Float32Array([-1,-1,0,3,-1,0,-1,3,0])));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
   WATERVAO=gl.createVertexArray();gl.bindVertexArray(WATERVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mkBuf(new Float32Array([-2500,0,-2500,2500,0,-2500,-2500,0,2500,2500,0,2500])));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-  initParticlesGL();initGrassGL();
+  initParticlesGL();initGrassGL();initFunnel();
   GHOST=new Batch(BOXGEO,{id:'ghost'},64);GHOST.keep=true;GHOST.noShadow=true;chipInit();
   {const {V,F}=icosphere(3);BHGEO=new Batch(mkGeo(meshFrom(V.map(v=>v.map(x=>x*0.5)),F)),{id:'bh'},4);BHGEO.noShadow=true;PROG.bh=program(VS_MAIN,FS_MAIN,'#define BLACKHOLE');
    PROG.wave=program(VS_WAVE,FS_WAVE);const N=280,S=TER.size,P=[],I=[];for(let j=0;j<=N;j++)for(let i=0;i<=N;i++)P.push(-S/2+i*S/N,0,-S/2+j*S/N);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;I.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}
    WAVEVAO=gl.createVertexArray();gl.bindVertexArray(WAVEVAO);gl.bindBuffer(gl.ARRAY_BUFFER,mkBuf(new Float32Array(P)));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,mkBuf(new Uint32Array(I),gl.ELEMENT_ARRAY_BUFFER));WAVEN=I.length;gl.bindVertexArray(null)}
   progress('Roślinność',0.7);await tick();initVegetationMeshes();
-  progress('Teren, dom i miasta (to chwilę potrwa)',0.8);await tick();newWorld(ST.seed);
+  progress('Mapa: '+MAP.name+' (to chwilę potrwa)',0.8);await tick();newWorld(MAP.seed);
   setupShadow();buildUI();
   progress('Gotowe',1);$('play').disabled=false;$('play').textContent=PAD.active?'Graj — naciśnij A':'Graj';
   requestAnimationFrame(frame);
@@ -1312,12 +1414,17 @@ function setupShadow(){applyFine();const s=QUAL[ST.q].sm;if(SHSIZE===s)return;SH
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   if(!SHFBO)SHFBO=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,SHFBO);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,SHTEX,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function clearWorld(){for(const b of BATCHES)if(!b.keep){b.n=0;b.own=[];b.dirty=true}SH.clear();NODES.clear();BODIES.length=0;FROZEN.clear();TREES.length=0;ROCKS.length=0;LAMPS.length=0;BURNING.clear();AVS.length=0;
-  CHARGES.length=0;PHYS.grab=null;PCOUNT=0;CHIP.n=0;stopAllHazards();DRIVE=null;CARS.length=0;METEORS.length=0;BOOMQ.length=0;QK.on=false;RAIN.on=false;if(HEIST.on)endHeist();for(const R of ROCKETS)if(R.o.batch)R.o.batch.remove(R.o);ROCKETS.length=0;PIPES.length=0;FOOT.clear();GID=0;GR.cells.clear();GR.key='';COPY.sel=null}
+  CHARGES.length=0;PHYS.grab=null;PCOUNT=0;CHIP.n=0;RUB.list.length=0;stopAllHazards();DRIVE=null;CARS.length=0;METEORS.length=0;BOOMQ.length=0;QK.on=false;RAIN.on=false;if(HEIST.on)endHeist();for(const R of ROCKETS)if(R.o.batch)R.o.batch.remove(R.o);ROCKETS.length=0;PIPES.length=0;FOOT.clear();GID=0;GR.cells.clear();GR.key='';COPY.sel=null}
 function newWorld(seed,skipHouse){clearWorld();ST.seed=seed;genTerrain(seed);GENERATING=true;
   if(TERB){const i=BATCHES.indexOf(TERB);if(i>=0)BATCHES.splice(i,1)}
   TERB=new Batch(mkGeo(terrainGeo()),{id:'terrain'},1);TERB.keep=true;const o=mkOwner([1,1,1]);TERB.add(o);
-  CARSPOTS.length=0;BARRELS.length=0;genVegetation(seed);genHouse(seed);genCities(seed);genZonesExtra(seed);GENERATING=false;linkAll();solveSupport();spawnCars();GEN_N=NODES.size;HZ.floodH=Math.round(TER.H0+1-TER.W);if($('sFloodH'))syncSliders();
-  PL.p=[0.5,terH(0.5,13),13];PL.v=[0,0,0];ST.yaw=0;ST.pitch=-0.04}
+  CARSPOTS.length=0;BARRELS.length=0;genVegetation(seed);genHouse(seed);genCities(seed);genZonesExtra(seed);genFarms(seed);GENERATING=false;linkAll();solveSupport();spawnCars();GEN_N=NODES.size;HZ.floodH=Math.round(TER.H0+1-TER.W);if($('sFloodH'))syncSliders();
+  PL.p=[0.5,terH(0.5,13),13];PL.v=[0,0,0];ST.yaw=0;ST.pitch=-0.04;if(MAP.spawn>=0)teleport(MAP.spawn)}
+function genFarms(seed){if(!MAP.farms)return;const r=rng(seed+4711);let made=0,tries=0;const S=TER.size/2-60;
+  while(made<MAP.farms&&tries++<MAP.farms*40){const x=(r()-.5)*2*S,z=(r()-.5)*2*S;if(Math.hypot(x,z)<40)continue;if(zoneAt(x,z,25))continue;const [dr]=roadDist(x,z);if(dr<9||dr>60&&r()<0.7)continue;
+    const y=terH(x,z);if(y<TER.W+1.2)continue;const nn=terN(x,z);if(nn[1]<0.93)continue;let ok=true;for(let k=0;k<6&&ok;k++){const a=k/6*TAU;const yy=terH(x+Math.cos(a)*8,z+Math.sin(a)*8);if(Math.abs(yy-y)>1.6||yy<TER.W+1)ok=false}if(!ok)continue;
+    const big=r()<0.3;smallHouse(x,z,big?12:8+r()*2,big?9:7+r()*1.5,r()<0.5?1:-1,r,big&&r()<0.6?{m:MATS.wood,tint:[0.62,0.2,0.16,0]}:undefined);made++;
+    for(let k=0;k<3;k++){const a=r()*TAU,dd=9+r()*8,tx=x+Math.cos(a)*dd,tz=z+Math.sin(a)*dd;if(terH(tx,tz)>TER.W+1)addTree(r()*3|0,[tx,terH(tx,tz)-0.1,tz],r()*TAU,0.8+r()*0.4)}}}
 
 // ================= PARTICLES =================
 const PMAX=10000;let EMIT_O=0;const PA={x:new Float32Array(PMAX),y:new Float32Array(PMAX),z:new Float32Array(PMAX),vx:new Float32Array(PMAX),vy:new Float32Array(PMAX),vz:new Float32Array(PMAX),
@@ -1399,7 +1506,7 @@ function sunState(){const a=(ST.time-6)/12*PI;const sun=vnorm([Math.cos(a),Math.
 function setCommon(P,S,cam){gl.useProgram(P.p);const u=P.u;const f3=(n,v)=>{if(u[n])gl.uniform3fv(u[n],v)},f1=(n,v)=>{if(u[n])gl.uniform1f(u[n],v)};
   if(u.uVP)gl.uniformMatrix4fv(u.uVP,false,VPM);if(u.uSM)gl.uniformMatrix4fv(u.uSM,false,SM);if(u.uIVP)gl.uniformMatrix4fv(u.uIVP,false,IVP);
   f3('uSun',S.sun);f3('uSunCol',S.sc);f3('uL',S.L);f3('uLc',S.Lc);f3('uCam',cam);f3('uHS',S.HS);f3('uHG',S.HG);f3('uFogC',S.FogC);f3('uDusk',S.Dusk);f3('uPl',PL.p);f3('uCR',RIGHT);f3('uCU',UPV);
-  f1('uTime',performance.now()/1000);f1('uFogD',0.0021);f1('uStorm',ST.storm);f1('uExpo',S.expo);f1('uAmb',1.0+FLASH*2.2);f1('uWater',PHYS.water);f1('uShTex',1/SHSIZE);f1('uWind',ST.storm+0.1);f1('uGR',QUAL[ST.q].gr);
+  f1('uTime',performance.now()/1000);f1('uFogD',0.00105);f1('uStorm',ST.storm);f1('uExpo',S.expo);f1('uAmb',1.0+FLASH*2.2);f1('uWater',PHYS.water);f1('uShTex',1/SHSIZE);f1('uWind',ST.storm+0.1);f1('uGR',QUAL[ST.q].gr);
   if(u.uShadow){gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,SHTEX);gl.uniform1i(u.uShadow,8)}
   if(u.uPLp){const pp=new Float32Array(12),pc=new Float32Array(12);LIGHTS.slice(0,4).forEach((l,i)=>{pp.set(l.p,i*3);pc.set(l.c,i*3)});gl.uniform3fv(u.uPLp,pp);gl.uniform3fv(u.uPLc,pc)}}
 function bindTex(P,name,unit,t){if(P.u[name]===undefined)return;gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(P.u[name],unit)}
@@ -1441,8 +1548,9 @@ function render(vpI=-1){if(vpI<=0){ST.trisPrev=TRIS;TRIS=0}const q=QUAL[ST.q];co
   if(TSU.on&&TSU.amp>0){P=PROG.wave;setCommon(P,S,cam);gl.uniform2f(P.u.uTD,TSU.dir[0],TSU.dir[1]);gl.uniform1f(P.u.uTF,TSU.front);gl.uniform1f(P.u.uTA,TSU.A*TSU.amp);gl.uniform1f(P.u.uW0,TER.W);gl.bindVertexArray(WAVEVAO);gl.drawElements(gl.TRIANGLES,WAVEN,gl.UNSIGNED_INT,0)}
   P=PROG.glass;setCommon(P,S,cam);for(const m of MATL)if(m.batch&&m.prog==='glass'&&m.batch.n){setMat(P,m);m.batch.draw()}
   if(GHOST.n){P=PROG.ghost;setCommon(P,S,cam);gl.uniform3fv(P.u.uGC,ST.ghostCol||[0.4,0.9,0.5]);setMat(P,MATS.plaster);GHOST.draw()}
+  drawFunnels(S,cam);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
   P=PROG.part;gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,VPM);gl.uniform3fv(P.u.uCR,RIGHT);gl.uniform3fv(P.u.uCU,UPV);gl.uniform1f(P.u.uExpo,S.expo);gl.uniform3fv(P.u.uCam,cam);
-  for(let k=0;k<2;k++){const Q=QUADVAO[k];if(!Q.n)continue;if(k===1)gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(P.u.uAdd,k);gl.bindVertexArray(Q.vao);gl.bindBuffer(gl.ARRAY_BUFFER,Q.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,PDATA[k],0,Q.n*8);gl.drawElementsInstanced(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0,Q.n)}
+  for(let k=0;k<2;k++){const Q=QUADVAO[k];if(!Q.n||window.__nopart)continue;if(k===1)gl.blendFunc(gl.ONE,gl.ONE);gl.uniform1f(P.u.uAdd,k);gl.bindVertexArray(Q.vao);gl.bindBuffer(gl.ARRAY_BUFFER,Q.ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,PDATA[k],0,Q.n*8);gl.drawElementsInstanced(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0,Q.n)}
   gl.depthMask(true);gl.disable(gl.BLEND);gl.enable(gl.CULL_FACE);gl.bindVertexArray(null);
   gl.disable(gl.SCISSOR_TEST);if(vpI<=0)$('uw').style.opacity=(cam[1]<waterAt(cam[0],cam[2])&&!SPLIT.on)?1:0;
   return S}
@@ -1625,7 +1733,7 @@ let mgAcc=0;
 function manage(dt){mgAcc+=dt;if(mgAcc<(BODIES.length>QUAL[ST.q].maxB*1.5?0.1:0.5))return;mgAcc=0;const maxB=QUAL[ST.q].maxB;
   for(const b of [...BODIES]){if(b.kill){if(b.tree)b.tree.state=2;removeBody(b);continue}
     const over=BODIES.length>maxB*0.8;if(b.sleep&&b.kind==='debris'&&b.age>(over?1.5:5)&&!b.burn&&vdist(b.p,PL.p)>(over?5:14))freeze(b)}
-  let deb=BODIES.filter(b=>b.kind==='debris'||b.kind==='proj');if(deb.length>maxB){deb.sort((a,b)=>vlen(a.parts[0].h)-vlen(b.parts[0].h)||b.age-a.age);for(let i=0;i<deb.length-maxB;i++){const b=deb[i];puff(b.p,b.parts[0].mat.dust,2,0.3);removeBody(b)}}
+  let deb=BODIES.filter(b=>b.kind==='debris'||b.kind==='proj');if(deb.length>maxB){deb.sort((a,b)=>vlen(a.parts[0].h)-vlen(b.parts[0].h)||b.age-a.age);for(let i=0;i<deb.length-maxB;i++){const b=deb[i];if(b.kind==='debris'&&b.parts&&b.parts.length<=6)bodyToRubble(b);else puff(b.p,b.parts[0].mat.dust,2,0.3);removeBody(b)}}
   if(FROZEN.size>1800){let k=FROZEN.size-1800;for(const b of [...FROZEN]){if(k--<=0)break;removeBody(b)}}}
 // ================= SAVE / LOAD =================
 const r3=x=>Math.round(x*1000)/1000,r4=x=>Math.round(x*10000)/10000;
@@ -1664,7 +1772,7 @@ function frame(now){const dt=Math.min((now-last)/1000,0.05);last=now;
   if(SPLIT.on)loadP(0);
   if(ST.playing){acc+=dt;const step=(ST.physMs||0)>14?1/60:1/100;let n=0;const t0=performance.now();const mxs=(ST.physMs||0)>22?1:(ST.physMs||0)>12?2:3;while(acc>=step&&n<mxs){physStep(step);processImpacts();acc-=step;n++}ST.physMs=lerp(ST.physMs||0,performance.now()-t0,0.1);if(n===mxs)acc=0;
     ST.solveAcc=(ST.solveAcc||0)+dt;if(STRUCT_DIRTY&&(ST.solveAcc>(SEEDS.size>300?0.2:0.08)||SEEDS.size<60)){ST.solveAcc=0;let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport()}
-    updateCharges(dt);updateWeapons(dt);updateChips(dt);fireTick(dt);updateHazards(dt);updateExtras(dt);
+    updateCharges(dt);updateWeapons(dt);updateChips(dt);updateRubble(dt);fireTick(dt);updateHazards(dt);updateExtras(dt);
     for(let pi=0;pi<NP;pi++){if(SPLIT.on)loadP(pi);if(DRIVE)ST.chase=chaseCam();if(SPLIT.on)saveP(pi)}if(SPLIT.on)loadP(0);
     $('cross').style.display=DRIVE?'none':'';manage(dt);updateGrass();
     if(ST.autoTime){ST.time=(ST.time+dt/30)%24;$('time').value=ST.time}}
@@ -1697,13 +1805,16 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   on('bMode',()=>{BLD.precise=!BLD.precise;updateBuildUI()});on('bWeld',()=>{BLD.weld=!BLD.weld;updateBuildUI()});on('bScale',()=>{BLD.scale=1;updateBuildUI()});
   on('menuBtn',openMenu);on('mResume',closeMenu);on('mSave',()=>{saveSlot()});on('mLoad',()=>{loadSlot();closeMenu()});
   on('mSplit',()=>trySplitFromMenu());on('mHeist',()=>{closeMenu();startHeist()});on('mVoice',()=>{ST.voice=!ST.voice;$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';try{localStorage.setItem('gruz_voice',ST.voice?'1':'0')}catch(e){}if(ST.voice)say('Czytanie nazw włączone')});
-  on('hTorn',()=>{spawnTornado();closeMenu()});on('hTornHere',()=>{closeMenu();const h=aim(300);spawnTornado(h.kind?h.p:vmad(camPos(),FWD,60))});
+  on('hTorn',()=>{spawnTornado();closeMenu()});on('hPath',()=>{HZ.tPath=(HZ.tPath+1)%4;$('hPath').textContent='Kierunek: '+PATHN[HZ.tPath];toast('Tornado: '+PATHN[HZ.tPath].toLowerCase(),1500);for(const T of TORS)if(HZ.tPath===2){const h=aim(300);T.tgt=h.kind?h.p.slice():vmad(camPos(),FWD,80)}});on('hTornHere',()=>{closeMenu();const h=aim(300);spawnTornado(h.kind?h.p:vmad(camPos(),FWD,60))});
   on('hTsu',()=>{startTsunami();closeMenu()});on('hBH',()=>{closeMenu();spawnBH()});on('hBHx',()=>{removeBHs();toast('Czarne dziury usunięte')});on('hStop',()=>{stopAllHazards();toast('Żywioły zatrzymane')});
   on('mFlood',()=>{if(FLOOD.on){FLOOD.t=Math.max(FLOOD.t,60)}else{FLOOD.on=true;FLOOD.t=0;toast('Powódź! Woda podniesie się o '+HZ.floodH+' m',3000)}closeMenu()});
   document.querySelectorAll('input[data-k]').forEach(el=>el.addEventListener('input',()=>{HZ[el.dataset.k]=+el.value;syncSliders()}));syncSliders();
   document.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();teleport(+b.dataset.tp);closeMenu()}));
   on('mClear',()=>{for(const b of [...BODIES])if(b.kind==='debris'||b.kind==='proj')removeBody(b);for(const b of [...FROZEN])removeBody(b);toast('Gruz usunięty')});
-  on('mNew',()=>{newWorld((Math.random()*1e9)|0);toast('Nowy świat');closeMenu()});on('mReset',()=>{newWorld(20261201);toast('Świat startowy');closeMenu()});
+  on('mNew',()=>{newWorld((Math.random()*1e9)|0);toast('Nowy świat');closeMenu()});on('mReset',()=>{newWorld(MAP.seed);toast('Mapa od nowa: '+MAP.name);closeMenu()});
+  $('maps').innerHTML=MAPS.map((m,i)=>`<button data-map="${i}" title="${m.desc}">${m.name}</button>`).join('');
+  const mapUI=()=>document.querySelectorAll('#maps button').forEach((b,i)=>b.classList.toggle('on',MAPS[i]===MAP));mapUI();
+  document.querySelectorAll('#maps button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();MAP=MAPS[+b.dataset.map];try{localStorage.setItem('gruz_map',MAP.id)}catch(err){}toast('Wczytuję mapę: '+MAP.name+'…',2500);closeMenu();setTimeout(()=>{newWorld(MAP.seed);setupShadow();mapUI();toast(MAP.name+' — '+MAP.desc,4000);say(MAP.name)},60)}));
   on('mExport',()=>{$('io').value=serialize();$('io').select();toast('Skopiuj tekst albo użyj przycisku Kopiuj')});
   on('mCopy',()=>{const t=$('io').value||serialize();$('io').value=t;try{navigator.clipboard.writeText(t).then(()=>toast('Skopiowano do schowka'),()=>toast('Zaznacz i skopiuj ręcznie'))}catch(e){toast('Zaznacz i skopiuj ręcznie')}});
   on('mImport',()=>{try{deserialize($('io').value.trim());toast('Wczytano z tekstu');closeMenu()}catch(e){toast('Błąd: '+e.message)}});
@@ -1754,7 +1865,8 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   hold('bUse',()=>{primary();KEY0.held=true},()=>{KEY0.held=false});hold('bAlt',()=>{if(!interact())secondary()});hold('bJump',()=>{KEY.jumpT=true},()=>{KEY.jumpT=false});hold('bDown',()=>{KEY.downT=true},()=>{KEY.downT=false});
   hold('bFly',()=>setFly(!ST.fly));
   addEventListener('resize',()=>{});}
-const SLF={tStr:v=>{const V=torVmax(v);return 'EF'+efOf(V)+' · '+Math.round(V*3.6)+' km/h'},tSize:v=>Math.round(v*2)+' m',tLife:v=>v+' s',tsuH:v=>v+' m',tsuV:v=>v+' m/s',bhStr:v=>v.toFixed(1)+'×',bhSize:v=>v.toFixed(1)+' m',floodH:v=>v+' m',boom:v=>v.toFixed(1)+'×'};
+const PATHN=['Prosto przed siebie','Za mną','Tam, gdzie celuję','Losowo'];
+const SLF={tSpd:v=>v+' m/s · '+Math.round(v*3.6)+' km/h',tStr:v=>{const V=torVmax(v);return 'EF'+efOf(V)+' · '+Math.round(V*3.6)+' km/h'},tSize:v=>Math.round(v*2)+' m',tLife:v=>v+' s',tsuH:v=>v+' m',tsuV:v=>v+' m/s',bhStr:v=>v.toFixed(1)+'×',bhSize:v=>v.toFixed(1)+' m',floodH:v=>v+' m',boom:v=>v.toFixed(1)+'×'};
 function syncSliders(){document.querySelectorAll('input[data-k]').forEach(el=>{const k=el.dataset.k;if(document.activeElement!==el)el.value=HZ[k];const o=el.parentNode.querySelector('output');if(o)o.textContent=SLF[k](HZ[k])})}
 function teleport(i){if(DRIVE)exitCar();let x,z,yaw=0;if(i<0){x=0.5;z=13}else{const Z=ZONES[i];const k=i===0?2:1;x=Z.x0+Math.min(Z.block*k,(Z.x1-Z.x0)/2);z=Z.z0+Math.min(Z.block*k,(Z.z1-Z.z0)/2);yaw=Math.atan2(-((Z.x0+Z.x1)/2-x),-((Z.z0+Z.z1)/2-z))}
   PL.p=[x,terH(x,z)+0.05,z];PL.v=[0,0,0];ST.yaw=yaw;ST.pitch=0.05;toast(i<0?'Dom':ZONES[i].name)}
@@ -1764,26 +1876,38 @@ function startPlay(){try{const d=document.documentElement;if(!document.fullscree
   if(!ST.welcomed){ST.welcomed=true;toast(TOUCH?'Lewy kciuk: ruch · prawy: rozglądanie · Użyj: akcja':'WASD ruch · mysz rozglądanie · 1–8 narzędzia · Esc menu',4500)}}
 function openMenu(){ST.menu=true;ST.playing=false;$('menu').hidden=false;KEY.held=false;MV=[0,0];if(document.pointerLockElement)document.exitPointerLock()}
 function closeMenu(noLock){ST.menu=false;if(PAD.focus){PAD.focus.classList.remove('pf');PAD.focus=null}$('menu').hidden=true;if(ST.started){ST.playing=true;if(!TOUCH&&!noLock&&!ST.noLock){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{ST.noLock=true})}catch(e){ST.noLock=true}}}}
-function exposeG(){window.__G={dbgC:(ids)=>{let r={n:NC,ab:0,an:0,dep:0};for(let i=0;i<NC;i++){const c=CT[i];if(ids.includes(c.a.id)){if(c.b)r.ab++;else r.an++;r.dep=Math.max(r.dep,c.d)}}return r},physStep,mkBodyFromBoxes,MATS,terH,BODIES_:()=>BODIES,explode,SPLIT,PLAYERS,startSplit,stopSplit,loadP,saveP,CARS,enterCar,exitCar,interact,startHeist,HEIST,BARRELS,meteor,lightning,startQuake,RAIN,QK,CHIP,openArsenal,closeArsenal,holdTool,adv:(sec)=>{const t0=performance.now();const T={hz:0,ph:0,so:0};for(let i=0;i<sec*60;i++){const dt=1/60;let a=performance.now();updateHazards(dt);updateWeapons(dt);updateCharges(dt);fireTick(dt);T.hz+=performance.now()-a;a=performance.now();physStep(1/100);physStep(1/100);processImpacts();T.ph+=performance.now()-a;a=performance.now();if(i%5===0){let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport()}T.so+=performance.now()-a;manage(dt);updateParticles(dt,0.5)}const N=sec*60;const pr=Object.assign({},PROF);for(const k in PROF)PROF[k]=0;return {pr:Object.fromEntries(Object.entries(pr).map(([k,v])=>[k,Math.round(v/N/2*100)/100])),ms:(performance.now()-t0)/N,hz:T.hz/N,ph:T.ph/N,so:T.so/N,b:BODIES.length,n:NODES.size,bh:BHS.length,bhn:BHGEO.n,p:PCOUNT,tsu:TSU.amp,tor:TORS.length}},spawnTornado,startTsunami,spawnBH,stopAllHazards,HZ,TORS,TSU,BHS,ZONES,teleport:(i)=>teleport(i),stats:()=>{return {drawn:ST.trisPrev,rs:ST.rs,ft:ST.ftAvg,trees:TREES.length,rocks:ROCKS.length,grass:GR.n}},sim:(sec)=>{const t0=performance.now();const n=Math.round(sec*100);for(let i=0;i<n;i++){physStep(0.01);processImpacts();let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport();manage(0.01)}return {ms:(performance.now()-t0)/n,awake:BODIES.filter(b=>!b.sleep).length,b:BODIES.length,f:FROZEN.size,n:NODES.size}},ST,PL,NODES,BODIES,FROZEN,TOOLS,primary,secondary,setTool,explode,FLOOD,BLD,serialize,deserialize,aim,PHYS,startPlay,ignite,BURNING,TREES};}
+function exposeG(){window.__G={spawnTornado,TORS,HZ,PL,ST,teleport,ZONES,TER,FWD:()=>FWD,dbgC:(ids)=>{let r={n:NC,ab:0,an:0,dep:0};for(let i=0;i<NC;i++){const c=CT[i];if(ids.includes(c.a.id)){if(c.b)r.ab++;else r.an++;r.dep=Math.max(r.dep,c.d)}}return r},physStep,mkBodyFromBoxes,MATS,terH,BODIES_:()=>BODIES,explode,SPLIT,PLAYERS,startSplit,stopSplit,loadP,saveP,CARS,enterCar,exitCar,interact,startHeist,HEIST,BARRELS,meteor,lightning,startQuake,RAIN,QK,CHIP,openArsenal,closeArsenal,holdTool,adv:(sec)=>{const t0=performance.now();const T={hz:0,ph:0,so:0};for(let i=0;i<sec*60;i++){const dt=1/60;let a=performance.now();updateHazards(dt);updateWeapons(dt);updateCharges(dt);fireTick(dt);T.hz+=performance.now()-a;a=performance.now();physStep(1/100);physStep(1/100);processImpacts();T.ph+=performance.now()-a;a=performance.now();if(i%5===0){let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport()}T.so+=performance.now()-a;manage(dt);updateRubble(dt);updateParticles(dt,0.5)}const N=sec*60;const pr=Object.assign({},PROF);for(const k in PROF)PROF[k]=0;return {pr:Object.fromEntries(Object.entries(pr).map(([k,v])=>[k,Math.round(v/N/2*100)/100])),ms:(performance.now()-t0)/N,hz:T.hz/N,ph:T.ph/N,so:T.so/N,b:BODIES.length,n:NODES.size,bh:BHS.length,bhn:BHGEO.n,p:PCOUNT,tsu:TSU.amp,tor:TORS.length}},spawnTornado,startTsunami,spawnBH,stopAllHazards,HZ,TORS,TSU,BHS,ZONES,teleport:(i)=>teleport(i),stats:()=>{return {drawn:ST.trisPrev,rs:ST.rs,ft:ST.ftAvg,trees:TREES.length,rocks:ROCKS.length,grass:GR.n}},sim:(sec)=>{const t0=performance.now();const n=Math.round(sec*100);for(let i=0;i<n;i++){physStep(0.01);processImpacts();let sv=0;while(STRUCT_DIRTY&&sv++<3)solveSupport();manage(0.01)}return {ms:(performance.now()-t0)/n,awake:BODIES.filter(b=>!b.sleep).length,b:BODIES.length,f:FROZEN.size,n:NODES.size}},ST,PL,NODES,BODIES,FROZEN,TOOLS,primary,secondary,setTool,explode,FLOOD,BLD,serialize,deserialize,aim,PHYS,startPlay,ignite,BURNING,TREES};}
 
 // ================= HAZARDS: TORNADO, TSUNAMI, BLACK HOLE, FLOOD, STORM =================
 function hzDetach(list,v,cap){let k=0;const over=BODIES.length>QUAL[ST.q].maxB;cap=cap||Math.round(10+30*QUAL[ST.q].part);
   for(const n of list){if(!n.alive)continue;if(k++>=cap)break;const vv=typeof v==='function'?v(n):v;
     if(n.mat===MATS.glass){shatterGlass(n,vnorm(vv));continue}
-    if(over&&Math.random()<0.9){puff(n.p,n.mat.dust,2,0.6,2);removeNode(n)}else detachNodes([n],{single:true,v:vv,spin:4})}
+    if(over||budgetLeft()<=0)rubble(n,vv);else detachNodes([n],{single:true,v:vv,spin:4})}
   if(k)STRUCT_DIRTY=true}
-const HZ={tStr:1,tSize:9,tLife:90,tsuH:14,tsuV:13,bhStr:1,bhSize:1.5,floodH:9,boom:1};
+const HZ={tStr:1,tSize:9,tLife:120,tSpd:8,tPath:1,tsuH:14,tsuV:13,bhStr:1,bhSize:1.5,floodH:9,boom:1};
 const TRATE={roof:1.8,glass:2.2,plaster:0.55,wood:0.7,brick:0.14,concrete:0.035,metal:0.06,stone:0.03,lamp:1.2,sign:1,fabric:1,ash:1};
 const TORS=[];let TORID=1;
 // ---- tornado: Rankine vortex + surface inflow + annular updraft, drag-based forces, EF-scale damage ----
 const RHO=1.2,AW=[0,0,0];
 function torVmax(str){return 25+25*str}
 function efOf(v){return v<38?0:v<50?1:v<61?2:v<74?3:v<89?4:5}
-function spawnTornado(at){if(TORS.length>=3){toast('Maksymalnie 3 tornada naraz');return}let p,v;const sp=5+HZ.tStr*2.5;
-  if(at){p=[at[0],at[2]];const d=vnorm([FWD[0],0,FWD[2]]);v=[d[0]*sp,d[2]*sp]}
-  else{const a=Math.random()*TAU;p=[PL.p[0]+Math.cos(a)*110,PL.p[2]+Math.sin(a)*110];v=[-Math.cos(a)*sp,-Math.sin(a)*sp]}
-  const T={id:TORID++,p,v,t:0,life:HZ.tLife,r:HZ.tSize,str:HZ.tStr,g:terH(p[0],p[1]),acc:0,H:60+HZ.tSize*2.5,form:0,int:0,re:HZ.tSize*0.7,tilt:1,V:0,Vm:torVmax(HZ.tStr),sv:Math.random()*TAU,force(b,dt){tornadoForce(this,b,dt)}};
-  TORS.push(T);FIELDS.push(T);const ef=efOf(T.Vm);toast('Tornado EF'+ef+' · wiatr do '+Math.round(T.Vm*3.6)+' km/h · średnica '+Math.round(HZ.tSize*2)+' m',3200);say('Tornado E F '+ef)}
+function spawnTornado(at){if(TORS.length>=3){toast('Maksymalnie 3 tornada naraz');return}let p,v;const sp=HZ.tSpd;let tgt=null;
+  if(!at&&HZ.tPath===2){const h=aim(300);at=h.kind?h.p:vmad(camPos(),FWD,80)}
+  if(at){tgt=at.slice();if(HZ.tPath===2){const d=vnorm([at[0]-PL.p[0]+1e-3,0,at[2]-PL.p[2]]);p=[at[0]+d[0]*110,at[2]+d[2]*110];v=[-d[0]*sp,-d[2]*sp]}else{p=[at[0],at[2]];const d=vnorm([FWD[0],0,FWD[2]]);v=[d[0]*sp,d[2]*sp]}}
+  else{const f=vnorm([FWD[0]+1e-3,0,FWD[2]]);const a=Math.atan2(f[2],f[0])+(Math.random()-.5)*0.9;const D=HZ.tPath===1?150:120;p=[PL.p[0]+Math.cos(a)*D,PL.p[2]+Math.sin(a)*D];v=[-Math.cos(a)*sp,-Math.sin(a)*sp]}
+  const half=TER.size/2-20;p[0]=clamp(p[0],-half,half);p[1]=clamp(p[1],-half,half);
+  const T={id:TORID++,p,v,t:0,life:HZ.tLife,r:HZ.tSize,str:HZ.tStr,g:terH(p[0],p[1]),acc:0,H:150+HZ.tSize*4,form:0,int:0,re:HZ.tSize*0.7,tilt:1,V:0,Vm:torVmax(HZ.tStr),sv:Math.random()*TAU,tgt,force(b,dt){tornadoForce(this,b,dt)}};
+  TORS.push(T);FIELDS.push(T);const ef=efOf(T.Vm);toast('Tornado EF'+ef+' · wiatr do '+Math.round(T.Vm*3.6)+' km/h · średnica '+Math.round(HZ.tSize*2)+' m · '+PATHN[HZ.tPath].toLowerCase(),3600);say('Tornado E F '+ef)}
+// kierowanie tornadem: prosto / za graczem / do celu / losowo (z naturalnym meandrowaniem)
+function torSteer(T,dt){const m=HZ.tPath,sp=HZ.tSpd*(0.85+0.15*Math.sin(T.t*0.37+T.id));let tx=null,tz=null;
+  if(m===1){tx=PL.p[0];tz=PL.p[2]}
+  else if(m===2&&T.tgt){tx=T.tgt[0];tz=T.tgt[2];if(Math.hypot(tx-T.p[0],tz-T.p[1])<6)T.tgt=null}
+  else if(m===3){T.wt=(T.wt||0)-dt;if(T.wt<=0||!T.wd){T.wt=5+Math.random()*8;const a=Math.random()*TAU;T.wd=[Math.cos(a),Math.sin(a)]}tx=T.p[0]+T.wd[0]*60;tz=T.p[1]+T.wd[1]*60}
+  const half=TER.size/2-70;if(Math.abs(T.p[0])>half||Math.abs(T.p[1])>half){tx=0;tz=0}
+  let cur=Math.atan2(T.v[1],T.v[0]);
+  if(tx!==null){let d=Math.atan2(tz-T.p[1],tx-T.p[0])-cur;while(d>PI)d-=TAU;while(d<-PI)d+=TAU;cur+=clamp(d,-dt*0.55,dt*0.55)}
+  cur+=Math.sin(T.t*0.21+T.id*1.7)*0.18*dt;
+  T.v=[Math.cos(cur)*sp,Math.sin(cur)*sp]}
 function removeField(F){const i=FIELDS.indexOf(F);if(i>=0)FIELDS.splice(i,1)}
 function stopTornados(){for(const T of TORS)removeField(T);TORS.length=0}
 function torAxis(T,h){const k=h*0.1*T.tilt;return [T.p[0]+Math.sin(h*0.045+T.t*0.6)*k,T.p[1]+Math.cos(h*0.038+T.t*0.5)*k]}
@@ -1801,7 +1925,7 @@ function torWind(T,x,y,z,out){const h=Math.max(0,y-T.g);const ax=torAxis(T,h);co
 function bodyArea(b){let a=0;for(const p of b.parts){const h=p.h;a+=4*(h[0]*h[1]+h[1]*h[2]+h[0]*h[2])/3}return Math.min(a,60)}
 function tornadoForce(T,b,dt){if(T.V<3)return;const dx=b.p[0]-T.p[0],dz=b.p[2]-T.p[1];const R=T.re*5+T.H*0.1*T.tilt;if(dx*dx+dz*dz>R*R)return;
   if(!torWind(T,b.p[0],b.p[1],b.p[2],AW))return;const rx=AW[0]-b.v[0],ry=AW[1]-b.v[1],rz=AW[2]-b.v[2];const vr=Math.hypot(rx,ry,rz);if(vr<0.2)return;
-  const A=b.area||(b.area=bodyArea(b));const k=0.5*RHO*1.1*A/b.m;const f=Math.min(0.9,k*vr*dt);
+  const A=b.area||(b.area=bodyArea(b)*(b.kind==='tree'?4:1));const k=0.5*RHO*1.1*A/b.m*(b.uproot?5:1);const f=Math.min(0.9,k*vr*dt);
   b.v[0]+=rx*f;b.v[1]+=ry*f;b.v[2]+=rz*f;const s=Math.min(30,f*vr*1.5);b.w[0]+=(Math.random()-.5)*s;b.w[1]+=(Math.random()-.5)*s;b.w[2]+=(Math.random()-.5)*s}
 // critical wind speeds (m/s) at which each material starts failing — after EF-scale damage indicators
 const UCRIT={glass:27,roof:35,lamp:30,sign:30,fabric:24,ash:20,plaster:47,wood:50,metal:56,brick:68,stone:80,concrete:88,bark:45};
@@ -1810,11 +1934,11 @@ function orbitP(i,dt,t,f){const o=PA.o[i];
   if(t===6){const B=BHS.find(x=>x.id===o);if(!B)return false;const rr=PA.vz[i]=Math.max(B.size*0.9,PA.vz[i]-dt*(1.2+6/(PA.vz[i]+0.5))*B.str);PA.vx[i]+=dt*(5/Math.sqrt(rr+0.3))*B.str;
     const a=PA.vx[i];PA.x[i]=B.p[0]+Math.cos(a)*rr;PA.z[i]=B.p[2]+Math.sin(a)*rr*0.98;PA.y[i]=B.p[1]+Math.sin(a)*rr*0.18+PA.vy[i]*rr*0.03;PA.r[i]=1.4;PA.g[i]=0.6+0.5/(rr+0.5);PA.b[i]=0.25+0.6/(rr+0.5);return rr>B.size*0.95}
   const T=TORS.find(x=>x.id===o);if(!T)return false;
-  if(t===4){const h=PA.vy[i]+=dt*(5+PA.vz[i]*2.2)*(0.7+T.str*0.3);if(h>T.H)return false;const rf=0.22+Math.pow(h/T.H,1.8)*2.6*(1-0.5*(T.tilt-1)/3);const rad=T.re*1.25*PA.vz[i]*rf;PA.vx[i]+=dt*(3.2*T.str+1)/(0.5+rf);
+  if(t===4){const h=PA.vy[i]+=dt*(5+PA.vz[i]*2.2)*(0.7+T.str*0.3);if(h>T.H)return false;const rf=0.22+Math.pow(h/T.H,2.2)*1.5*(1-0.5*(T.tilt-1)/3);const rad=T.re*1.25*PA.vz[i]*rf;PA.vx[i]+=dt*(3.2*T.str+1)/(0.5+rf);
     const A=torAxis(T,h);const a=PA.vx[i];PA.x[i]=A[0]+Math.cos(a)*rad;PA.z[i]=A[1]+Math.sin(a)*rad;PA.y[i]=T.g+h;PA.s1[i]=PA.s0[i]*(1.6+h/9);return true}
   if(t===7){PA.vx[i]+=dt*(4.5*T.str+1);const h=PA.vy[i]+=dt*2.2;const rad=T.re*1.3*PA.vz[i]*(1+h*0.05);const a=PA.vx[i];PA.x[i]=T.p[0]+Math.cos(a)*rad;PA.z[i]=T.p[1]+Math.sin(a)*rad;PA.y[i]=T.g+h;return true}
   if(t===8){PA.vx[i]+=dt*0.35*T.str;const a=PA.vx[i],rad=PA.vz[i];const AX=torAxis(T,T.H);
-    PA.x[i]=AX[0]+Math.cos(a)*rad;PA.z[i]=AX[1]+Math.sin(a)*rad;PA.y[i]=T.g+T.H+PA.vy[i]-rad*0.08;return true}
+    PA.x[i]=AX[0]+Math.cos(a)*rad;PA.z[i]=AX[1]+Math.sin(a)*rad;PA.y[i]=T.g+T.H+PA.vy[i]+rad*0.035;return true}
   return true}
 let FLASH=0,flashT=6,thunderQ=[];
 function updateTornados(dt){const any=TORS.length>0;const tgt=any?1:RAIN.on?0.7:QK.on?0.25:0;ST.storm=ST.storm<tgt?Math.min(tgt,ST.storm+dt*0.12):Math.max(tgt,ST.storm-dt*0.05);
@@ -1826,13 +1950,13 @@ function updateTornados(dt){const any=TORS.length>0;const tgt=any?1:RAIN.on?0.7:
     // life cycle: funnel descends -> touchdown & intensification -> mature -> rope-out
     T.form=smooth(0,7,T.t);const rope=smooth(L*0.78,L,T.t);T.int=smooth(5,13,T.t)*(1-0.8*rope);T.re=T.r*(0.65+0.35*T.form)*(1-0.6*rope);T.tilt=1+3*rope;T.V=T.Vm*T.int;
     T.sv+=dt*(T.V/Math.max(2,T.re))*0.5;
-    const ang=Math.sin(T.t*0.13+T.id)*0.012+rope*0.03*dt*60;const c=Math.cos(ang),s=Math.sin(ang);T.v=[T.v[0]*c-T.v[1]*s,T.v[0]*s+T.v[1]*c];
+    torSteer(T,dt);
     T.p[0]+=T.v[0]*dt;T.p[1]+=T.v[1]*dt;T.g=lerp(T.g,terH(T.p[0],T.p[1]),Math.min(1,dt*2));
     const fade=Math.max(0.15,Math.min(1,T.form,(L-T.t)/5));EMIT_O=T.id;const I=T.int;
     const h0=T.H*(1-T.form);
-    const nf=Math.round((420+T.re*18)*dt/Math.max(q,0.3)*fade);for(let i=0;i<nf;i++){const g=Math.random();emit(4,T.p[0],T.g,T.p[1],Math.random()*TAU,h0+Math.random()*4,0.55+Math.random()*0.45,5+Math.random()*3,1.1+T.re*0.12,0,0.17+g*0.1,0.165+g*0.09,0.16+g*0.08,0.5)}
-    const nb=Math.round((60+T.V*2.2)*dt/Math.max(q,0.3)*I);for(let i=0;i<nb;i++){const g=Math.random();emit(7,T.p[0],T.g,T.p[1],Math.random()*TAU,Math.random()*1.5,0.9+Math.random()*1.3,2+Math.random()*2,1+T.re*0.1,2.5+T.re*0.3,0.34+g*0.1,0.29+g*0.08,0.22+g*0.06,0.45)}
-    const nc=Math.round(30*dt/Math.max(q,0.3)*fade);for(let i=0;i<nc;i++){const g=Math.random();emit(8,T.p[0],T.g+T.H,T.p[1],Math.random()*TAU,Math.random()*8,T.r*1.5+Math.random()*T.r*6,10+Math.random()*6,10+T.r,18+T.r*2,0.13+g*0.06,0.135+g*0.06,0.14+g*0.06,0.55)}
+    const nf=Math.round((420+T.re*18)*0.0*dt/Math.max(q,0.3)*fade);for(let i=0;i<nf;i++){const g=Math.random();emit(4,T.p[0],T.g,T.p[1],Math.random()*TAU,h0+Math.random()*4,0.55+Math.random()*0.45,5+Math.random()*3,1.1+T.re*0.12,0,0.17+g*0.1,0.165+g*0.09,0.16+g*0.08,0.5)}
+    const nb=Math.round((60+T.V*2.2)*dt/Math.max(q,0.3)*I);for(let i=0;i<nb;i++){const g=Math.random();emit(7,T.p[0],T.g,T.p[1],Math.random()*TAU,Math.random()*1.5,0.8+Math.random()*1.6,2.5+Math.random()*2.5,1+T.re*0.12,3+T.re*0.35,0.27+g*0.1,0.23+g*0.08,0.18+g*0.06,0.5)}
+    const nc=Math.round(110*dt/Math.max(q,0.3)*fade);for(let i=0;i<nc;i++){const g=Math.random();emit(8,T.p[0],T.g+T.H,T.p[1],Math.random()*TAU,Math.random()*3,T.r*1.2+Math.pow(Math.random(),0.6)*T.r*16,12+Math.random()*8,8+T.r*0.5,15+T.r,0.10+g*0.05,0.105+g*0.05,0.115+g*0.05,0.5)}
     EMIT_O=0;if(Math.random()<dt*30*I){const a=Math.random()*TAU,rr=T.re*(0.4+Math.random()*0.9);const p=[T.p[0]+Math.cos(a)*rr,T.g+0.2,T.p[1]+Math.sin(a)*rr];if(terH(p[0],p[2])>TER.W)chips(p,{dust:[0.33,0.27,0.2]},4,4+T.V*0.1)}
     const dpl=Math.hypot(PL.p[0]-T.p[0],PL.p[2]-T.p[1]);windN=Math.max(windN,clamp(1-dpl/160,0,1)*Math.max(0.3,I));
     if(T.V>3&&dpl<T.re*5){const u=torWind(T,PL.p[0],PL.p[1]+1,PL.p[2],AW);if(u){const rx=AW[0]-PL.v[0],ry=AW[1]-PL.v[1],rz=AW[2]-PL.v[2],vr=Math.hypot(rx,ry,rz);const f=Math.min(0.9,0.5*RHO*1.1*0.8/80*vr*dt)*(ST.fly?0.4:1);PL.v[0]+=rx*f;PL.v[1]+=ry*f;PL.v[2]+=rz*f;ST.shake=Math.max(ST.shake,clamp(u/70,0,0.8))}}
@@ -1843,14 +1967,14 @@ function updateTornados(dt){const any=TORS.length>0;const tgt=any?1:RAIN.on?0.7:
       queryStatic([T.p[0]-r-6,T.g-5,T.p[1]-r-6,T.p[0]+r+6,T.g+T.H*0.7,T.p[1]+r+6],s=>{
         if(s.kind==='node'){const u=torWind(T,s.p[0],s.p[1],s.p[2],AW);if(u<18)return;const hgt=Math.max(0,s.p[1]-T.g);const U=Math.hypot(AW[0],AW[1],AW[2])*Math.pow(Math.min(1,(hgt+1.5)/10),0.18);
           const uc=UCRIT[s.mat.id]||55;if(U<uc)return;const ex=(6-Math.min(s.nb.size,6))/6*0.75+0.25;const rate=Math.min(8,3*((U*U)/(uc*uc)-1));if(Math.random()<rate*st*ex)det.push(s)}
-        else if(s.kind==='tree'){const u=torWind(T,s.p[0],s.p[1]+3,s.p[2],AW);if(u>36&&Math.random()<(u/36-1)*1.5*st){const d=Math.hypot(AW[0],AW[2])+0.1;fellTree(s.ref,[AW[0]/d*6,3,AW[2]/d*6],2)}}
+        else if(s.kind==='tree'){const u=torWind(T,s.p[0],s.p[1]+3,s.p[2],AW);if(u>34&&Math.random()<(u/34-1)*1.8*st){const d=Math.hypot(AW[0],AW[2])+0.1;const t=s.ref;const up=u>46;fellTree(t,up?[AW[0]*0.3,5+u*0.12,AW[2]*0.3]:[AW[0]/d*6,3,AW[2]/d*6],up?5:2);if(up&&t.body){t.body.uproot=true;const b0=t.p;chips(b0,{dust:[0.27,0.2,0.13]},14,7,[0,1,0]);puff(b0,[0.33,0.26,0.18],5,1.2,3);puff(vadd(b0,[0,t.H*0.7,0]),[0.16,0.3,0.1],6,1.6,5);for(let k=0;k<12;k++)emit(1,b0[0]+(Math.random()-.5)*3,b0[1]+t.H*(0.5+Math.random()*0.5),b0[2]+(Math.random()-.5)*3,AW[0]*0.2+(Math.random()-.5)*4,4+Math.random()*4,AW[2]*0.2+(Math.random()-.5)*4,2+Math.random()*2,0.15,0.3,0.18,0.32,0.1,0.9)}}}
         else if(s.kind==='frozen')wake(s.ref)});
       det.sort(()=>Math.random()-.5);let cv=0;const cvMax=1+(ef>>1);const small=[];
       const tv=n=>{torWind(T,n.p[0],n.p[1],n.p[2],AW);return [AW[0]*0.35,Math.max(2,AW[1]*0.3)+Math.random()*2,AW[2]*0.35]};
       for(const n of det){if(!n.alive)continue;if(Math.max(n.h[0],n.h[1],n.h[2])>0.3&&n.mat!==MATS.glass&&cv<cvMax&&BODIES.length<QUAL[ST.q].maxB){cv++;const cp=closestOBB([T.p[0],n.p[1],T.p[1]],n.p,n.R,n.h);const pt=cp.cp||n.p;
           const pcs=carve(pt,0.3+Math.random()*0.25+ef*0.06,0.13,{limit:40});knockOut(pcs,tv,{vapor:0.4,spin:10})}else small.push(n)}
       hzDetach(small,tv)}
-    if(T.t>L||Math.abs(T.p[0])>TER.size/2-5||Math.abs(T.p[1])>TER.size/2-5){TORS.splice(ti,1);removeField(T);if(!TORS.length)toast('Tornado ustało')}}
+    if(T.t>L||Math.abs(T.p[0])>TER.size/2+20||Math.abs(T.p[1])>TER.size/2+20){TORS.splice(ti,1);removeField(T);if(!TORS.length)toast('Tornado ustało')}}
   if(WINDG)WINDG.gain.value=lerp(0.02,0.95,windN)*ST.storm+0.02}
 // ---- tsunami ----
 const TSU={on:false,dir:[1,0],front:0,A:14,v:13,end:0,amp:0,acc:0,t:0};

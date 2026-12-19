@@ -26,8 +26,8 @@
     {
       "id": "gruz",
       "nazwa": "GRUZ",
-      "podtytul": "Realistyczny sandbox",
-      "opis": "Stawiaj deski, belki i cegły, burz ściany, podpalaj, wywołaj tornado albo powódź.",
+      "podtytul": "Tornada i 4 mapy",
+      "opis": "Realistyczne tornado (wielkość, prędkość, kierunek), budynki rozpadające się na kawałki jak w Teardown, 4 mapy do wyboru.",
       "folder": "gruz/",
       "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
       "sciezka": "gruz",
