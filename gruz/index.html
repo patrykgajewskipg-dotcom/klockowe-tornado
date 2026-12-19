@@ -1361,6 +1361,11 @@ function updateRubble(dt){const L=RUB.list;if(!L.length)return;let moved=false;
     // tornado / black-hole wind lifts light pieces even when resting
     for(const T of TORS){const dx=r.p[0]-T.p[0],dz=r.p[2]-T.p[1];if(dx*dx+dz*dz<T.re*T.re*16){const u=torWind(T,r.p[0],r.p[1],r.p[2],AW);if(u>14){const f=Math.min(0.85,dt*(1.2+2.5*r.a)*Math.min(1,u/40));
           r.v[0]+=(AW[0]-r.v[0])*f;r.v[1]+=(AW[1]*1.1-r.v[1])*f;r.v[2]+=(AW[2]-r.v[2])*f;r.sl=0;r.w[0]+=(Math.random()-.5)*u*0.05;r.w[2]+=(Math.random()-.5)*u*0.05}}}
+    // czarna dziura wciąga też gruz i go pochłania
+    for(const B of BHS){const dx=B.p[0]-r.p[0],dy=B.p[1]-r.p[1],dz=B.p[2]-r.p[2];const d=Math.hypot(dx,dy,dz)+0.01;const R=bhR(B)*3;if(d<R){
+        if(d<B.size*1.6+1.2){r.eaten=true;B.mass+=50;continue}const k=1-d/R;const a=Math.min(200,B.str*(700*B.size/(d*d+4)+30*k*k));
+        r.v[0]+=(dx/d*a-dz/d*a*0.22)*dt;r.v[1]+=(dy/d*a+G*Math.min(1,k*2.2))*dt;r.v[2]+=(dz/d*a+dx/d*a*0.22)*dt;r.sl=0}}
+    if(r.eaten)continue;
     if(r.sl>0.6)continue;moved=true;
     r.v[1]-=G*dt;const dr=1-dt*0.05;r.v[0]*=dr;r.v[2]*=dr;
     r.p[0]+=r.v[0]*dt;r.p[1]+=r.v[1]*dt;r.p[2]+=r.v[2]*dt;
@@ -1373,6 +1378,7 @@ function updateRubble(dt){const L=RUB.list;if(!L.length)return;let moved=false;
       if(sp>9&&Math.random()<0.15)puff(r.p,r.m.dust,1,0.25,0.6);
       if(sp<0.25){r.sl+=dt*3;if(r.sl>0.6){r.v[0]=r.v[1]=r.v[2]=0;r.w[0]=r.w[1]=r.w[2]=0}}else r.sl=0}
     r.o.batch&&r.o.batch.write(r.o)}
+  if(L.some(r=>r.eaten)){for(const r of L)if(r.eaten&&r.o.batch)r.o.batch.remove(r.o);RUB.list=L.filter(r=>!r.eaten)}
   if(moved)ST.dynBodies=true}
 
 // knock pieces out: physical bodies while budget allows, otherwise textured rubble
@@ -2035,22 +2041,30 @@ function spawnBH(){if(BHS.length>=2){toast('Maksymalnie 2 czarne dziury');return
   const B={id:BHID++,p,str:HZ.bhStr,size:HZ.bhSize,base:HZ.bhSize,mass:0,t:0,acc:0,eat:[],force(b,dt){bhForce(this,b,dt)}};
   B.o=mkOwner([B.size*2,B.size*2,B.size*2]);B.o.wp=p;B.o.wq=qid();BHGEO.add(B.o);BHS.push(B);FIELDS.push(B);toast('Czarna dziura! siła '+HZ.bhStr.toFixed(1),2600);sfx('boom',p,0.8)}
 function removeBHs(){for(const B of BHS){removeField(B);if(B.o.batch)B.o.batch.remove(B.o)}BHS.length=0}
-function bhR(B){return 8*B.size*Math.sqrt(B.str)+2}
-function bhForce(B,b,dt){const dx=B.p[0]-b.p[0],dy=B.p[1]-b.p[1],dz=B.p[2]-b.p[2];const d2=dx*dx+dy*dy+dz*dz,d=Math.sqrt(d2)+0.01;const R=bhR(B)*2.2;if(d>R)return;
-  if(d<B.size*0.95){if(!b.ate){b.ate=true;B.eat.push(b)}return}const a=Math.min(80,B.str*300*B.size/(d2+1));const ux=dx/d,uy=dy/d,uz=dz/d;
-  b.v[0]+=(ux*a+(-uz)*a*0.35)*dt;b.v[1]+=(uy*a+G*0.6*Math.min(1,a/20))*dt;b.v[2]+=(uz*a+ux*a*0.35)*dt;const s=dt*a*0.08;b.w[0]+=(Math.random()-.5)*s;b.w[2]+=(Math.random()-.5)*s}
+function bhR(B){return (10*B.size*Math.sqrt(B.str)+4)*1.6}
+function bhForce(B,b,dt){const dx=B.p[0]-b.p[0],dy=B.p[1]-b.p[1],dz=B.p[2]-b.p[2];const d2=dx*dx+dy*dy+dz*dz,d=Math.sqrt(d2)+0.01;const RR=bhR(B),R=RR*3;if(d>R)return;
+  if(d<B.size*1.6+1.2){if(!b.ate){b.ate=true;B.eat.push(b)}return}
+  // przyciąganie rośnie przy horyzoncie; w pobliżu dziury znosi grawitację, wszystko spiralnie wpada do środka
+  const k=1-d/R;const a=Math.min(180,B.str*(700*B.size/(d2+4)+30*k*k));const ux=dx/d,uy=dy/d,uz=dz/d;const lift=Math.min(1,k*2.2);
+  b.v[0]+=(ux*a+(-uz)*a*0.22)*dt;b.v[1]+=(uy*a+G*lift)*dt;b.v[2]+=(uz*a+ux*a*0.22)*dt;
+  // tłumienie ruchu stycznego, żeby obiekty nie krążyły w nieskończoność
+  const vr=b.v[0]*ux+b.v[1]*uy+b.v[2]*uz;const damp=Math.min(1,dt*1.5*k);b.v[0]-=(b.v[0]-vr*ux)*damp;b.v[1]-=(b.v[1]-vr*uy)*damp;b.v[2]-=(b.v[2]-vr*uz)*damp;
+  if(b.sleep)wake(b);const s=dt*a*0.08;b.w[0]+=(Math.random()-.5)*s;b.w[2]+=(Math.random()-.5)*s}
 function updateBHs(dt){for(let bi=BHS.length-1;bi>=0;bi--){const B=BHS[bi];B.t+=dt;
     for(const b of B.eat){if(b.dead)continue;B.mass+=b.m;if(b.tree)b.tree.state=2;if(PHYS.grab&&PHYS.grab.b===b)PHYS.grab=null;sparks(B.p,4,[1,0.6,0.3],3);removeBody(b)}B.eat.length=0;
     B.size=B.base*(1+Math.log10(1+B.mass/4000)*0.35);B.o.s=[B.size*2,B.size*2,B.size*2];B.o.wp=B.p;BHGEO.write(B.o);
     const R=bhR(B);EMIT_O=B.id;const n=Math.round(420*dt*Math.min(B.str,1.5));for(let i=0;i<n;i++)emit(6,B.p[0],B.p[1],B.p[2],Math.random()*TAU,(Math.random()-.5)*0.6,B.size*(1.3+Math.random()*2.2),1.5+Math.random()*1.5,0.05+B.size*0.03,0.1+B.size*0.05,1.4,0.8,0.4,1.6);EMIT_O=0;
     if(Math.random()<dt*20){const a=Math.random()*TAU,el=(Math.random()-.5)*1.2,rr=R*(0.6+Math.random()*0.6);const pp=[B.p[0]+Math.cos(a)*Math.cos(el)*rr,B.p[1]+Math.sin(el)*rr,B.p[2]+Math.sin(a)*Math.cos(el)*rr];const v=vmul(vsub(B.p,pp),0.6);emit(1,pp[0],pp[1],pp[2],v[0],v[1],v[2],1.6,0.8,0.1,0.3,0.28,0.26,0.4)}
-    const dP=vdist(vadd(PL.p,[0,1,0]),B.p);if(dP<R*2.2){const a=Math.min(32,B.str*140*B.size/(dP*dP+1))*(ST.fly?0.6:1);PL.v=vadd(PL.v,vmul(vnorm(vsub(B.p,vadd(PL.p,[0,1,0]))),a*dt));ST.shake=Math.max(ST.shake,clamp(1-dP/R,0,0.8))}
+    const dP=vdist(vadd(PL.p,[0,1,0]),B.p);if(dP<R*2.5){const a=Math.min(45,B.str*260*B.size/(dP*dP+1)+4*B.str)*(ST.fly?0.6:1);PL.v=vadd(PL.v,vmul(vnorm(vsub(B.p,vadd(PL.p,[0,1,0]))),a*dt));ST.shake=Math.max(ST.shake,clamp(1-dP/R,0,0.8))}
     if(dP<B.size*1.3){PL.p=[0.5,terH(0.5,13)+1,13];PL.v=[0,0,0];toast('Wciągnęła cię czarna dziura — wracasz do domu',3000)}
     B.acc+=dt;if(B.acc>0.12){const st=B.acc;B.acc=0;const det=[];
-      for(const b of BODIES)if(b.sleep&&vdist(b.p,B.p)<R*2)wake(b);
-      queryStatic([B.p[0]-R,B.p[1]-R,B.p[2]-R,B.p[0]+R,B.p[1]+R,B.p[2]+R],s=>{const cl=closestOBB(B.p,s.p,s.R,s.h);const d=cl.inside?0:cl.d;if(d>R)return;const f=1-d/R;
-        if(s.kind==='node'){if(Math.random()<(TRATE[s.mat.id]*0.6+0.25)*st*f*f*B.str*4)det.push(s)}else if(s.kind==='tree'&&Math.random()<f*st*B.str*2)fellTree(s.ref,vmul(vnorm(vsub(B.p,s.p)),5),2);else if(s.kind==='frozen')wake(s.ref)});
-      hzDetach(det,n=>vmul(vnorm(vsub(B.p,n.p)),3))}}}
+      for(const b of BODIES)if(b.sleep&&vdist(b.p,B.p)<R*3)wake(b);
+      const RS=R*1.25;
+      queryStatic([B.p[0]-RS,B.p[1]-RS,B.p[2]-RS,B.p[0]+RS,B.p[1]+RS,B.p[2]+RS],s=>{const cl=closestOBB(B.p,s.p,s.R,s.h);const d=cl.inside?0:cl.d;if(d>RS)return;const f=1-d/RS;
+        if(s.kind==='node'){if(Math.random()<((TRATE[s.mat.id]||0.3)*0.6+0.4)*st*f*B.str*9)det.push(s)}
+        else if(s.kind==='tree'){if(Math.random()<f*st*B.str*7+0.02)fellTree(s.ref,vadd(vmul(vnorm(vsub(B.p,s.p)),14),[0,6,0]),2)}
+        else if(s.kind==='frozen')wake(s.ref)});
+      hzDetach(det,n=>vadd(vmul(vnorm(vsub(B.p,n.p)),8),[0,4,0]),Math.round(30+60*QUAL[ST.q].part))}}}
 // ---- flood ----
 const FLOOD={on:false,t:0};
 function updateFlood(dt){if(!FLOOD.on)return;FLOOD.t+=dt;const t=FLOOD.t;const R=HZ.floodRise,Dh=R+HZ.floodDur;const e=t<R?smooth(0,R,t):t<Dh?1:1-smooth(Dh,Dh+30,t);PHYS.water=TER.W+HZ.floodH*e;PHYS.flow=e>0.05?[2.2,1.4]:null;
