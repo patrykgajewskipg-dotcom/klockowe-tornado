@@ -10,6 +10,7 @@ W każdej grze przytrzymanie na padzie WIDOK + MENU (1,5 s) wraca do menu (`wspo
 |---|---|
 | Klockowe Tornado (KATAKLIZM + MEGALOFOBIA) | `tornado/` |
 | Planetary Destruction | `planety/` |
+| Kaiju City – Titans of Destruction (Godot 4, źródła w `kaiju-zrodla/`) | `kaiju/` |
 | GRUZ | `gruz/` |
 | Buduj i Bum! | `buduj/` |
 | Żywiołowy Świat | `zywiolowy/` |

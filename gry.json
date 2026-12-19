@@ -24,6 +24,17 @@
       "kolor": "#e2632a"
     },
     {
+      "id": "kaiju",
+      "nazwa": "Kaiju City",
+      "podtytul": "TITANS OF DESTRUCTION",
+      "opis": "Gigantyczne potwory niszczą miasto z klocków: jaszczur, mech, bestia i obcy. Zawalające się wieżowce, wojsko, noc i burza.",
+      "folder": "kaiju/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "kaiju",
+      "ikona": "🦖",
+      "kolor": "#7a3fd1"
+    },
+    {
       "id": "gruz",
       "nazwa": "GRUZ",
       "podtytul": "Tornada i 4 mapy",
