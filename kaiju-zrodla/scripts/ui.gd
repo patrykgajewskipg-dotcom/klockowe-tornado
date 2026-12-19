@@ -13,6 +13,7 @@ var menu_rows: Array = []
 var menu_title: Label
 var menu_sub: Label
 var menu_desc: Label
+var desc_panel: PanelContainer
 var title_box: Control
 var hud: Control
 var hud_score: Label
@@ -185,8 +186,9 @@ func _build_menu() -> void:
 	_outline(menu_sub, 8)
 	menu_desc = _label("", f_body, 28, Color(0.95, 0.9, 0.8))
 	menu_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_desc.custom_minimum_size = Vector2(760, 0)
-	_outline(menu_desc, 8)
+	menu_desc.custom_minimum_size = Vector2(700, 0)
+	desc_panel = _panel(Color(0, 0, 0, 0.7))
+	desc_panel.add_child(menu_desc)
 
 func push(m: Dictionary) -> void:
 	m.sel = m.get("sel", 0)
@@ -212,6 +214,7 @@ func _render() -> void:
 	menu_box.visible = true
 	var m: Dictionary = stack[-1]
 	menu_box.position = Vector2(90, 380 if m.get("main", false) else 120)
+	title_box.visible = m.get("main", false) and screen == ""
 	if not m.get("main", false):
 		menu_title.text = m.title
 		menu_box.add_child(menu_title)
@@ -230,7 +233,8 @@ func _render() -> void:
 		hb.add_child(v)
 		menu_box.add_child(p)
 		menu_rows.append({"p": p, "l": l, "v": v, "it": it})
-	menu_box.add_child(menu_desc)
+	desc_panel.custom_minimum_size = Vector2(760, 0)
+	menu_box.add_child(desc_panel)
 	_refresh_rows()
 
 func _refresh_rows() -> void:
@@ -251,6 +255,7 @@ func _refresh_rows() -> void:
 		r.v.add_theme_color_override("font_color", Color(0.1, 0.05, 0) if on else Color(1, 0.85, 0.4))
 	var it2: Dictionary = menu_rows[m.sel].it if menu_rows.size() > 0 else {}
 	menu_desc.text = it2.get("desc", m.get("desc", ""))
+	desc_panel.visible = menu_desc.text != ""
 
 func _move_sel(d: int) -> void:
 	var m: Dictionary = stack[-1]

@@ -41,7 +41,7 @@ try {
 } catch (e) {}
 // Large engine files are split into parts (hosting limit); stitch them back on fetch.
 (function () {
-  const BUILD = "202612192311"; // change on every release so Edge never mixes old and new parts
+  const BUILD = "202612192316"; // change on every release so Edge never mixes old and new parts
   const SPLIT = {"index.wasm": 2};
   const of = window.fetch.bind(window);
   window.fetch = async function (u, o) {

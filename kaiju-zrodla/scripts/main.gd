@@ -542,15 +542,62 @@ func slowmo(scale: float, dur: float) -> void:
 var auto_f := -1
 var auto_stats := [0, 0, 0, 0]
 func _autotest() -> void:
+	if "--menu" in OS.get_cmdline_user_args():
+		to_menu()
+		var tw := get_tree().create_timer(2.0)
+		tw.timeout.connect(func():
+			get_viewport().get_texture().get_image().save_jpg("/home/claude/gt/ui_menu.jpg", 0.8)
+			G.ui.open_select()
+			get_tree().create_timer(3.0).timeout.connect(func():
+				get_viewport().get_texture().get_image().save_jpg("/home/claude/gt/ui_select.jpg", 0.8)
+				G.ui._close_select()
+				G.ui._settings_menu()
+				get_tree().create_timer(1.0).timeout.connect(func():
+					get_viewport().get_texture().get_image().save_jpg("/home/claude/gt/ui_settings.jpg", 0.8)
+					get_tree().quit())))
+		return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--m="):
 			G.settings.monster = a.substr(4); G.set_meta("force_monster", true)
 		if a.begins_with("--t="): apply_time(int(a.substr(4)))
 	start_game("rampage", -1)
 	auto_f = 0
+	if "--army" in OS.get_cmdline_user_args():
+		G.military.level = 4.0
+		var mp: Vector3 = mon.global_position
+		for k in 4: G.military._spawn("tank", mp + Vector3(-60 + k * 40, 0, -170))
+		for k in 2: G.military._spawn("heli", mp + Vector3(-80 + k * 160, 0, -120))
+		G.military._spawn("launcher", mp + Vector3(90, 0, -220))
+		G.military._spawn("apc", mp + Vector3(-110, 0, -200))
+		G.military._jet_run(mp)
 
 func _auto_input() -> void:
 	var f := auto_f
+	if "--collapse" in OS.get_cmdline_user_args():
+		cur = {"mv": Vector2.ZERO, "rs": Vector2.ZERO, "lt": false, "rt": false}
+		if f == 2:
+			var best = null
+			for b in G.city.blds:
+				if b.style == 0 and (best == null or b.ny > best.ny): best = b
+			var c: Vector3 = best.pos + Vector3(best.ps.x * best.nx * 0.5, 0, best.ps.z * best.nz * 0.5)
+			mon.global_position = c + Vector3(0, 0, 110)
+			mon.yaw = PI
+			cam_yaw = PI * 0.62
+			cam_pitch = -0.12
+			cam_dist = 420.0
+			cam_target = mon.global_position + Vector3(0, 30, 0)
+		if f == 30:
+			var best = null
+			for b in G.city.blds:
+				if b.style == 0 and (best == null or b.ny > best.ny): best = b
+			var c: Vector3 = best.pos + Vector3(best.ps.x * best.nx * 0.5, 20, best.ps.z * best.nz * 0.5)
+			G.city.hit(c + Vector3(0, 0, 10), 26.0, 2.0, Vector3(0, 0, -1), 0, true)
+		if f % 30 == 0: get_viewport().get_texture().get_image().save_jpg("/home/claude/gt/col_%03d.jpg" % f, 0.8)
+		return
+	if "--army" in OS.get_cmdline_user_args():
+		cur = {"mv": Vector2.ZERO, "rs": Vector2.ZERO, "lt": false, "rt": false}
+		if f == 60 or f == 150: cam_yaw = PI; cam_pitch = -0.35
+		return
 	if "--beamtest" in OS.get_cmdline_user_args():
 		cur = {"mv": Vector2.ZERO, "rs": Vector2.ZERO, "lt": false, "rt": true}
 		pass
