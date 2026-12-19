@@ -10,3 +10,7 @@ Stan sprzed zmian w historii: commit `6b10b0d` (cofnięcie: `git revert 5c6e123`
 ## Mini Music Maker
 
 Studio muzyczne dla dziecka, sterowane padem Xbox: https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/muzyka/ (pliki w folderze `muzyka/`, opis w `muzyka/CZYTAJ-TO.md`).
+
+## Pigeon Apocalypse – test wykonalności
+
+Gołębie w split-screenie na 2 pady (Godot 4.7.1, eksport Web): https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/golab/ (pliki w folderze `golab/`). MENU na padzie = benchmark.
