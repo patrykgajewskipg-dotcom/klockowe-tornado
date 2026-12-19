@@ -90,6 +90,23 @@ body.pad #bar{bottom:max(3.5vh,16px)}body.pad #buildp{bottom:calc(max(3.5vh,16px
 body.pad #bar:before,body.pad #bar:after{flex:none;align-self:center;font:700 13px/1 Barlow,sans-serif;color:#fff;background:var(--ink);border-radius:6px;padding:6px 8px}
 body.pad #bar:before{content:'LB'}body.pad #bar:after{content:'RB'}
 .pf{outline:4px solid var(--acc)!important;outline-offset:3px}
+/* ---- telewizor + pad: większy interfejs, czytelny z kanapy ---- */
+#padLeg{display:none}
+@media(min-height:640px){
+body.pad #toolname{font-size:36px}body.pad #hint{font-size:19px;margin-top:8px}body.pad #topl{padding:14px 20px;max-width:min(860px,70vw)}
+body.pad #bar{--ts:clamp(30px,calc((100vw - 64px)/15),66px);padding:7px;gap:5px}body.pad #bar .tbtn i{display:none}
+body.pad #tswitch{bottom:calc(max(3.5vh,16px) + 96px);padding:12px 20px}body.pad #tswitch b{font-size:32px}body.pad #tswitch svg{width:40px;height:40px}
+body.pad #toast{font-size:23px;padding:14px 22px}body.pad #heist{font-size:21px}
+body.pad #stats{display:none}
+body.pad #menu .pan{zoom:1.22;max-height:calc((100vh - 32px) / 1.22)}body.pad .ars{zoom:1.2;max-height:calc((100vh - 28px) / 1.2)}
+body.pad #start .card{zoom:1.3;max-height:calc((100vh - 40px) / 1.3);overflow:auto}
+body.pad #padLeg{display:flex;flex-direction:column;gap:9px;position:fixed;left:max(3vw,16px);bottom:max(3.5vh,16px);padding:12px 16px;font:600 17px/1.15 Barlow,sans-serif;color:#fff;background:rgba(28,29,30,.62);border-radius:12px;pointer-events:none}
+body.split #padLeg{display:none!important}
+body.pad .spl{font-size:23px;padding:10px 16px;top:16px}body.pad .spl svg{width:28px;height:28px}
+}
+#padLeg div{display:flex;align-items:center;gap:8px}#padLeg b{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 6px;border-radius:7px;background:#3b4656;font:800 14px/1 Barlow,sans-serif}
+#padLeg b.y{background:#d9a200;border-radius:50%;min-width:28px}#padLeg b.x{background:#1a5fc9;border-radius:50%;min-width:28px}
+
 
 #bar{display:flex;align-items:center;gap:4px;padding:5px;overflow:visible!important;--ts:clamp(23px,calc((100vw - 64px)/14),46px)}
 #bar .tbtn{position:relative;width:var(--ts);height:var(--ts);min-width:0!important;min-height:0;padding:0!important;display:grid;place-items:center;background:transparent;border-color:transparent;border-radius:8px}
@@ -135,6 +152,13 @@ body.split .sp{display:block}body.split #cross,body.split #topl,body.split #bar,
 #kids .krow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 #kids .krow button{flex:1;min-width:200px;font-size:22px;padding:14px;border-radius:14px;border:0;cursor:pointer;background:#ff6b3d;color:#fff;font-weight:700}
 #kids .krow #kidsRead{background:#2f6fdb}
+#kids .kgp{display:none}body.pad #kids .kgp{display:grid}body.pad #kids .kg:not(.kgp){display:none}
+#kids .pb{display:inline-flex;align-items:center;justify-content:center;min-width:46px;height:46px;margin:2px;padding:0 6px;border-radius:50%;font:800 21px/1 Barlow,sans-serif;color:#fff;background:#3b4656;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+#kids .pb.a{background:#3f9c1c}#kids .pb.x{background:#1a5fc9}#kids .pb.y{background:#d9a200}#kids .pb.st{background:#222;border:4px solid #777}
+#kids .pb.tr{border-radius:12px 12px 22px 22px;background:#30343c;font-size:18px}#kids .pb.bm{border-radius:10px;background:#30343c;font-size:16px;min-width:40px;height:34px;padding:0 4px}
+#kids .pb.vw{border-radius:12px;background:#30343c}#kids .pb.dp{border-radius:8px;background:#30343c}#kids .pb.two{background:#ff6b3d}
+body.pad #kidsRead:after{content:"  (X)"}body.pad #kidsClose:after{content:"  (A)"}body.pad #kidsBtn:after{content:"  (Y)"}
+
 </style>
 </head>
 <body>
@@ -147,8 +171,8 @@ body.split .sp{display:block}body.split #cross,body.split #topl,body.split #bar,
     <button id="play" disabled>Ładowanie…</button><button id="kidsBtn" class="kidsb" type="button">🧒 Instrukcja dla dziecka</button>
     <dl class="keys kd"><dt>WASD</dt><dd>ruch · Shift bieg · Ctrl kucnij · Spacja skok (2× szybko = lot)</dd><dt>LPM</dt><dd>użyj narzędzia / strzał</dd><dt>PPM (trzymaj)</dt><dd>chwyć przedmiot · + LPM rzuć · + kółko odległość</dd><dt>1–9, kółko</dt><dd>zmiana narzędzia · Tab: arsenał z obrazkami</dd><dt>E · F · Q</dt><dd>wsiądź / użyj · latarka · akcja dodatkowa (detonacja, stop żywiołu)</dd><dt>Esc</dt><dd>menu: siła żywiołów, zapis, jakość</dd></dl>
     <dl class="keys kt"><dt>Lewy kciuk</dt><dd>ruch</dd><dt>Prawy kciuk</dt><dd>rozglądanie · krótkie dotknięcie = użyj</dd><dt>Użyj / Alt</dt><dd>akcja narzędzia i akcja dodatkowa</dd><dt>Skok / Lot</dt><dd>skok, tryb latania do budowy wysoko</dd></dl>
-    <dl class="keys kp"><dt>Lewy drążek</dt><dd>ruch · kliknięcie: bieg</dd><dt>Prawy drążek</dt><dd>rozglądanie</dd><dt>RT</dt><dd>użyj narzędzia</dd><dt>LT (trzymaj)</dt><dd>chwyć przedmiot · z RT: rzuć</dd><dt>LB / RB</dt><dd>poprzednie / następne narzędzie</dd><dt>A / B</dt><dd>skok / kucnij</dd><dt>X / Y</dt><dd>akcja dodatkowa / latarka</dd><dt>View / Menu</dt><dd>lot / pauza</dd></dl>
-    <p class="note">Prototyp, etap 1 · własny silnik WebGL2 z fizyką brył i grafem nośności.</p>
+    <dl class="keys kp"><dt>Lewy drążek</dt><dd>ruch · kliknięcie: bieg</dd><dt>Prawy drążek</dt><dd>rozglądanie</dd><dt>RT</dt><dd>użyj narzędzia</dd><dt>LT (trzymaj)</dt><dd>chwyć przedmiot · z RT: rzuć</dd><dt>LB / RB</dt><dd>poprzednie / następne narzędzie</dd><dt>A / B</dt><dd>skok (2× szybko = lot) / kucnij</dd><dt>X / Y</dt><dd>wsiądź do auta, akcja dodatkowa / latarka</dd><dt>Krzyżak ▲ / ▼</dt><dd>tornado / zatrzymaj żywioły</dd><dt>Widok / Menu</dt><dd>arsenał / pauza</dd><dt>Drugi pad</dt><dd>A – gra we dwóch</dd></dl>
+    <p class="note">Własny silnik WebGL2 z fizyką brył i grafem nośności · pad Xbox: A graj, Y instrukcja dla dziecka.</p>
   </div>
 </div>
 <div id="kids" hidden><div class="kpan">
@@ -164,6 +188,20 @@ body.split .sp{display:block}body.split #cross,body.split #topl,body.split #bar,
    <div class="kc"><div class="kk"><b>E</b></div><p>Stań przy aucie i naciśnij <b>E</b> – <b>jedziesz autem</b>.</p></div>
    <div class="kc"><div class="kk"><b>F</b></div><p><b>Latarka</b> – świeci w ciemności.</p></div>
    <div class="kc"><div class="kk"><b class="wide">ESC</b></div><p><b>Pauza</b>. Tu zmienisz, jak mocne jest tornado.</p></div>
+  </div>
+  <div class="kg kgp">
+   <div class="kc"><div class="kk"><span class="pb st">L</span></div><p>Lewą gałką <b>chodzisz</b>.<br>Wciśnij ją w dół – <b>biegniesz</b>.</p></div>
+   <div class="kc"><div class="kk"><span class="pb st">R</span></div><p>Prawą gałką <b>rozglądasz się</b>.</p></div>
+   <div class="kc"><div class="kk"><span class="pb a">A</span></div><p><b>A</b> – skok.<br>Dwa razy szybko – <b>latasz!</b></p></div>
+   <div class="kc"><div class="kk"><span class="pb tr">RT</span></div><p><b>Prawy spust</b> – uderzasz młotem albo strzelasz.</p></div>
+   <div class="kc"><div class="kk"><span class="pb tr">LT</span><span class="pb tr">RT</span></div><p><b>Trzymaj lewy spust</b> – podnosisz rzecz.<br>Prawy spust – <b>rzucasz!</b></p></div>
+   <div class="kc"><div class="kk"><span class="pb bm">LB</span><span class="pb bm">RB</span></div><p>Górne przyciski – <b>zmieniasz narzędzie</b>.</p></div>
+   <div class="kc"><div class="kk"><span class="pb vw">⧉</span></div><p>Przycisk z <b>dwoma kwadratami</b> – wszystkie bronie z obrazkami.</p></div>
+   <div class="kc"><div class="kk"><span class="pb dp">▲</span></div><p><b>Krzyżak w górę</b> – przychodzi <b>tornado</b>! W dół – tornado znika.</p></div>
+   <div class="kc"><div class="kk"><span class="pb x">X</span></div><p>Stań przy aucie i naciśnij <b>X</b> – <b>jedziesz autem</b>. Znowu X – wysiadasz.</p></div>
+   <div class="kc"><div class="kk"><span class="pb y">Y</span></div><p><b>Y</b> – latarka, świeci w ciemności.</p></div>
+   <div class="kc"><div class="kk"><span class="pb vw">☰</span></div><p>Przycisk z <b>trzema kreskami</b> – pauza. Tu zmienisz siłę tornada.</p></div>
+   <div class="kc"><div class="kk"><span class="pb two">2</span></div><p>Drugi pad? Naciśnij na nim <b>A</b> – <b>gracie we dwóch</b>!</p></div>
   </div>
   <p class="ksafe">Pamiętaj: to tylko gra! 🏠 Prawdziwe tornado jest groźne – wtedy chowamy się z rodzicami w bezpiecznym miejscu.</p>
   <div class="krow"><button id="kidsRead" type="button">🔊 Przeczytaj mi</button><button id="kidsClose" type="button">👍 Rozumiem, gramy!</button></div>
@@ -181,6 +219,7 @@ body.split .sp{display:block}body.split #cross,body.split #topl,body.split #bar,
   </div>
   <div id="bar" class="pan scroll"></div>
   <button id="bUse" class="tb">Użyj</button><button id="bAlt" class="tb">Alt</button><button id="bJump" class="tb">Skok</button><button id="bFly" class="tb">Lot</button><button id="bDown" class="tb" hidden>W dół</button>
+<div id="padLeg"><div><b>LB</b><b>RB</b>narzędzie</div><div><b>⧉</b>arsenał</div><div><b>▲</b>tornado <b>▼</b>stop</div><div><b class="x">X</b>wsiądź / akcja</div><div><b class="y">Y</b>latarka</div><div><b>☰</b>pauza</div></div>
   <div id="toast"></div>
   <div id="tswitch"></div>
   <div id="heist" hidden></div>
@@ -189,7 +228,7 @@ body.split .sp{display:block}body.split #cross,body.split #topl,body.split #bar,
 <div id="uw"></div>
 <div id="menu" hidden><div class="pan">
   <h2>Pauza</h2>
-  <div class="row"><button id="mResume">Wróć do gry</button><button id="mKids">🧒 Instrukcja dla dziecka (F1)</button><button id="mSave">Zapisz świat</button><button id="mLoad">Wczytaj zapis</button><button id="mSplit">Dwóch graczy (podzielony ekran)</button><button id="mHeist">Wyzwanie: skok z alarmem</button><button id="mVoice">Czytaj nazwy: tak</button></div>
+  <div class="row"><button id="mResume">Wróć do gry</button><button id="mHub">🏠 Menu gier</button><button id="mKids">🧒 Instrukcja dla dziecka (F1)</button><button id="mSave">Zapisz świat</button><button id="mLoad">Wczytaj zapis</button><button id="mSplit">Dwóch graczy (podzielony ekran)</button><button id="mHeist">Wyzwanie: skok z alarmem</button><button id="mVoice">Czytaj nazwy: tak</button></div>
   <h3>Żywioły i siła</h3>
   <div class="hz">
     <div class="hzc"><b>Tornado</b><label>Siła <output></output><input type="range" data-k="tStr" min="0.3" max="3" step="0.1"></label><label>Średnica <output></output><input type="range" data-k="tSize" min="3" max="25" step="1"></label><label>Czas trwania <output></output><input type="range" data-k="tLife" min="20" max="240" step="10"></label>
@@ -1263,7 +1302,7 @@ async function init(){
   progress('Roślinność',0.7);await tick();initVegetationMeshes();
   progress('Teren, dom i miasta (to chwilę potrwa)',0.8);await tick();newWorld(ST.seed);
   setupShadow();buildUI();
-  progress('Gotowe',1);$('play').disabled=false;$('play').textContent='Graj';
+  progress('Gotowe',1);$('play').disabled=false;$('play').textContent=PAD.active?'Graj — naciśnij A':'Graj';
   requestAnimationFrame(frame);
   }catch(e){console.error(e);$('err').textContent='Błąd uruchomienia: '+e.message}}
 function setupShadow(){applyFine();const s=QUAL[ST.q].sm;if(SHSIZE===s)return;SHSIZE=s;if(SHTEX)gl.deleteTexture(SHTEX);
@@ -1674,10 +1713,10 @@ function buildUI(){renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: t
   $('play').addEventListener('click',()=>{audioInit();startPlay()});
   const kids=$('kids');const openKids=()=>{kids.hidden=false;if(document.pointerLockElement)document.exitPointerLock()};const closeKids=()=>{kids.hidden=true;try{speechSynthesis.cancel()}catch(e){}};
   $('kidsBtn').addEventListener('click',openKids);$('kidsClose').addEventListener('click',closeKids);
-  $('kidsRead').addEventListener('click',()=>{const t=[...kids.querySelectorAll('h2,.kc p,.ksafe')].map(e=>e.textContent.replace(/–/g,',')).join('. ');const v=ST.voice;ST.voice=true;say(t);ST.voice=v});
+  $('kidsRead').addEventListener('click',()=>{const t=[...kids.querySelectorAll('h2,.kc p,.ksafe')].filter(e=>e.offsetParent!==null).map(e=>e.textContent.replace(/–/g,',')).join('. ');const v=ST.voice;ST.voice=true;say(t);ST.voice=v});
   addEventListener('keydown',e=>{if(e.code==='F1'){e.preventDefault();kids.hidden?openKids():closeKids()}else if(e.code==='Escape'&&!kids.hidden)closeKids()});
-  ST.openKids=openKids;$('mKids').addEventListener('click',openKids);
-  setTool(1);
+  ST.openKids=openKids;$('mKids').addEventListener('click',openKids);$('mHub').addEventListener('click',()=>{location.href='https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/'});
+  setTool(1);if(XBOX)setPadMode(true);
   document.body.classList.toggle('touch',TOUCH);
   // keyboard
   addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA')return;KEY0[e.code]=true;if(e.code==='Tab'){e.preventDefault();if(ST.arsenal)closeArsenal();else if(ST.playing)openArsenal();return}if(ST.arsenal&&e.code==='Escape'){closeArsenal();return}if(!ST.playing)return;
@@ -2102,7 +2141,7 @@ try{if('gamepadInputEmulation' in navigator)navigator.gamepadInputEmulation='gam
 addEventListener('gamepadconnected',e=>{if(PAD.idx==null&&!SPLIT.on)PAD.idx=e.gamepad.index;else if(e.gamepad.index!==PAD.idx&&ST.started&&!SPLIT.on)toast('Drugi pad podłączony — naciśnij na nim A, aby zagrać we dwóch',4000);setPadMode(true);if(PAD.idx===e.gamepad.index)toast('Pad podłączony')});
 addEventListener('gamepaddisconnected',()=>{PAD.idx=null;toast('Pad odłączony')});
 function getPad(){let ps=[];try{ps=navigator.getGamepads?navigator.getGamepads():[]}catch(e){return null}if(PAD.fixed)return PAD.idx!=null?ps[PAD.idx]||null:null;if(PAD.idx!=null&&ps[PAD.idx])return ps[PAD.idx];for(const p of ps)if(p&&p.connected!==false){PAD.idx=p.index;return p}return null}
-function setPadMode(v){if(PAD.active===v)return;PAD.active=v;document.body.classList.toggle('pad',v);if(v){const pl=$('play');if(pl&&!pl.disabled)pl.textContent='Graj — naciśnij A'}if(ST.started)setTool(ST.tool)}
+function setPadMode(v){if(PAD.active===v)return;PAD.active=v;document.body.classList.toggle('pad',v);if(v){const pl=$('play');if(pl&&!pl.disabled)pl.textContent='Graj — naciśnij A'}setTool(ST.tool)}
 function rumble(strong,weak,ms){if(!PAD.active)return;const g=getPad();try{if(g&&g.vibrationActuator)g.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:clamp(strong,0,1),weakMagnitude:clamp(weak,0,1)})}catch(e){}}
 const dzone=v=>Math.abs(v)<0.15?0:(v-Math.sign(v)*0.15)/0.85;
 function padHint(id){if(id==='build')return 'RT: postaw · X: obrót 90° · D-pad ←→ obrót, ↑ przechył, ↓ element · RS: długość';if(id==='copy')return 'RT: zaznacz / wklej · D-pad ←→ obrót · X: anuluj';if(id==='grab')return 'Trzymaj LT: chwyć · RT podczas trzymania: rzuć · D-pad ↑↓: odległość';return HINTS_T[id].replace(/Przytrzymaj Użyj/g,'Trzymaj RT').replace(/Użyj/g,'RT').replace(/Alt/g,'X')+(id==='build'?' · D-pad: obrót/przechył/długość · X: element · View: spawanie · RS: tryb':'')}
@@ -2110,13 +2149,14 @@ function menuItems(){return [...(ST.arsenal?$('arsenal'):$('menu')).querySelecto
 function padFocus(el){if(PAD.focus)PAD.focus.classList.remove('pf');PAD.focus=el;if(el){el.classList.add('pf');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}}
 function menuMove(dx,dy){const items=menuItems();if(!items.length)return;if(!PAD.focus||!items.includes(PAD.focus)){padFocus(items[0]);return}
   const r0=PAD.focus.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bs=1e9;
-  for(const e of items){if(e===PAD.focus)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy;const along=x*dx+y*dy;if(along<=4)continue;const side=Math.abs(x*dy-y*dx);const s=along+side*2.2;if(s<bs){bs=s;best=e}}
+  for(const e of items){if(e===PAD.focus)continue;const r=e.getBoundingClientRect(),x=r.left+r.width/2-cx,y=r.top+r.height/2-cy;const along=x*dx+y*dy;if(along<=4)continue;const side=Math.abs(x*dy-y*dx);if(along<side*0.3)continue;const s=along+side*2.2;if(s<bs){bs=s;best=e}}
   if(best)padFocus(best)}
 function pollPad(dt){const g=getPad();if(!g)return;const b=g.buttons.map(x=>x.pressed||x.value>0.45);const ax=g.axes;const P=i=>b[i]&&!PAD.prev[i];
   const lx=dzone(ax[0]||0),ly=dzone(ax[1]||0),rx=dzone(ax[2]||0),ry=dzone(ax[3]||0);
   if(b.some(x=>x)||lx||ly||rx||ry)setPadMode(true);
   if(!PAD.active){PAD.prev=b;return}
-  if(!ST.started){if(P(0)&&!$('play').disabled){audioInit();startPlay()}PAD.prev=b;return}
+  const KD=$('kids');if(!KD.hidden){if(P(0)||P(1)||P(9)||P(8))$('kidsClose').click();else if(P(2)||P(3))$('kidsRead').click();PAD.prev=b;return}
+  if(!ST.started){if(P(0)&&!$('play').disabled){audioInit();startPlay()}else if(P(3))$('kidsBtn').click();PAD.prev=b;return}
   if(ST.menu||ST.arsenal){PAD.rep-=dt;let dx=0,dy=0;if(b[14]||lx<-0.5)dx=-1;else if(b[15]||lx>0.5)dx=1;else if(b[12]||ly<-0.5)dy=-1;else if(b[13]||ly>0.5)dy=1;
     if(dx||dy){if(PAD.rep<=0){PAD.rep=PAD.moved?0.13:0.3;PAD.moved=true;const f=PAD.focus;if(f&&f.type==='range'&&dx){const st=+f.step||0.1;f.value=clamp(+f.value+dx*st,+f.min,+f.max);f.dispatchEvent(new Event('input'))}else menuMove(dx,dy)}}else{PAD.rep=0;PAD.moved=false}
     if(P(0)&&PAD.focus&&PAD.focus.tagName==='BUTTON')PAD.focus.click();if(ST.arsenal){if(P(1)||P(8))closeArsenal()}else if(P(1)||P(9))closeMenu(true);if(!PAD.focus&&(ST.menu||ST.arsenal))padFocus(menuItems()[0]);PAD.prev=b;return}
