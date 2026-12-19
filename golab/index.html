@@ -118,16 +118,16 @@ body {
   try { var s = JSON.parse(localStorage.getItem('pigeon_settings') || '{}'); window.__dprCap = s.dpr || 1; } catch (e) { window.__dprCap = 1; }
   Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: function(){ return Math.min(real, window.__dprCap || 1); } });
   // nowa wersja plików gry przy każdej aktualizacji (omija starą pamięć podręczną)
-  var V = 'v03c', of = window.fetch.bind(window);
+  var V = 'v04c', of = window.fetch.bind(window);
   window.fetch = function(input, init){
     if (typeof input === 'string' && /index\.(wasm|pck)$/.test(input)) input = input + '?v=' + V;
     return of(input, init);
   };
 })();
 </script>
-<script src="index.js?v=v03c"></script>
+<script src="index.js?v=v04c"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":157028,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":3848692,"index.wasm":39513091},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
