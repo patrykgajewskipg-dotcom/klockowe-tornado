@@ -1,7 +1,7 @@
 // Planetary Destruction – główna pętla, stan gry, kamera, historia (cofanie), menu i tryby.
 import * as THREE from 'three';
 import { Renderer } from './render.js';
-import { Baker, loadEarthMask } from './bake.js';
+import { Baker, loadEarthMask, loadRealEarth, realTex } from './bake.js';
 import { Planet, cubeSphere } from './planet.js';
 import { FX, P } from './fx.js';
 import { Audio, Music, Voice } from './audio.js';
@@ -77,6 +77,18 @@ class History {
 }
 
 // ---------------- kamera orbitalna ----------------
+// miejsca do szybkiego lotu (nazwa, szer., dł., wysokość kamery w km)
+const PLACES = [
+  ['Warszawa – Pałac Kultury', 52.2318, 21.0060, 2.2], ['Kraków – Wawel', 50.0540, 19.9354, 2.0], ['Gdańsk – Stocznia', 54.3610, 18.6550, 3],
+  ['Paryż – wieża Eiffla', 48.8584, 2.2945, 2.0], ['Londyn – Tower Bridge', 51.5055, -0.0754, 2.0], ['Rzym – Koloseum', 41.8902, 12.4922, 1.8],
+  ['Nowy Jork – Manhattan', 40.7580, -73.9855, 3.5], ['Las Vegas', 36.1147, -115.1728, 3], ['San Francisco – Golden Gate', 37.8199, -122.4783, 3],
+  ['Dubaj – Palma i Burdż Chalifa', 25.1500, 55.2000, 9], ['Egipt – piramidy w Gizie', 29.9773, 31.1325, 2.0], ['Rio – Copacabana', -22.9711, -43.1822, 3.5],
+  ['Sydney – Opera', -33.8568, 151.2153, 2.0], ['Tokio – Shibuya', 35.6595, 139.7005, 2.5], ['Pekin – Zakazane Miasto', 39.9163, 116.3972, 3],
+  ['Kanał Panamski', 9.0800, -79.6800, 25], ['Wielki Kanion', 36.1000, -112.1000, 30], ['Mount Everest', 27.9881, 86.9250, 25],
+];
+
+const tiltMax = (pl) => pl?.def?.id === 'earth' ? 0.6 : 1.0;
+const tiltAt = (pl, alt) => (1 - THREE.MathUtils.smoothstep(alt, 0.0012, 0.03)) * tiltMax(pl);
 class CamCtl {
   constructor(G) { this.G = G; this.yaw = 0.4; this.pitch = 0.2; this.dist = 4; this.tdist = 4; this.target = V(); this.trauma = 0; this.cine = false; this.cineT = 0; this.look = null; this.offset = V(); }
   setDist(d, snap) { this.tdist = d; if (snap) this.dist = d; }
@@ -106,7 +118,7 @@ class CamCtl {
     cam.lookAt(this.target);
     // przy samej ziemi kamera pochyla się, by widzieć budynki z ukosa
     const surfR = f.city?.nadirR ?? 1, alt = this.dist / R - surfR;
-    const tilt = (1 - THREE.MathUtils.smoothstep(alt, 0.0012, 0.03)) * 1.0; if (tilt > 0) cam.rotateX(tilt);
+    const tilt = (1 - THREE.MathUtils.smoothstep(alt, 0.0012, 0.03)) * tiltMax(f); if (tilt > 0) cam.rotateX(tilt);
     // wstrząsy
     this.trauma = Math.max(0, this.trauma - dt * 1.2);
     const s = this.trauma * this.trauma * R * 0.04 * (G.settings.shake ? 1 : 0);
@@ -163,6 +175,7 @@ class Game {
     const key = def.id === 'custom' ? 'custom:' + JSON.stringify(def.custom) + W : def.id + W;
     if (this.texCache.has(key)) { const t = this.texCache.get(key); this.texCache.delete(key); this.texCache.set(key, t); return t; }
     if (def.kind === 0) await loadEarthMask();
+    if (def.id === 'earth') await loadRealEarth();
     const tex = this.baker.bake(def, W, W / 2);
     tex.refs = 0;
     this.texCache.set(key, tex);
@@ -383,6 +396,7 @@ class Game {
         { label: 'Reset planety', onSelect: () => { this.resetWorld(); this.ui.clear(); } },
         { label: 'Usuń czarne dziury', onSelect: () => { this.clearBlackHoles(); this.ui.clear(); } },
         { label: 'Zmień planetę', disabled: this.mode !== 'sandbox', onSelect: () => this.planetSelect('sandbox') },
+        { label: 'Leć do miasta', note: 'zdjęcia satelitarne', disabled: this.main?.def.id !== 'earth' || this.main?.shattered, onSelect: () => this.ui.push(this.placesMenu()) },
         { label: 'Tryb kinowy kamery', kind: 'toggle', get: () => this.cam.cine, set: v => { this.cam.cine = v; this.ui.setCinematic(v && this.mode === 'cinematic'); } },
         { label: 'Ustawienia broni', onSelect: () => this.ui.push(this.weaponSettings()) },
         { label: 'Ustawienia', onSelect: () => this.ui.push(this.settingsMenu()) },
@@ -391,6 +405,48 @@ class Game {
       ],
     });
     this.ui.push(m);
+  }
+  placesMenu() {
+    return new Menu({
+      title: 'Leć do miasta', subtitle: 'Prawdziwe zdjęcia satelitarne (potrzebny internet)', cls: 'side', closable: true,
+      items: PLACES.map(([name, lat, lon, km]) => ({ label: name, onSelect: () => { this.ui.clear(); this.flyToPlace(lat, lon, km, name); } })),
+    });
+  }
+  flyToPlace(lat, lon, km, name) {
+    const pl = this.main; if (!pl || pl.shattered) return;
+    const la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+    const local = V(Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo));
+    this.cam.cine = false;
+    this.flyTo = { local, alt: km / 6371, t: 0, name };
+    this.voice.say(name);
+    this.toast('Lecę: ' + name);
+  }
+  updateFly(dt) {
+    const f = this.flyTo, pl = this.main; if (!f || !pl) return;
+    if (pl.shattered || this.state !== 'play') { this.flyTo = null; return; }
+    f.t += dt;
+    // obróć planetę tak, by nad celem był dzień (zdjęcia w nocy byłyby czarne)
+    if (pl.spin.parent && pl.uniforms?.uSunDir) {
+      const qp = pl.spin.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+      const Lp = pl.uniforms.uSunDir.value.clone().normalize().applyQuaternion(qp);
+      const want = Math.atan2(Lp.x, Lp.z) - Math.atan2(f.local.x, f.local.z) - 0.25;
+      let da = want - pl.spinAngle; da = Math.atan2(Math.sin(da), Math.cos(da));
+      if (!f.close || Math.abs(da) > 0.002) pl.spinAngle += da * (1 - Math.exp(-dt * (f.close ? 6 : 1.5)));
+    }
+    const w = f.local.clone().applyQuaternion(pl.spin.getWorldQuaternion(new THREE.Quaternion()));
+    // kamera pochyla się przy ziemi – cofnij ją na południe, by cel był na środku ekranu
+    if (f.close) { const a = f.alt * Math.tan(tiltAt(pl, f.alt)); const nW = V(0, 1, 0).addScaledVector(w, -w.y).normalize(); w.multiplyScalar(Math.cos(a)).addScaledVector(nW, -Math.sin(a)).normalize(); }
+    const yawT = Math.atan2(w.x, w.z), pitchT = Math.asin(THREE.MathUtils.clamp(w.y, -1, 1));
+    const k = 1 - Math.exp(-dt * (f.close ? 4 : 2.2));
+    let dy = yawT - this.cam.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    this.cam.yaw += dy * k; this.cam.pitch += (pitchT - this.cam.pitch) * k;
+    const R = pl.R; if (Math.abs(dy) < 0.05 && Math.abs(pitchT - this.cam.pitch) < 0.05) f.close = true; const near = f.close;
+    this.cam.tdist = near ? R * ((pl.city?.nadirR ?? 1.0005) + f.alt) : Math.max(this.cam.tdist, R * 2.2);
+    const inp = this.input;
+    if (f.t > 1.5 && (Math.abs(inp.lx) > 0.3 || Math.abs(inp.ly) > 0.3)) this.flyTo = null;
+    const err = Math.abs(dy) + Math.abs(pitchT - this.cam.pitch);
+    if (err < 0.00002 && Math.abs(this.cam.dist - this.cam.tdist) < R * 0.00005) this.flyTo = null;
+    if (f.t > 25) this.flyTo = null;
   }
   weaponSettings() {
     const s = this.settings;
@@ -573,7 +629,7 @@ class Game {
     }
     if (inp.held.UP) zoom(1 - dt * 1.2);
     if (inp.held.DOWN) zoom(1 + dt * 1.2);
-    this.cam.tdist = THREE.MathUtils.clamp(this.cam.tdist, close ? R * (surf + 0.0005) : R * 1.12, R * (this.mode === 'solar' ? 60 : 14));
+    this.cam.tdist = THREE.MathUtils.clamp(this.cam.tdist, close ? R * (surf + (this.main?.def.id === "earth" ? 0.00022 : 0.0005)) : R * 1.12, R * (this.mode === 'solar' ? 60 : 14));
     // kursor
     const cs = (lt ? 0.35 : 1.1) * s.cursorSpeed;
     this.cursor.x = THREE.MathUtils.clamp(this.cursor.x + inp.rx * dt * cs, -0.97, 0.97);
@@ -628,7 +684,7 @@ class Game {
       else if (p.orbit && !p.onRails && !p.isSun) p.position.addScaledVector(p.vel, sdt);
       if (sunPos && !p.isSun) p.sunDir.copy(sunPos).sub(p.position).normalize(); else if (!sunPos) p.sunDir.copy(this.sunDir);
       if (p.isSun) p.sunDir.copy(this.camera.position).sub(p.position).normalize();
-      p.update(sdt, this.time, { autoRotate: s.autoRotate, gravity: s.gravity, attractors: this.blackholes.map(b => b.attr) });
+      p.update(sdt, this.time, { autoRotate: s.autoRotate && !(p.city && p.city.alt < 0.08) && !this.flyTo, gravity: s.gravity, attractors: this.blackholes.map(b => b.attr) });
       p.damage.upload(this.render.renderer);
       p.attr.gm = p.shattered ? 0 : 0.55 * p.R * p.R * p.R * s.gravity * (p.isSun ? 0 : 1);
       if (!p.shattered) colliders.push({ pos: p.position, r: p.R * 0.995, planet: p });
@@ -645,7 +701,7 @@ class Game {
     this.sun.position.copy(this.focus ? this.focus.position : V()).addScaledVector(this.focus?.sunDir ?? this.sunDir, 50);
     this.sun.target.position.copy(this.focus ? this.focus.position : V());
     this.render.skyU.uSunDir.value.copy(this.sunDir);
-    this.cam.update(rdt);
+    this.updateFly(rdt); this.cam.update(rdt);
     { const pl = this.focus; if (pl && pl === this.main && pl.type === 0 && !pl.shattered && this.mode !== 'solar') { if (!pl.city && pl.tex?.readCPU) pl.city = new CityLayer(this, pl); pl.city?.update(rdt); this.camera.updateMatrixWorld(); } }
     this.updateLOD();
     // FX

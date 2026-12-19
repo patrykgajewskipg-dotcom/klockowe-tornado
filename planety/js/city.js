@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { SURF_FRAG } from './planet.js';
 import { EQUI } from './glsl.js';
+import { SatLayer, SAT_GLSL } from './sat.js';
+import { realTex } from './bake.js';
 
 const RM = 6371000;          // promień Ziemi w metrach (1 jednostka = promień planety)
 const CELL = 160;            // kwartał miejski w metrach
@@ -30,7 +32,7 @@ const CITY_FN = /* glsl */`
 varying float vEdge; uniform float uDetail;
 float gStreet=0.0, gUrb=0.0;
 vec3 cityDetail(vec3 alb, vec3 d, vec4 X, vec4 D){
-  float k=uDetail*vEdge; if(k<=0.001) return alb;
+  float k=uDetail*vEdge*(1.0-gSat); if(k<=0.001) return alb;
   float lat=asin(clamp(d.y,-1.0,1.0)), lon=atan(d.x,d.z);
   vec2 g=vec2(lon*cos(lat), lat)*${(RM / CELL).toFixed(3)};
   float aa=1.0-smoothstep(0.06,0.22,max(fwidth(g.x),fwidth(g.y)));
@@ -40,7 +42,7 @@ vec3 cityDetail(vec3 alb, vec3 d, vec4 X, vec4 D){
   float n=snoise(d*${(RM / 900).toFixed(1)})*0.5+0.5, n2=snoise(d*${(RM / 180).toFixed(1)});
   float urb=smoothstep(0.07,0.45,X.r+(n-0.5)*0.15)*(1.0-smoothstep(0.3,0.6,X.g));
   gUrb=urb*k; gStreet=st*urb*k*aa;
-  vec3 concrete=mix(vec3(0.30,0.29,0.27),vec3(0.40,0.36,0.30),n)*(0.9+0.15*n2);
+  vec3 concrete=mix(vec3(0.22,0.215,0.2),vec3(0.3,0.27,0.23),n)*(0.9+0.15*n2);
   vec3 park=vec3(0.07,0.13,0.05);
   float green=smoothstep(0.62,0.75,snoise(d*${(RM / 700).toFixed(1)})*0.5+0.5);
   vec3 block=mix(concrete,park,green*0.8);
@@ -57,8 +59,8 @@ vec3 cityDetail(vec3 alb, vec3 d, vec4 X, vec4 D){
 
 function buildPatchFrag() {
   let f = SURF_FRAG;
-  f = f.replace('vec3 blackbody(', CITY_FN + '\nvec3 blackbody(');
-  f = f.replace('vec3 alb=pow(A.rgb,vec3(2.2));', 'vec3 alb=pow(A.rgb,vec3(2.2)); alb=cityDetail(alb,d,X,D);');
+  f = f.replace('vec3 blackbody(', SAT_GLSL + CITY_FN + '\nvec3 blackbody(');
+  f = f.replace('vec3 alb=pow(A.rgb,vec3(2.2));', 'vec3 alb=pow(A.rgb,vec3(2.2)); alb=satDetail(alb,d,uv); alb=cityDetail(alb,d,X,D);');
   f = f.replace('col+=vec3(1.0,0.7,0.36)*li*1.8;', 'col+=vec3(1.0,0.7,0.36)*li*1.8*(1.0-gUrb*0.6); col+=vec3(1.0,0.62,0.28)*gStreet*night*uLights*(1.0-clamp(D.g*1.5,0.0,1.0))*(1.0-inside)*1.4;');
   return f;
 }
@@ -116,6 +118,9 @@ export class CityLayer {
     dm.crater = (...a) => { this.stamp++; return orig(...a); };
     const u = pl.uniforms;
     this.pU = { ...u, uC: { value: new THREE.Vector3() }, uE1: { value: new THREE.Vector3() }, uE2: { value: new THREE.Vector3() }, uExt: { value: 0.01 }, uDetail: { value: 0 } };
+    this.sat = pl.def.id === 'earth' ? new SatLayer() : null;
+    Object.assign(this.pU, { uSatF: { value: this.sat?.fine.tex ?? null }, uSatC: { value: this.sat?.coarse.tex ?? null }, uSatFI: { value: this.sat?.fine.info ?? new THREE.Vector4() }, uSatCI: { value: this.sat?.coarse.info ?? new THREE.Vector4() },
+      uRealC: { value: pl.def.id === 'earth' ? realTex.c : null }, uUseReal: { value: pl.def.id === 'earth' && realTex.c ? 1 : 0 } });
     const N = 150, geo = new THREE.PlaneGeometry(2, 2, N, N);
     this.patch = new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: PATCH_VERT, fragmentShader: buildPatchFrag(), uniforms: this.pU, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }));
     this.patch.frustumCulled = false; this.patch.visible = false; this.patch.renderOrder = 1;
@@ -128,7 +133,7 @@ export class CityLayer {
     pl.spin.add(this.bld);
     this._m = new THREE.Matrix4(); this._c = new THREE.Color();
   }
-  dispose() { this.patch.removeFromParent(); this.bld.removeFromParent(); this.patch.geometry.dispose(); this.patch.material.dispose(); this.bld.geometry.dispose(); this.bld.material.dispose(); }
+  dispose() { this.sat?.dispose(); this.patch.removeFromParent(); this.bld.removeFromParent(); this.patch.geometry.dispose(); this.patch.material.dispose(); this.bld.geometry.dispose(); this.bld.material.dispose(); }
 
   // próbki z map planety (dwuliniowo)
   _tex(arr, W, H, d, ch) {
@@ -154,11 +159,11 @@ export class CityLayer {
   // wywoływane co klatkę (po ustawieniu kamery)
   update(dt) {
     const G = this.G, pl = this.pl, cam = G.camera, R = pl.R;
-    if (pl.shattered) { this.patch.visible = this.bld.visible = false; return; }
+    if (pl.shattered) { this.patch.visible = this.bld.visible = false; this.sat?.update(dt, null, 1, false); return; }
     const camLocal = pl.worldToLocalDir(cam.position);
     const dist = cam.position.distanceTo(pl.position) / R;
     const altRough = dist - 1;
-    if (altRough > 0.08) { this.patch.visible = this.bld.visible = false; pl.closeFade = 1; this.on = false; return; }
+    if (altRough > 0.08) { this.patch.visible = this.bld.visible = false; pl.closeFade = 1; this.on = false; this.sat?.update(dt, camLocal, 1, false); return; }
     if (!this.cpu) { this.cpu = pl.tex.readCPU?.() || null; if (!this.cpu) return; }
     const sr = this.surfR(camLocal), alt = Math.max(1e-5, dist - sr);
     this.alt = alt; this.nadirR = sr;
@@ -171,8 +176,10 @@ export class CityLayer {
     this.pU.uExt.value = THREE.MathUtils.clamp(alt * 9, 0.003, 0.25);
     this.pU.uDetail.value = pl.def.kind === 0 ? 1 - THREE.MathUtils.smoothstep(alt, 0.006, 0.02) : 0;
     this.patch.visible = true;
+    if (this.sat) this.sat.update(dt, up, alt, alt < 0.014);
+    this.satOn = !!(this.sat && this.sat.active && this.sat.coverage > 0.25);
     // budynki (tylko Ziemia)
-    const want = pl.def.kind === 0 && alt < CITY_ALT;
+    const want = pl.def.kind === 0 && alt < CITY_ALT && !this.satOn;
     this.fade = THREE.MathUtils.clamp(this.fade + (want ? dt : -dt) * 1.5, 0, 1);
     this.bU.uFade.value = this.fade * this.fade * (3 - 2 * this.fade);
     this.bld.visible = this.fade > 0.001 && this.bld.count > 0;

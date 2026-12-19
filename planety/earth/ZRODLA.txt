@@ -1,0 +1,3 @@
+kolor.jpg  – NASA Blue Marble (domena publiczna), przez github.com/turban/webgl-earth
+dane.jpg   – R: światła nocne (NASA Black Marble, przez przykłady three.js), G: maska wody, B: wysokość terenu (NASA)
+Zdjęcia satelitarne miast są pobierane na żywo: Esri World Imagery (Esri, Maxar, Earthstar Geographics).
