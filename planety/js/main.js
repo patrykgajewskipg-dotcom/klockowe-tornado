@@ -10,6 +10,7 @@ import { CityLayer } from './city.js';
 import { Input } from './input.js';
 import { UI, Menu } from './ui.js';
 import { WEAPONS, CATS, explode } from './weapons.js';
+import './weapons2.js';
 import { PLANETS, planetById } from './planetdefs.js';
 import { BlackHole } from './objects.js';
 import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js';
@@ -772,7 +773,7 @@ class Game {
 }
 
 // ---------- start ----------
-const G = new Game();
+const G = new Game(); window.__G = G;
 G.start();
 (async () => {
   const pl = await G.loadMain(planetById('earth'));

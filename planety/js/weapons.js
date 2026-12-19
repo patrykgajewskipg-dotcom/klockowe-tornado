@@ -603,3 +603,6 @@ function tesla(G, pl, dir, power, size) {
 }
 
 export function weaponById(id) { return WEAPONS.find(w => w.id === id); }
+
+// eksport pomocników dla dodatkowych broni (weapons2.js)
+export { fireMissile, impactor, launchPoint, ctrlPoint, trail, beamWeapon, lightning, quake, volcano, wildfire, shockwave, tesla, bodyImpact, globalCracks };
