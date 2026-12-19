@@ -120,7 +120,7 @@ void main(){
     vec3 col=alb*diff*uSunCol*shadow*uSunDim;
     vec3 Hh=normalize(L+V);
     float fres=0.02+0.98*pow(1.0-max(dot(N,V),0.0),5.0);
-    float nh=max(dot(N,Hh),0.0); float spec=pow(nh,400.0)*2.5+pow(nh,60.0)*0.12*fres*4.0;
+    float nh=max(dot(N,Hh),0.0); float spec=pow(nh,400.0)*1.6+pow(nh,60.0)*0.05*fres*4.0;
     col+=uSunCol*shadow*uSunDim*(spec*(water*0.9+D.a*0.3))*smoothstep(0.0,0.1,gdl);
     col+=alb*water*fres*0.06*smoothstep(-0.1,0.2,gdl);
     col+=alb*0.004;

@@ -10,7 +10,7 @@ const FRAG = /* glsl */`
 in vec2 vUv;
 out vec4 outColor;
 uniform int uKind; uniform int uPass; uniform float uSeed;
-uniform sampler2D uMask; uniform vec2 uMaskTexel; uniform sampler2D uReal, uRealD; uniform float uUseReal;
+uniform sampler2D uMask; uniform vec2 uMaskTexel; uniform sampler2D uReal, uRealD, uRealC; uniform float uUseReal;
 uniform vec3 uCities[${CITIES.length}];
 uniform float uSea, uMount, uIce, uLava, uCloud;
 uniform vec3 uColA, uColB, uColSea;
@@ -114,6 +114,11 @@ void earth(vec3 d,out vec3 alb,out float h,out float lights,out float water,out 
     float iceR=smoothstep(0.62,0.8,min(rc.r,min(rc.g,rc.b)))*(1.0-wr);
     water=wr*(1.0-smoothstep(0.55,0.75,min(rc.r,min(rc.g,rc.b))));
     lights=pow(D4.r,1.8)*1.05*(1.0-wr)*(1.0-iceR);
+    // prawdziwe chmury (NASA), przerzedzone, żeby było widać lądy
+    float rcl=texture(uRealC,uv).r;
+    clouds=smoothstep(0.18,0.85,rcl)*0.85;
+    // ocean: głęboki granat jak na zdjęciach satelitarnych
+    alb=mix(alb,alb*vec3(0.45,0.32,0.42),wr);
   }
 }
 void moonLike(vec3 d,float seed,out vec3 alb,out float h){
@@ -270,12 +275,13 @@ void main(){
 }`;
 
 // prawdziwe tekstury Ziemi (wczytywane z folderu earth/)
-export const realTex = { c: null, d: null };
+export const realTex = { c: null, d: null, cl: null, failed: false };
 let realPromise = null;
 export function loadRealEarth() {
   if (realPromise) return realPromise;
   const one = (src) => new Promise((res) => { const img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; res(t); }; img.onerror = () => res(null); img.src = src; });
-  realPromise = Promise.all([one('earth/kolor.jpg'), one('earth/dane.jpg')]).then(([c, d]) => { realTex.c = c; realTex.d = d; return c && d; });
+  const V = '?v=2';
+  realPromise = Promise.all([one('earth/kolor.jpg' + V), one('earth/dane.jpg' + V), one('earth/chmury.jpg' + V)]).then(([c, d, cl]) => { realTex.c = c; realTex.d = d; realTex.cl = cl; realTex.failed = !(c && d); if (realTex.failed) console.warn('Nie wczytano map Ziemi'); return c && d; });
   return realPromise;
 }
 let maskTex = null, maskPromise = null;
@@ -304,7 +310,7 @@ export class Baker {
       vertexShader: 'out vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
       fragmentShader: FRAG,
       uniforms: {
-        uKind: { value: 0 }, uPass: { value: 0 }, uSeed: { value: 0 }, uMask: { value: null }, uReal: { value: null }, uRealD: { value: null }, uUseReal: { value: 0 }, uMaskTexel: { value: new THREE.Vector2(1 / 2048, 1 / 1024) },
+        uKind: { value: 0 }, uPass: { value: 0 }, uSeed: { value: 0 }, uMask: { value: null }, uReal: { value: null }, uRealD: { value: null }, uRealC: { value: null }, uUseReal: { value: 0 }, uMaskTexel: { value: new THREE.Vector2(1 / 2048, 1 / 1024) },
         uCities: { value: cities }, uSea: { value: 0.5 }, uMount: { value: 0.5 }, uIce: { value: 0.3 }, uLava: { value: 0 }, uCloud: { value: 0.5 },
         uColA: { value: new THREE.Color() }, uColB: { value: new THREE.Color() }, uColSea: { value: new THREE.Color() },
       }, depthTest: false, depthWrite: false,
@@ -325,7 +331,7 @@ export class Baker {
       u.uColSea.value.setRGB(...hslArr(c.seaHue, 0.7, 0.35));
     } else { u.uSeed.value = def.kind * 1.7; }
     u.uMask.value = maskTex;
-    u.uUseReal.value = (def.id === 'earth' && realTex.c && realTex.d) ? 1 : 0; u.uReal.value = realTex.c; u.uRealD.value = realTex.d;
+    u.uUseReal.value = (def.id === 'earth' && realTex.c && realTex.d) ? 1 : 0; u.uReal.value = realTex.c; u.uRealD.value = realTex.d; u.uRealC.value = realTex.cl || realTex.d;
   }
 
   // Generuje parę tekstur; dzieli rysowanie na pasy, aby nie przekroczyć limitu czasu GPU.

@@ -175,7 +175,7 @@ class Game {
     const key = def.id === 'custom' ? 'custom:' + JSON.stringify(def.custom) + W : def.id + W;
     if (this.texCache.has(key)) { const t = this.texCache.get(key); this.texCache.delete(key); this.texCache.set(key, t); return t; }
     if (def.kind === 0) await loadEarthMask();
-    if (def.id === 'earth') await loadRealEarth();
+    if (def.id === 'earth') { await loadRealEarth(); if (realTex.failed) this.toast?.('Nie wczytały się mapy Ziemi – odśwież stronę', 6000); }
     const tex = this.baker.bake(def, W, W / 2);
     tex.refs = 0;
     this.texCache.set(key, tex);

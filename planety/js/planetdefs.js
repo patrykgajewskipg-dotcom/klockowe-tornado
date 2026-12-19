@@ -3,7 +3,7 @@
 export const PLANETS = [
   { id: 'earth', name: 'Ziemia', desc: 'Kontynenty, oceany, miasta i chmury', kind: 0, type: 0, radius: 1.0,
     hScale: 0.018, sea: 0.5, bump: 1.0,
-    atmo: { beta: [0.18, 0.42, 1.0], mie: 0.25, height: 0.035, intensity: 1.0 },
+    atmo: { beta: [0.18, 0.42, 1.0], mie: 0.12, height: 0.03, intensity: 0.55 },
     clouds: { alt: 0.008, opacity: 0.9, speed: 0.004 }, tilt: 0.41, rot: 0.035, ui: ['#2b6fd6', '#3c8a3a'] },
   { id: 'moon', name: 'Księżyc', desc: 'Pradawne kratery i morza bazaltowe', kind: 1, type: 0, radius: 0.55,
     hScale: 0.02, sea: 0.0, bump: 1.4, atmo: null, clouds: null, tilt: 0.03, rot: 0.02, ui: ['#8c8c8c', '#4a4a4a'] },
