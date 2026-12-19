@@ -2,7 +2,7 @@
 Gra HTML/WebGL. Otwórz stronę w przeglądarce (Edge na Xboxie, pad podłączony).
 W menu jest TEST XBOX i TEST ZASIĘGU (diagnostyka wydajności).
 
-Wersja u66 (płynność na Xbox Series S): budowanie chunków rozłożone na klatki z limitem czasu, bez zmian w rozgrywce i wyglądzie.
+Wersja u67 (płynność na Xbox Series S): budowanie chunków rozłożone na klatki z limitem czasu, bez zmian w rozgrywce i wyglądzie. u67 naprawia dziury w mapie i błąd „megaGiantColl is not defined” z u66.
 Poprzednia wersja (sprzed u66) działa dalej pod adresem `.../klockowe-tornado/stara/` – natychmiastowy powrót bez wgrywania czegokolwiek.
 Stan sprzed zmian w historii: commit `6b10b0d` (cofnięcie: `git revert 5c6e123`).
 
