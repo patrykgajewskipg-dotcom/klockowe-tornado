@@ -50,3 +50,17 @@ Roboty i płyta (rb1–rb7, rg1, rg2, vsc, vscR, vscH, vscL, vspin, vrew, vrewR)
 (hullum, freesound.org/s/415557, 415556), vinyl_scratch (hello_flowers, freesound.org/s/28681), vinyl_backspin (il112, 182316),
 vinyl_rewind (TasmanianPower, 162493). Odwrócone/przyspieszone tylko przez zmianę prędkości odtwarzania.
 Okrzyki spikera (aFight, aPerf, aWin, aRound, aTime): Kenney, Voiceover Pack: Fighter, kenney.nl, licencja CC0.
+
+
+=== Drugie tyle dźwięków (grudzień 2026) – pliki pk_*.ogg (po kilka dźwięków w jednym pliku) ===
+Sonic Pi – próbki z biblioteki Sonic Pi (github.com/sonic-pi-net/sonic-pi, kopia: github.com/adafruit/Adafruit-Sound-Samples/sonic-pi),
+  wszystkie z Freesound na licencji CC0: stopy bd_*, werble sn_*, zestaw drum_*, elektroniczne elec_*, glitch_*, perc_*, tabla_*, misc_*, ambi_*,
+  guit_*, bass_* (basy), mehackit_* oraz pętle loop_* pocięte na kawałki (amen, breakbeat, compus, garzul, mika, safari, tabla, perc1, perc2,
+  electric, mehackit, 3d_printer, weirdo). Paczki: pk_sph, pk_spx, pk_spb, pk_lp*.
+FluidR3 GM (Frank Wen, licencja MIT) – instrumenty pk_f* (czelesta, dzwonki, wibrafon, dzwony rurowe, cymbały, klawinet, pianina, organy,
+  gitary, altówka, smyczki, trąbki, saksofony, obój, rożek angielski, fagot, pikolo, fletnia Pana, butelka, shakuhachi, kalimba, steel drum,
+  koto, shamisen, dudy, skrzypki, szehnaj, syntezatory i pady, basy) oraz zestawy perkusji i efekty pk_fdk (miotełki, power, elektro, jazz,
+  pokój, orkiestra, perkusja łacińska, taiko, odwrócony talerz, brawa, helikopter, telefon, oddech).
+ESC-50 (K. J. Piczak, CC BY-NC 3.0, nagrania z Freesound) – pk_esc2: apsik (freesound.org/s/171519), kaszel (freesound.org/s/169726), chrap (freesound.org/s/124795), bobas (freesound.org/s/59579), puk (freesound.org/s/101336), szklo (freesound.org/s/233607), ciuch (freesound.org/s/197121), dzwon (freesound.org/s/78381), samol (freesound.org/s/143560), fajer (freesound.org/s/119120), splyw (freesound.org/s/152958), budzik (freesound.org/s/209698), siorb (freesound.org/s/92978), szczot (freesound.org/s/220939), krok (freesound.org/s/223162), kap (freesound.org/s/261433), swierk (freesound.org/s/216213), puszka (freesound.org/s/69165), klaw (freesound.org/s/158653), pila (freesound.org/s/7974), hau2 (freesound.org/s/231762), miau2 (freesound.org/s/110011).
+Kenney – Voiceover Pack: Fighter (kenney.nl, CC0) – pk_ann: round 2, round 3, final round, it's a tie, player 1/2 wins;
+  „Finish it!” – Tim Rockk, Game Voice (opengameart.org, CC0).

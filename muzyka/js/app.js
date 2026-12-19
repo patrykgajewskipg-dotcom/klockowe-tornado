@@ -547,7 +547,7 @@ function tutTick(now) {
 setInterval(() => tutTick(performance.now()), 150);
 
 /* ---------- start ---------- */
-function parentNote() { if (!$('parent')) return; $('parent').innerHTML = (XBOX && !padSeen ? 'Dla rodzica: przytrzymaj przycisk ☰ i wybierz „Use game controls”,<br>a pad będzie sterował grą zamiast kursorem.' : '') + '<small class="ver">wersja 18.12 · dwa pady</small>'; }
+function parentNote() { if (!$('parent')) return; $('parent').innerHTML = (XBOX && !padSeen ? 'Dla rodzica: przytrzymaj przycisk ☰ i wybierz „Use game controls”,<br>a pad będzie sterował grą zamiast kursorem.' : '') + '<small class="ver">wersja 19.12 · 339 dźwięków</small>'; }
 function begin() {
   if (started) return; E.unlock(); started = true; $('splash').classList.add('out'); splashEnd = tt + .6; if (XBOX && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   const m = /[#&]s=([\w-]+)/.exec(location.hash), shared = m && L.decode(m[1]), old = store.get('now'), prev = old && L.decode(old);

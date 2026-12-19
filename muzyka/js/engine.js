@@ -83,11 +83,16 @@ class Engine {
   load(progress) {
     const R = root.RealSounds || { pitched: {}, hits: [] }, old = {}, ctx = this.ctx;
     for (const k in R.pitched) { old[k] = S.PITCHED[k].roots; S.PITCHED[k].roots = R.pitched[k]; }
-    const files = [...R.hits.map(h => [h, h]), ...Object.entries(R.pitched).flatMap(([k, rs]) => rs.map(r => [k + '_' + r, k + ':' + r]))];
+    /* paczki: kilka dźwięków w jednym pliku (pk_*.ogg), klucz -> [początek s, długość s] */
+    const PK = R.packs || {}, inPack = new Set(), bankKey = k => { const m = /^(.+)_(\d+)$/.exec(k); return m && R.pitched[m[1]] ? m[1] + ':' + m[2] : k; };
+    for (const p in PK) for (const k in PK[p]) inPack.add(k);
+    const files = [...R.hits.filter(h => !inPack.has(h)).map(h => [h, h]), ...Object.entries(R.pitched).flatMap(([k, rs]) => rs.filter(r => !inPack.has(k + '_' + r)).map(r => [k + '_' + r, k + ':' + r])), ...Object.keys(PK).map(p => ['pk_' + p, '#' + p])];
+    const cutPack = (p, b) => { const sr = b.sampleRate; for (const [k, [st, du]] of Object.entries(PK[p])) { const s0 = Math.round(st * sr), n = Math.max(1, Math.min(Math.round(du * sr), b.length - s0)), nb = ctx.createBuffer(b.numberOfChannels, n, sr), fi = Math.min(n >> 3, Math.round(sr * 0.001)), fo = Math.min(n >> 2, Math.round(sr * 0.004));
+      for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c).slice(s0, s0 + n); for (let i = 0; i < fi; i++) d[i] *= i / fi; for (let i = 0; i < fo; i++) d[n - 1 - i] *= i / fo; nb.copyToChannel(d, c); } bank[bankKey(k)] = nb; } };
     const fail = new Set(); let got = 0;
     const one = ([f, key]) => fetch((root.SND_DATA && root.SND_DATA[f]) || 'snd/' + f + '.ogg').then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); })
       .then(b => new Promise((ok, no) => { const p = ctx.decodeAudioData(b, ok, no); if (p && p.catch) p.catch(no); }))
-      .then(b => { bank[key] = b; }, () => { fail.add(key.split(':')[0]); })
+      .then(b => { if (key[0] === '#') cutPack(key.slice(1), b); else bank[key] = b; }, () => { if (key[0] === '#') { for (const k in PK[key.slice(1)]) fail.add(bankKey(k).split(':')[0]); } else fail.add(key.split(':')[0]); })
       .then(() => progress(0.7 * ++got / files.length));
     let i = 0; const lane = () => i < files.length ? one(files[i++]).then(lane) : Promise.resolve();
     return Promise.all(Array.from({ length: 6 }, lane)).then(() => {
