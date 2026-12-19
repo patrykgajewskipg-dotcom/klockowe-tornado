@@ -6,6 +6,7 @@ import { Planet, cubeSphere } from './planet.js';
 import { FX, P } from './fx.js';
 import { Audio, Music, Voice } from './audio.js';
 import { weaponIcon } from './icons.js';
+import { CityLayer } from './city.js';
 import { Input } from './input.js';
 import { UI, Menu } from './ui.js';
 import { WEAPONS, CATS, explode } from './weapons.js';
@@ -102,11 +103,15 @@ class CamCtl {
     const cp = Math.cos(this.pitch);
     cam.position.set(Math.sin(this.yaw) * cp, Math.sin(this.pitch), Math.cos(this.yaw) * cp).multiplyScalar(this.dist).add(this.target);
     cam.lookAt(this.target);
+    // przy samej ziemi kamera pochyla się, by widzieć budynki z ukosa
+    const surfR = f.city?.nadirR ?? 1, alt = this.dist / R - surfR;
+    const tilt = (1 - THREE.MathUtils.smoothstep(alt, 0.0012, 0.03)) * 1.0; if (tilt > 0) cam.rotateX(tilt);
     // wstrząsy
     this.trauma = Math.max(0, this.trauma - dt * 1.2);
     const s = this.trauma * this.trauma * R * 0.04 * (G.settings.shake ? 1 : 0);
     if (s > 0) { const t = performance.now() * 0.001; cam.position.add(V(Math.sin(t * 37) * s, Math.sin(t * 41 + 1) * s, Math.sin(t * 29 + 2) * s)); cam.rotateZ(Math.sin(t * 23) * this.trauma * 0.01); }
-    cam.near = Math.max(0.005, R * 0.02); cam.far = 30000; cam.updateProjectionMatrix();
+    const nearAlt = Math.max(1e-6, (this.dist / R - surfR)) * R;
+    cam.near = Math.max(R * 1e-5, Math.min(0.005 > R * 0.02 ? 0.005 : R * 0.02, nearAlt * 0.25)); cam.far = cam.near < R * 0.002 ? R * 400 : 30000; cam.updateProjectionMatrix();
   }
 }
 
@@ -547,23 +552,27 @@ class Game {
     const lt = inp.lt > 0.35;
     // kamera
     const R = this.focus?.R ?? 1;
+    const fpl = this.focus, close = fpl && fpl.type === 0 && !fpl.shattered && this.mode !== 'solar';
+    const surf = close && fpl.city?.nadirR ? fpl.city.nadirR : 1;
+    // zoom liczony od powierzchni – przy ziemi przybliża się płynnie aż do kilku kilometrów
+    const zoom = f => { const base = R * surf, alt = Math.max(R * 1e-4, this.cam.tdist - base); this.cam.tdist = base + alt * f; };
     if (Math.abs(inp.lx) + Math.abs(inp.ly) > 0) {
-      if (lt) { this.cam.tdist *= 1 + inp.ly * dt * 1.8; this.cam.yaw -= inp.lx * dt * 1.2; }
-      else { const k = Math.min(1.6, 0.6 + (this.cam.dist / R - 1) * 0.35); this.cam.yaw -= inp.lx * dt * 1.5 * k; this.cam.pitch += inp.ly * dt * 1.2 * k; }
+      if (lt) { zoom(1 + inp.ly * dt * 1.8); this.cam.yaw -= inp.lx * dt * 1.2 * Math.min(1, (this.cam.dist / R - surf) / 0.6); }
+      else { const k = Math.min(1.6, 0.6 + (this.cam.dist / R - 1) * 0.35) * Math.min(1, Math.max(0.0015, (this.cam.dist / R - surf) / 0.6)); this.cam.yaw -= inp.lx * dt * 1.5 * k; this.cam.pitch += inp.ly * dt * 1.2 * k; }
       if (this.cam.cine && this.mode === 'sandbox') this.cam.cine = false;
     }
     const mm = inp.consumeMouse();
     if (mm.dx || mm.dy) { this.cam.yaw -= mm.dx * 4; this.cam.pitch += mm.dy * 3; }
-    if (mm.wheel) this.cam.tdist *= 1 + mm.wheel * 0.1;
+    if (mm.wheel) zoom(1 + mm.wheel * 0.1);
     // tryb myszy (np. Edge na Xboxie bez trybu gry): obrót kamery przy krawędziach ekranu
     if (inp.lastDevice === 'mouse' && inp.mouse.active && !inp.mouse.right) {
       const mx = inp.mouse.x, my = inp.mouse.y;
       const ex = mx < 0.035 ? -1 : mx > 0.965 ? 1 : 0, ey = my < 0.05 ? -1 : my > 0.95 ? 1 : 0;
       this.cam.yaw -= ex * dt * 1.2; this.cam.pitch -= ey * dt * 0.9;
     }
-    if (inp.held.UP) this.cam.tdist *= 1 - dt * 1.2;
-    if (inp.held.DOWN) this.cam.tdist *= 1 + dt * 1.2;
-    this.cam.tdist = THREE.MathUtils.clamp(this.cam.tdist, R * 1.12, R * (this.mode === 'solar' ? 60 : 14));
+    if (inp.held.UP) zoom(1 - dt * 1.2);
+    if (inp.held.DOWN) zoom(1 + dt * 1.2);
+    this.cam.tdist = THREE.MathUtils.clamp(this.cam.tdist, close ? R * (surf + 0.0005) : R * 1.12, R * (this.mode === 'solar' ? 60 : 14));
     // kursor
     const cs = (lt ? 0.35 : 1.1) * s.cursorSpeed;
     this.cursor.x = THREE.MathUtils.clamp(this.cursor.x + inp.rx * dt * cs, -0.97, 0.97);
@@ -636,6 +645,7 @@ class Game {
     this.sun.target.position.copy(this.focus ? this.focus.position : V());
     this.render.skyU.uSunDir.value.copy(this.sunDir);
     this.cam.update(rdt);
+    { const pl = this.focus; if (pl && pl === this.main && pl.type === 0 && !pl.shattered && this.mode !== 'solar') { if (!pl.city && pl.tex?.readCPU) pl.city = new CityLayer(this, pl); pl.city?.update(rdt); this.camera.updateMatrixWorld(); } }
     this.updateLOD();
     // FX
     const f = this.focus;

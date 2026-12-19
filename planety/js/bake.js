@@ -330,7 +330,15 @@ export class Baker {
       rt.scissorTest = false;
     }
     r.setRenderTarget(prevRT); r.autoClear = prevAuto;
-    return { albedo: albedo.texture, extra: extra.texture, dispose() { albedo.dispose(); extra.dispose(); } };
+    // odczyt na CPU (raz, na żądanie) – potrzebny do rozstawiania budynków przy zbliżeniu
+    let cpu = null;
+    const readCPU = () => {
+      if (cpu) return cpu;
+      const a = new Uint8Array(W * H * 4), x = new Uint8Array(W * H * 4);
+      try { r.readRenderTargetPixels(albedo, 0, 0, W, H, a); r.readRenderTargetPixels(extra, 0, 0, W, H, x); } catch (e) { return null; }
+      return (cpu = { W, H, alb: a, ext: x });
+    };
+    return { albedo: albedo.texture, extra: extra.texture, readCPU, dispose() { albedo.dispose(); extra.dispose(); } };
   }
 }
 function hslArr(h, s, l) {

@@ -148,7 +148,7 @@ void main(){
     if(i>=uEvN) break;
     vec4 a=uEvA[i], bb=uEvB[i];
     float age=uTime-a.w; if(age<0.0) continue;
-    float th=acos(clamp(dot(d,a.xyz),-1.0,1.0));
+    float th=2.0*asin(clamp(length(d-a.xyz)*0.5,0.0,1.0));
     int ty=int(bb.y+0.5);
     if(ty==0){ float rr=bb.w*age; float w=0.012+bb.x*0.15; float ring=exp(-pow((th-rr)/w,2.0)); float f=exp(-age*0.6)*bb.z*(1.0-smoothstep(2.6,3.1,rr));
       ev+=vec3(1.0,0.75,0.5)*ring*f*3.0; }
@@ -161,8 +161,8 @@ void main(){
   }
   // kursor celowania
   if(uCursor.w>0.0){
-    float th=acos(clamp(dot(d,uCursor.xyz),-1.0,1.0));
-    float px=fwidth(th)*1.5;
+    float th=2.0*asin(clamp(length(d-uCursor.xyz)*0.5,0.0,1.0));
+    float px=max(fwidth(th)*1.5,1e-7);
     float ring=smoothstep(px,0.0,abs(th-uCursor.w))+smoothstep(px*1.5,0.0,abs(th-uCursor.w*0.35))*0.5+smoothstep(px*2.0,0.0,th-px)*0.0;
     ring+=smoothstep(px*2.5,0.0,th)*0.8;
     ev+=uCursorCol*ring*1.6;
@@ -455,11 +455,11 @@ export class Planet {
       }
       this.lightning = this.storms.length ? (Math.random() < 0.08 ? 1 : this.lightning * 0.7) : 0;
       this.cloudU.uLightning.value = this.lightning;
-      this.cloudU.uOpacity.value = this.def.clouds.opacity * Math.max(0.15, this.atmoHealth);
+      this.cloudU.uOpacity.value = this.def.clouds.opacity * Math.max(0.15, this.atmoHealth) * (this.closeFade ?? 1);
     }
     if (this.atmoU) {
       this.atmoU.uCenter.value.copy(this.root.position);
-      this.atmoU.uIntensity.value = this.def.atmo.intensity * this.atmoHealth;
+      this.atmoU.uIntensity.value = this.def.atmo.intensity * this.atmoHealth * (0.08 + 0.92 * (this.closeFade ?? 1));
       const dd = Math.min(1, this.dust);
       this.atmoU.uDust.value.set(1 - dd * 0.1, 1 - dd * 0.4, 1 - dd * 0.75);
     }
@@ -627,6 +627,7 @@ export class Planet {
   }
 
   dispose() {
+    this.city?.dispose(); this.city = null;
     this.clearPieces();
     this.root.parent?.remove(this.root);
     this.root.traverse(o => { if (o.material) o.material.dispose?.(); });
@@ -635,3 +636,4 @@ export class Planet {
     this.tex.dispose?.();
   }
 }
+export { SURF_FRAG, SURF_VERT };
