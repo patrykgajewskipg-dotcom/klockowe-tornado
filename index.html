@@ -15452,7 +15452,7 @@ function transmit(){const ph=M.ev.filter(e=>e.archived&&!e.sent&&e.kind==='photo
 function openJournal(){if(M.jrn||mode!=='game')return;M.jrn=true;M.jpage=M.jpage||0;setMode('jrn');if(document.exitPointerLock)document.exitPointerLock();renderJournal();UI.jrn.style.display='flex';maPaper&&maPaper()}
 function closeJournal(){if(!M.jrn)return;M.jrn=false;UI.jrn.style.display='none';resumeGame()}
 function renderJournal(){const pg=M.jpage,T=['Misja','Archiwum','Wskazówki','Notatka'];let h='<div class="pg"><div class="tb">'+T.map((t,i)=>(i===pg?'[ '+t+' ]':t)).join(' · ')+' &nbsp;|&nbsp; LB/RB lub ←/→ – strona, B/J – zamknij</div>';
- if(pg===0)h+='<h2>Dziennik terenowy – Placówka 7</h2><p>Twoje zadanie: sfotografować cztery opuszczone megastruktury – komin (ok. 500 m od stacji), chłodnie (1 km), elewator (2 km) i zaporę (5 km). Każdy dowód trafia do Centrali.</p><p><b>Jak to działa:</b><br>1) Aparat – przytrzymaj prawy przycisk (LT), żeby kadrować, puść, żeby zrobić zdjęcie.<br>2) Dyktafon – włącz (prawy przycisk) i czekaj. Nagranie jest ważne, gdy coś w nim słychać.<br>3) Zanieś dowody do stołu badawczego w stacji (prawy przycisk na stole).<br>4) Krótkofalówką wyślij zdjęcia do Centrali.</p><p>Latarka świeci, gdy trzymasz ją w ręku. Nadal możesz budować, kopać i używać wszystkiego, co znasz z gry.</p>';
+ if(pg===0)h+='<h2>Dziennik terenowy – Placówka 7</h2><p>Twoje zadanie: sfotografować dziesięć opuszczonych megastruktur – rozrzuconych wokół stacji, od komina (ok. 500 m) po zaporę (9 km). Wskazówki do kolejnych przychodzą od Centrali. Każdy dowód trafia do Centrali.</p><p><b>Jak to działa:</b><br>1) Aparat – przytrzymaj prawy przycisk (LT), żeby kadrować, puść, żeby zrobić zdjęcie.<br>2) Dyktafon – włącz (prawy przycisk) i czekaj. Nagranie jest ważne, gdy coś w nim słychać.<br>3) Zanieś dowody do stołu badawczego w stacji (prawy przycisk na stole).<br>4) Krótkofalówką wyślij zdjęcia do Centrali.</p><p>Latarka świeci, gdy trzymasz ją w ręku. Nadal możesz budować, kopać i używać wszystkiego, co znasz z gry.</p>';
  else if(pg===1){h+='<h2>Archiwum dowodów</h2><p>Zjawiska: <b>'+M.phen.size+'</b> · wysłane do Centrali: <b>'+M.sent.size+'/'+MEGA_CFG.total+'</b> · dowody: <b>'+M.ev.filter(e=>e.archived).length+'</b></p>';
   for(const k of Object.keys(PHD)){const p=PHD[k];if(!p.ready)continue;h+='<div class="row"><span>'+(M.phen.has(k)?p.name:'<span class="nf">???</span>')+'</span><span>'+(M.sent.has(k)?'wysłane':M.phen.has(k)?'w archiwum':'')+'</span></div>'}
   h+='<p style="margin-top:10px"><b>Przy sobie / w archiwum:</b></p>';if(!M.ev.length)h+='<p class="nf">Brak dowodów.</p>';for(const e of M.ev)h+='<div class="row"><span>'+e.title+' · '+e.info+' · dzień '+e.day+'</span><span>'+(e.sent?'wysłane':e.archived?'archiwum':'przy sobie')+'</span></div>'}
@@ -15671,9 +15671,9 @@ let MZB_=null;const mzB=()=>MZB_||(MZB_={C:BID.mz_conc,S:BID.mz_stain,J:BID.m_co
 // ---- miejsca budowli (bloki = metry). Stacja stoi w (0,0), wyjście patrzy w stronę -z ----
 const MZS={
  chim:{x:130,z:-485,px:165,pz:-485,pr:88,h:null},      // komin ~500 m
- cool:{x:-300,z:-960,x2:-450,z2:-990,px:-375,pz:-975,pr:150,h:null}, // chłodnie ~1 km
- silo:{x:360,z:-1965,px:260,pz:-1965,pr:232,h:null}}; // elewator ~2 km
-const DZ=-5000,DCR=222,DWL=214,DFL=30,BCZ=-6250,BR=950; // zapora ~5 km: oś, korona, woda, dno wąwozu, zbiornik
+ cool:{x:2600,z:400,x2:2450,z2:370,px:2525,pz:385,pr:150,h:null}, // chłodnie ~2,5 km w prawo
+ silo:{x:360,z:3600,px:260,pz:3600,pr:232,h:null}}; // elewator ~3,5 km za stacją
+const DZ=-9000,DCR=222,DWL=214,DFL=30,BCZ=-10250,BR=950; // zapora ~9 km: oś, korona, woda, dno wąwozu, zbiornik
 const megaH0=megaH;
 function mzPadH(s){if(s.h==null)s.h=Math.max(SEA+3,Math.min(78,megaH0(s.px,s.pz)));return s.h}
 function mzMeander(wz){const dz=wz-DZ;return Math.sin(dz*.0016)*90*sm3(200,700,dz)}
@@ -15775,6 +15775,96 @@ const MZT=[
  {k:'cool',name:'Chłodnie Kominowe',bb:()=>{const s=MZS.cool;return[s.x2-66,s.x+66,s.z2-66,s.z+66]},col:colCool,cell:2},
  {k:'silo',name:'Elewator Zbożowy',bb:()=>{const s=MZS.silo;return[s.x-314,s.x+54,s.z-34,s.z+34]},col:colSilo,cell:2},
  {k:'dam',name:'Zapora Wielkiego Zbiornika',bb:()=>[-792,792,DZ-46,DZ+216],col:colDam,cell:4}];
+
+// ===== etap 2: kolejne megastruktury (każda z klocków, z własną architekturą) =====
+Object.assign(MZS,{
+ tanks:{px:3900,pz:-3300,pr:200,h:null},    // baza zbiorników ~5 km, przód-prawo
+ tv:{px:-3000,pz:-700,pr:46,h:null},        // wieża telekomunikacyjna ~3 km w lewo
+ stat:{px:-3700,pz:3300,pr:62,h:null},      // posąg ~5 km, tył-lewo
+ mono:{px:5600,pz:4400,pr:132,h:null}});    // monolit ~7 km, tył-prawo
+const mzG=k=>mzPadH(MZS[k]);
+// WIADUKT kolejowy nad wąwozem przed zaporą: dźwigar skrzynkowy, bliźniacze filary, tor, słupy trakcyjne, przyczółki
+const VWZ=DZ+700,VDY=150,VX1=760;
+function colVia(wx,wz,h,set,B_){const dz=wz-VWZ,ax=Math.abs(wx);if(dz<-10||dz>10||ax>VX1+16)return;const adz=Math.abs(dz);
+ if(ax<=VX1){
+  if(adz<=7){set(VDY,B_.C);if(adz===7)set(VDY+1,B_.C);if(adz===3)set(VDY+1,B_.IR)}
+  if(adz<=5)for(let y=VDY-6;y<VDY;y++)set(y,y===VDY-6?B_.J:B_.C);
+  if(dz===-7&&((wx%45)+45)%45===0){for(let y=VDY+1;y<=VDY+8;y++)set(y,B_.IR)}
+  if(dz>=-7&&dz<=-3&&((wx%45)+45)%45===0)set(VDY+8,B_.IR);
+  const k=Math.round((wx+720)/90),px=-720+k*90;
+  if(k>=0&&k<=16&&Math.abs(wx-px)<=3&&h<VDY-10){
+   if(adz<=6)for(let y=VDY-10;y<=VDY-7;y++)set(y,B_.C);
+   if(Math.abs(wx-px)<=2&&adz>=2&&adz<=5)for(let y=h+1;y<VDY-10;y++)set(y,(y-h)%15===0?B_.J:B_.S)}}
+ else if(adz<=9&&h<VDY){for(let y=h+1;y<=VDY;y++)set(y,(y%10===0)?B_.J:B_.C)}}
+// BAZA ZBIORNIKÓW: kuliste zbiorniki gazu na nogach, zbiorniki walcowe z obwałowaniami, estakada rur, komin pochodni
+function colTanks(wx,wz,h,set,B_){const s=MZS.tanks,g=mzG('tanks'),cx=s.px,cz=s.pz;
+ for(let i=0;i<4;i++){const sx=cx-90+i*50,sz=cz-70,R=17,yc=g+26,d=Math.hypot(wx-sx,wz-sz);
+  if(d<=R){const o=Math.sqrt(R*R-d*d),ri=R-1.4,inn=d<ri?Math.sqrt(ri*ri-d*d):-1;for(let y=Math.round(yc-o);y<=Math.round(yc+o);y++){if(inn>=0&&Math.abs(y-yc)<inn-.5)continue;set(y,B_.WH)}}
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,lx=sx+Math.cos(a)*(R-.5),lz=sz+Math.sin(a)*(R-.5);if(Math.abs(wx-lx)<=1&&Math.abs(wz-lz)<=1)for(let y=g+1;y<=yc;y++)set(y,y%8===0?B_.J:B_.ST)}}
+ for(let i=0;i<3;i++){const tx=cx-60+i*80,tz=cz+45,r=32,d=Math.hypot(wx-tx,wz-tz);
+  if(d<=r){if(d>=r-1)for(let y=g+1;y<=g+24;y++)set(y,y===g+24?B_.J:B_.ST);set(Math.round(g+24+4*(1-d/r)),B_.ST);set(g,B_.C)}
+  if(d>r&&d<=r+1.6)set(g+20,B_.GR);
+  const bx=Math.abs(wx-tx),bz=Math.abs(wz-tz);if(Math.max(bx,bz)<=r+10&&Math.max(bx,bz)>=r+9)for(let y=g+1;y<=g+2;y++)set(y,B_.C)}
+ if(wx>=cx-110&&wx<=cx+140&&wz>=cz+3&&wz<=cz+7){const fr=((wx-cx)%8+8)%8===0;
+  if(fr&&(wz===cz+3||wz===cz+7))for(let y=g+1;y<=g+9;y++)set(y,B_.RU);if(fr)set(g+9,B_.RU);if(wz===cz+4||wz===cz+6)set(g+10,B_.ST)}
+ {const fx=cx+150,fz=cz-60,d=Math.hypot(wx-fx,wz-fz),Hf=Math.min(90,244-g);if(d<=2.6){for(let y=g+1;y<=g+Hf;y++)set(y,y>g+Hf-12?((Math.floor((g+Hf-y)/4)%2)?B_.WH:B_.RD):B_.ST)}}}
+// WIEŻA TELEKOMUNIKACYJNA: betonowy trzon, kosz z oknami, maszt z pasami ostrzegawczymi
+function colTv(wx,wz,h,set,B_){const s=MZS.tv,g=mzG('tv'),Ht=Math.min(205,246-g),ST=g+Ht-55,dx=wx-s.px,dz=wz-s.pz,d=Math.hypot(dx,dz);if(d>21)return;
+ if(d<=16&&d>=14.8)for(let y=g+1;y<=g+8;y++)set(y,y===g+8?B_.J:((y>=g+3&&y<=g+5&&(((Math.atan2(dz,dx)+3.1416)*15)|0)%4<2)?B_.WI:B_.C));
+ if(d<=16)set(g+8,B_.J);
+ for(let y=g+1;y<=ST;y++){const r=9-4*(y-g)/(ST-g);if(d<=r&&d>=r-1.3)set(y,(y-g)%15===0?B_.J:B_.C)}
+ for(let y=ST-22;y<=ST-6;y++){let r;if(y<ST-14)r=6+13*(y-(ST-22))/8;else if(y<=ST-8)r=19;else r=19-11*(y-(ST-8))/2;
+  if(d<=r){const shell=d>=r-1.4||y===ST-22||y===ST-15||y===ST-6;if(shell)set(y,(y>=ST-13&&y<=ST-10&&d>=r-1.4)?B_.WI:(y===ST-14?B_.J:B_.C))}}
+ if(d>5&&d<=6.5)set(ST,B_.GR);
+ for(let y=ST+1;y<=g+Ht;y++){const w=1.5-.9*(y-ST)/(g+Ht-ST);if(Math.abs(dx)<=w&&Math.abs(dz)<=w){set(y,(Math.floor((g+Ht-y)/6)%2)?B_.WH:B_.RD)}
+  else if((y-ST)%18===0&&d<=w+1.2&&(Math.abs(dx)<.6||Math.abs(dz)<.6))set(y,B_.AV)}}
+// POSĄG STRAŻNIKA: postać w kapturze, dłonie oparte na mieczu wbitym w cokół (własny projekt)
+function mzSeg(px,py,pz,ax,ay,az,bx,by,bz){const vx=bx-ax,vy=by-ay,vz=bz-az,t=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy+(pz-az)*vz)/(vx*vx+vy*vy+vz*vz)));return Math.hypot(px-ax-vx*t,py-ay-vy*t,pz-az-vz*t)}
+function colStat(wx,wz,h,set,B_){const s=MZS.stat,g=mzG('stat'),u=wx-s.px,v=wz-s.pz,au=Math.abs(u),av=Math.abs(v);if(au>31||av>31)return;
+ for(let k=0;k<3;k++){const hw=30-k*4;if(au<=hw&&av<=hw)for(let y=g+1+k*6;y<=g+6+k*6;y++)set(y,(y===g+6+k*6)?B_.J:B_.C)}
+ const PT=g+18,H=Math.min(150,246-PT);if(au>16||av>16)return;
+ const sh=[11,PT+.73*H,0],hd=[2.6,PT+.55*H,11];
+ for(let y=PT+1;y<=PT+H;y++){const t=(y-PT)/H;let id=0;
+  if(t<=.5){const ru=15-11*t,rv=12-10*t;if((u/ru)*(u/ru)+(v/rv)*(v/rv)<=1)id=B_.J}
+  else if(t<=.74){const ru=9.5+4*(t-.5),rv=7-4*(t-.5);if((u/ru)*(u/ru)+(v/rv)*(v/rv)<=1)id=B_.J}
+  else if(t<=.77){if(au<=12&&av<=5.5)id=B_.J}
+  else if(t<=.8){if(Math.hypot(u,v)<=3.2)id=B_.C}
+  if(t>.79&&t<.95){const yc=PT+.865*H,ry=.07*H,e=(u/5.2)**2+((v-.5)/6)**2+((y-yc)/ry)**2;if(e<=1)id=B_.C;
+   const eh=(u/7)**2+((v+1.2)/7.6)**2+((y-yc-1)/(ry*1.18))**2;if(eh<=1&&v<2.6&&!(e<=1&&v>1.8))id=B_.J}
+  for(const sg of [-1,1]){if(mzSeg(u,y,v,sg*sh[0],sh[1],sh[2],sg*hd[0],hd[1],hd[2])<=3.3)id=B_.J;if(Math.hypot(u-sg*hd[0],y-hd[1],v-hd[2])<=3)id=B_.C}
+  if(au<=1.2&&Math.abs(v-12)<=.7&&y<PT+.5*H)id=B_.ST;
+  if(y>=PT+.5*H&&y<=PT+.5*H+2&&au<=9&&Math.abs(v-12)<=1.2)id=B_.RU;
+  if(au<=1&&Math.abs(v-12)<=1&&y>PT+.5*H+2&&y<=PT+.6*H)id=B_.J;
+  if(Math.hypot(u,y-(PT+.62*H),v-12)<=2.2)id=B_.RU;
+  if(id)set(y,id)}}
+// MONOLIT: gładki betonowy blok bez okien, jedna szczelina i małe drzwi; przeznaczenie nieznane
+function colMono(wx,wz,h,set,B_){const s=MZS.mono,g=mzG('mono'),dx=wx-s.px,dz=wz-s.pz;if(Math.abs(dx)>90||Math.abs(dz)>90)return;const Hm=Math.min(185,246-g),top=g+Hm;
+ const slot=Math.abs(dx)<=2&&dz>=86;
+ for(let y=g;y<=top;y++){if(slot&&y>g&&y<=g+120){if(dz===86&&Math.abs(dx)<=1&&y<=g+3)set(y,BID.obsid||B_.J);else set(y,0);continue}set(y,(y-g)%12===0?B_.J:B_.C)}
+ if(((dx+90)%30)<4&&((dz+90)%30)<4&&Math.abs(dx)<88&&Math.abs(dz)<88)for(let y=top+1;y<=top+3;y++)set(y,B_.ST)}
+// LINIA WYSOKIEGO NAPIĘCIA: słupy kratownicowe i przewody z ugięciem, od rozdzielni pod zaporą prawie do stacji
+const PLX=-1300,PLZ0=DZ+750,PLS=500,PLN=14;let MZPY=null;
+function mzPylons(){if(MZPY)return MZPY;MZPY=[];for(let k=0;k<PLN;k++){const z=PLZ0+k*PLS,g=megaH(PLX,z),Hp=Math.min(105,246-g);MZPY.push({z,g,Hp,ua:g+Hp-12,la:g+Hp-28,top:g+Hp})}return MZPY}
+function colLine(wx,wz,h,set,B_){const dx=wx-PLX;if(Math.abs(dx)>21||wz<PLZ0-11||wz>PLZ0+(PLN-1)*PLS+11)return;const P=mzPylons();
+ const k=Math.round((wz-PLZ0)/PLS);if(k>=0&&k<PLN){const p=P[k],dz=wz-p.z,adx=Math.abs(dx),adz=Math.abs(dz);
+  if(adz<=10){const yt=p.g+p.Hp-30;
+   for(let y=p.g+1;y<=p.top;y++){const w=y<yt?9-6.5*(y-p.g)/(yt-p.g):(y>p.top-6?1:2.5);const m=Math.max(adx,adz);
+    let on=false;if(adx<=w&&adz<=w){if(adx>=w-1.2&&adz>=w-1.2)on=true;else if(m>=w-1&&(y-p.g)%12===0)on=true;else if(m>=w-1){const along=adx>=w-1?dz:dx,ph=((y-p.g)%12)/12,dir=(Math.floor((y-p.g)/12)%2)?1:-1;if(Math.abs(along-dir*w*(2*ph-1))<.9)on=true}}
+    if((y===p.ua||y===p.ua+1)&&adz<=1&&adx<=12)on=true;if((y===p.la||y===p.la+1)&&adz<=1&&adx<=19)on=true;
+    if(adz<=0.5&&((adx===12&&y<p.ua&&y>=p.ua-4)||(adx===19&&y<p.la&&y>=p.la-4)))on=true;
+    if(on)set(y,B_.IR)}
+   if(adx<=10&&adz<=10)set(p.g,B_.C)}}
+ const sI=Math.floor((wz-PLZ0)/PLS);if(sI<0||sI>=PLN-1)return;const a=P[sI],b=P[sI+1],t=(wz-a.z)/PLS;
+ for(const [off,ka] of [[-12,'u'],[12,'u'],[-19,'l'],[19,'l'],[0,'t']]){if(dx!==off)continue;const ya=ka==='u'?a.ua-4:ka==='l'?a.la-4:a.top,yb=ka==='u'?b.ua-4:ka==='l'?b.la-4:b.top;
+  const y=Math.round(ya+(yb-ya)*t-4*20*t*(1-t));set(y,B_.IR)}}
+MZT.push(
+ {k:'tv',name:'Wieża Telekomunikacyjna',bb:()=>{const s=MZS.tv;return[s.px-22,s.px+22,s.pz-22,s.pz+22]},col:colTv,cell:2},
+ {k:'tanks',name:'Baza Zbiorników',bb:()=>{const s=MZS.tanks;return[s.px-122,s.px+162,s.pz-96,s.pz+88]},col:colTanks,cell:2},
+ {k:'line',name:'Linia Wysokiego Napięcia',bb:()=>[PLX-22,PLX+22,PLZ0-12,PLZ0+(PLN-1)*PLS+12],col:colLine,cell:2,noH:true},
+ {k:'stat',name:'Posąg Strażnika',bb:()=>{const s=MZS.stat;return[s.px-32,s.px+32,s.pz-32,s.pz+32]},col:colStat,cell:2},
+ {k:'via',name:'Wiadukt nad Wąwozem',bb:()=>[-VX1-17,VX1+17,VWZ-11,VWZ+11],col:colVia,cell:2},
+ {k:'mono',name:'Monolit',bb:()=>{const s=MZS.mono;return[s.px-92,s.px+92,s.pz-92,s.pz+92]},col:colMono,cell:4});
+
 // wpisanie budowli i wody zbiornika do świeżo wygenerowanego chunka (ta sama funkcja buduje daleki widok)
 function mzFill(ch){const ox=ch.cx*CS,oz=ch.cz*CS,d=ch.d;let maxY=ch.maxY;
  if(ox+16>-1750&&ox<1750&&oz+16>BCZ-1400&&oz<DZ-6){for(let z=0;z<CS;z++)for(let x=0;x<CS;x++){const wx=ox+x,wz=oz+z;if(!mzInRes(wx,wz))continue;const h=megaH(wx,wz);
@@ -15810,19 +15900,19 @@ function mzFree(){for(const m of MZ.meshes){gl.deleteBuffer(m.vb);gl.deleteBuffe
 // teren: siatka wysokości z tej samej funkcji megaH, którą generuje się świat z klocków; kolor z tekstur bloków powierzchni
 function mzSurf(wx,wz,h){if(mzInRes(wx,wz)&&h<DWL)return[DWL+1,WATER,0];if(h<SEA)return[SEA+1,WATER,0];
  const top=h<=SEA+1?BID.sand:h>64?BID.snow:h>52?BID.stone:BID.grass;return[h+1,top,1]}
-function* mzTerrJob(cx,cz,sp,n,inner,tag){const N=n+1,H=new Float32Array(N*N),Y=new Float32Array(N*N),C=new Float32Array(N*N*3);
+function* mzTerrJob(cx,cz,sp,n,inner,tag,holes){const N=n+1,H=new Float32Array(N*N),Y=new Float32Array(N*N),C=new Float32Array(N*N*3);
  for(let j=0;j<N;j++){for(let i=0;i<N;i++){const wx=cx+(i-n/2)*sp,wz=cz+(j-n/2)*sp,h=megaH(wx,wz),s=mzSurf(wx,wz,h),k=j*N+i;H[k]=h;Y[k]=s[0]-.6;const c=mzCol(s[1],1),v=s[2]?.86+.24*hash2(Math.round(wx/sp),Math.round(wz/sp),97):1;C[k*3]=c[0]*v;C[k*3+1]=c[1]*v;C[k*3+2]=c[2]*v}yield}
  const data=new Float32Array(N*N*9);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,wx=cx+(i-n/2)*sp,wz=cz+(j-n/2)*sp,yl=Y[j*N+Math.max(0,i-1)],yr=Y[j*N+Math.min(n,i+1)],yd=Y[Math.max(0,j-1)*N+i],yu=Y[Math.min(n,j+1)*N+i];
   let nx=(yl-yr),nz=(yd-yu),ny=2*sp;const l=Math.hypot(nx,ny,nz);const o=k*9;data[o]=wx;data[o+1]=Y[k];data[o+2]=wz;data[o+3]=nx/l;data[o+4]=ny/l;data[o+5]=nz/l;
   const steep=ny/l<.75&&H[k]>SEA+1;const c=steep?mzCol(BID.stone,0):null;data[o+6]=c?c[0]:C[k*3];data[o+7]=c?c[1]:C[k*3+1];data[o+8]=c?c[2]:C[k*3+2]}
  yield;
- const idx=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x0=cx+(i-n/2)*sp,z0=cz+(j-n/2)*sp,x1=x0+sp,z1=z0+sp;if(inner[0]<inner[2]&&x0>=inner[0]&&x1<=inner[2]&&z0>=inner[1]&&z1<=inner[3])continue;const a=j*N+i,b=a+1,c=a+N,d=c+1;idx.push(a,c,b,b,c,d)}
+ const idx=[];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x0=cx+(i-n/2)*sp,z0=cz+(j-n/2)*sp,x1=x0+sp,z1=z0+sp;if(inner[0]<inner[2]&&x0>=inner[0]&&x1<=inner[2]&&z0>=inner[1]&&z1<=inner[3])continue;if(holes&&holes.some(r=>x0>=r[0]&&x1<=r[2]&&z0>=r[1]&&z1<=r[3]))continue;const a=j*N+i,b=a+1,c=a+N,d=c+1;idx.push(a,c,b,b,c,d)}
  mzUpload(data,new Uint16Array(idx),tag,inner);MZ.ready[tag]=true}
 // budowla: próbkowanie tej samej funkcji kolumn co w chunkach (gęsto), potem siatka powierzchni scalona w prostokąty
 function* mzStructJob(T){const b=T.bb(),c=T.cell,nx=Math.ceil((b[1]-b[0]+1)/c),nz=Math.ceil((b[3]-b[2]+1)/c),ny=Math.ceil(CH/c),G=new Uint16Array(nx*ny*nz);let cnt=0;
  for(let k=0;k<nz;k++){for(let i=0;i<nx;i++){for(let sz=0;sz<c;sz++)for(let sx=0;sx<c;sx++){const wx=b[0]+i*c+sx,wz=b[2]+k*c+sz;if(wx>b[1]||wz>b[3])continue;
-   T.col(wx,wz,megaH(wx,wz),(y,id)=>{if(!id||id===WATER||y<0||y>=CH)return;const p=(((y/c)|0)*nz+k)*nx+i;if(!G[p]){G[p]=id;cnt++}},mzB())}
+   T.col(wx,wz,T.noH?0:megaH(wx,wz),(y,id)=>{if(!id||id===WATER||y<0||y>=CH)return;const p=(((y/c)|0)*nz+k)*nx+i;if(!G[p]){G[p]=id;cnt++}},mzB())}
   if((i&7)===7)yield}yield}
  const P=[];let quads=0;const flush=()=>{if(!P.length)return;const nq=P.length/36,data=new Float32Array(P),idx=new Uint16Array(nq*6);for(let q=0;q<nq;q++){const v=q*4;idx.set([v,v+1,v+2,v,v+2,v+3],q*6)}mzUpload(data,idx,T.k,[0,0,0,0]);P.length=0};
  const dims=[nx,ny,nz],get=(x,y,z)=>(x<0||y<0||z<0||x>=nx||y>=ny||z>=nz)?0:G[(y*nz+z)*nx+x],org=[b[0],0,b[2]];
@@ -15837,19 +15927,21 @@ function* mzStructJob(T){const b=T.bb(),c=T.cell,nx=Math.ceil((b[1]-b[0]+1)/c),n
      for(let l=0;l<hh;l++)for(let t=0;t<w;t++)mask[n+t+l*du]=0;k+=w;n+=w}}
    yield}}
  flush();MZ.ready[T.k]=true;MZ.stats[T.k]={cells:cnt,quads}}
-function* mzAllJobs(){const Bq=[-8128,-10728,8128,5528];MZ.tStart=performance.now();MZ.work=0;
- yield* mzTerrJob(0,-2600,256,200,Bq,'terrC');
- yield* mzTerrJob(0,-2600,64,254,[-2032,-6696,2032,1432],'terrB');
+// poziomy terenu: C 256 m (51 km), B 80 m (20 km) z dziurami pod A1 (stacja) i A2 (zapora, 16 m)
+const MZA1=[-2000,-2000,2000,2000],MZA2=[-2000,DZ-2280,2000,DZ+1720];
+function* mzAllJobs(){const Bq=[-10160,-11360,10160,8960];MZ.tStart=performance.now();MZ.work=0;
+ yield* mzTerrJob(0,-1200,256,200,Bq,'terrC');
+ yield* mzTerrJob(0,-1200,80,254,[0,0,0,0],'terrB',[MZA1,MZA2]);
  for(const T of MZT)yield* mzStructJob(T);
- yield* mzTerrJob(0,-600,16,254,[0,0,0,0],'terrA1');
- yield* mzTerrJob(0,-4664,16,254,[0,0,0,0],'terrA2');
+ yield* mzTerrJob(0,0,16,250,[0,0,0,0],'terrA1');
+ yield* mzTerrJob(0,DZ-280,16,250,[0,0,0,0],'terrA2');
  MZ.built=true;MZ.tBuilt=performance.now()-MZ.tStart}
 function mzWork(ms){if(!MZ.q)return;const t0=performance.now();while(performance.now()-t0<ms){const r=MZ.q.next();if(r.done){MZ.q=null;break}}}
 // promień, w którym wszystkie chunki są wczytane i mają siatkę – tam rysujemy tylko prawdziwe klocki
 function mzCover(){const R=settings.rd,pcx=Math.floor(player.x/CS),pcz=Math.floor(player.z/CS);let ok=0;
  for(let r=1;r<=R;r++){let good=true;for(let dz=-r;dz<=r&&good;dz++)for(let dx=-r;dx<=r;dx++){const q=dx*dx+dz*dz;if(q>r*r||q<=(r-1)*(r-1))continue;const c=chunks.get(ck(pcx+dx,pcz+dz));if(!c||!c.d||!(c.mesh||c.wmesh)){good=false;break}}if(!good)break;ok=r}
  return Math.max(0,ok-1)*CS}
-const MZF={n:2600,f:16000,max:.82};
+const MZF={n:2600,f:22000,max:.82};
 function mzFar(vm,t){if(!MEGA)return;
  if(!MZ.prog){try{mzInitProg()}catch(e){console.error('mz prog',e);return}}
  if(!MZ.q&&!MZ.built&&!MZ.meshes.length)MZ.q=mzAllJobs();
@@ -15877,28 +15969,46 @@ megaFar=mzFar;
 // mgła: na tej mapie bez sztucznej mgły zasięgu – tylko lekka mgiełka powietrza, ta sama dla klocków i dalekiego widoku
 {const _f=megaFog;megaFog=function(){if(!MEGA)return _f();if(typeof envFogOn!=='undefined'&&envFogOn)return;fogNear=MZF.n;fogFar=MZF.f*(1-storm*.6);window.__fogS=fogFar}}
 // nowa mapa Megalofobii (nowy SEED) – przelicz podesty i daleki widok
-{const _p=window.megaPre;window.megaPre=function(){for(const k in MZS)MZS[k].h=null;if(MZ.prog)mzFree();MZ.q=null;MZ.built=false;MZ.stats={};return _p.apply(this,arguments)}}
+{const _p=window.megaPre;window.megaPre=function(){for(const k in MZS)MZS[k].h=null;MZPY=null;if(MZ.prog)mzFree();MZ.q=null;MZ.built=false;MZ.stats={};return _p.apply(this,arguments)}}
 
 // ---- misje: zdjęcia prawdziwych budowli zamiast dekoracji ----
 for(const k of Object.keys(PHD))delete PHD[k];
 for(const T of MZT)PHD[T.k]={name:T.name,ready:true};
 MEGA_CFG.total=MZT.length;
 Object.assign(CTL,{
- chim:{react:'Komin ma ponad dwieście metrów. Nikt nie pamięta, kiedy ostatni raz dymił.',tip:'Kilometr od stacji, na lewo od drogi, stoją dwie chłodnie. Zrób zdjęcie, na którym widać obie.'},
- cool:{react:'Chłodnie są puste. W misach na dnie stoi woda, ale nikt jej nie pompuje.',tip:'Dwa kilometry dalej, po prawej, jest elewator. Galeria przenośnika biegnie tam na wysokości osiemdziesięciu metrów.'},
- silo:{react:'Silosy są pełne. Nie wiemy czego.',tip:'Pięć kilometrów prosto przed stacją, za grzbietem gór, stoi zapora. Z korony widać cały zbiornik.'},
- dam:{react:'Zapora trzyma prawie dwieście metrów wody. Zapisz to i wracaj.'}});
+ chim:{react:'Komin ma ponad dwieście metrów. Nikt nie pamięta, kiedy ostatni raz dymił.',tip:'Dwa i pół kilometra w prawo od stacji stoją dwie chłodnie. Zrób zdjęcie, na którym widać obie.'},
+ cool:{react:'Chłodnie są puste. W misach na dnie stoi woda, ale nikt jej nie pompuje.',tip:'Trzy kilometry w lewo od stacji stoi wieża telekomunikacyjna. Kosz z oknami jest na wysokości ponad stu metrów.'},
+ tv:{react:'Wieża nie nadaje. Ale światła na maszcie wciąż się palą.',tip:'Trzy i pół kilometra za stacją jest elewator zbożowy. Galeria przenośnika biegnie tam na wysokości osiemdziesięciu metrów.'},
+ silo:{react:'Silosy są pełne. Nie wiemy czego.',tip:'Pięć kilometrów od stacji, przed nią i w prawo, jest baza zbiorników. Kule na nogach widać z daleka.'},
+ tanks:{react:'Zbiorniki są szczelne. Ciśnienie w kulach wciąż rośnie.',tip:'Linia wysokiego napięcia zaczyna się prawie dwa kilometry przed stacją, po lewej, i biegnie siedem kilometrów aż pod zaporę. Sfotografuj słupy.'},
+ line:{react:'Przewody są pod napięciem. Elektrownia pod zaporą pracuje, choć nikt jej nie obsługuje.',tip:'Pięć kilometrów od stacji, za nią i w lewo, na cokole stoi Strażnik. Ma sto pięćdziesiąt metrów.'},
+ stat:{react:'Nikt nie zamawiał tego posągu. W archiwum nie ma o nim ani słowa.',tip:'Osiem kilometrów przed stacją, nad wąwozem pod zaporą, biegnie wiadukt kolejowy. Tor kończy się w powietrzu po obu stronach.'},
+ via:{react:'Po tym wiadukcie nigdy nie przejechał pociąg. Szyny są nowe.',tip:'Siedem kilometrów od stacji, za nią i w prawo, stoi betonowy blok bez okien. Ma tylko jedne drzwi.'},
+ mono:{react:'Drzwi do monolitu są zamknięte od środka.',tip:'Dziewięć kilometrów prosto przed stacją, za wiaduktem, stoi zapora. Z korony widać cały zbiornik.'},
+ dam:{react:'Zapora trzyma prawie dwieście metrów wody. To wszystko, co kazano nam zapisać.'}});
 function mzH(k){const s=MZS[k];return mzPadH(s)}
 phTargets=function(){const out=[];const c=MZS.chim,gc=mzH('chim'),Hc=Math.min(205,248-gc);
  out.push({ph:'chim',pts:[[c.x,gc+5,c.z],[c.x,gc+Hc/2,c.z],[c.x,gc+Hc,c.z],[c.x+70,gc+20,c.z]],c:[c.x,gc+Hc/2,c.z]});
  const o=MZS.cool,go=mzH('cool'),Ho=Math.min(160,246-go);out.push({ph:'cool',pts:[[o.x,go+Ho,o.z],[o.x2,go+Ho,o.z2],[o.x,go+Ho/2,o.z],[o.x2,go+Ho/2,o.z2]],c:[(o.x+o.x2)/2,go+Ho/2,(o.z+o.z2)/2]});
  const s=MZS.silo,gs=mzH('silo');out.push({ph:'silo',pts:[[s.x-67,gs+118,s.z],[s.x,gs+40,s.z],[s.x-180,gs+50,s.z],[s.x+40,gs+40,s.z]],c:[s.x-60,gs+60,s.z]});
  out.push({ph:'dam',pts:[[-500,DCR,DZ],[0,DCR,DZ],[500,DCR,DZ],[0,120,DZ+90]],c:[0,130,DZ+40]});
+ {const t=MZS.tv,g=mzG('tv'),H=Math.min(205,246-g);out.push({ph:'tv',pts:[[t.px,g+10,t.pz],[t.px,g+H-65,t.pz],[t.px,g+H,t.pz]],c:[t.px,g+H/2,t.pz]})}
+ {const t=MZS.tanks,g=mzG('tanks');out.push({ph:'tanks',pts:[[t.px-90,g+26,t.pz-70],[t.px+60,g+26,t.pz-70],[t.px,g+15,t.pz+45],[t.px+150,g+80,t.pz-60]],c:[t.px,g+25,t.pz]})}
+ {const P=mzPylons();out.push({ph:'line',pts:P.map(q=>[PLX,q.top-20,q.z]),c:[PLX,P[3].top-20,P[3].z]})}
+ {const t=MZS.stat,g=mzG('stat'),H=Math.min(150,246-g-18);out.push({ph:'stat',pts:[[t.px,g+10,t.pz],[t.px,g+18+H*.5,t.pz],[t.px,g+18+H*.87,t.pz]],c:[t.px,g+18+H*.5,t.pz]})}
+ out.push({ph:'via',pts:[[-600,VDY,VWZ],[0,VDY,VWZ],[600,VDY,VWZ],[0,90,VWZ]],c:[0,VDY-10,VWZ]});
+ {const t=MZS.mono,g=mzG('mono'),H=Math.min(185,246-g);out.push({ph:'mono',pts:[[t.px-90,g+H,t.pz+90],[t.px+90,g+H,t.pz+90],[t.px,g+H/2,t.pz+90],[t.px,g+H,t.pz]],c:[t.px,g+H/2,t.pz]})}
  return out};
 photoInfo=function(r){const d=r50(r.dist),b=bearing(r.dx,r.dz);
  if(r.ph==='chim'){const g=mzH('chim');return`Komin żelbetowy, wysokość ${Math.min(205,248-g)} m, ~${d} m, kierunek: ${b}`}
  if(r.ph==='cool'){const g=mzH('cool');return`Dwie chłodnie hiperboliczne, wysokość ${Math.min(160,246-g)} m, ~${d} m, kierunek: ${b}`}
  if(r.ph==='silo')return`Elewator: 15 silosów, wieża robocza 118 m, ~${d} m, kierunek: ${b}`;
+ if(r.ph==='tv'){const g=mzG('tv');return`Wieża telekomunikacyjna, wysokość ${Math.min(205,246-g)} m, kosz z oknami, ~${d} m, kierunek: ${b}`}
+ if(r.ph==='tanks')return`Cztery kule gazowe po 34 m średnicy i trzy zbiorniki walcowe po 64 m, ~${d} m, kierunek: ${b}`;
+ if(r.ph==='line')return`Linia wysokiego napięcia: ${PLN} słupów po ~100 m, przęsła po ${PLS} m, ~${d} m, kierunek: ${b}`;
+ if(r.ph==='stat'){const g=mzG('stat');return`Posąg na cokole, wysokość postaci ${Math.min(150,246-g-18)} m, ~${d} m, kierunek: ${b}`}
+ if(r.ph==='via')return`Wiadukt kolejowy, długość ~1,5 km, tor ${VDY} m n.p.m., ~${d} m, kierunek: ${b}`;
+ if(r.ph==='mono'){const g=mzG('mono');return`Betonowy blok 180×180 m, wysokość ${Math.min(185,246-g)} m, bez okien, ~${d} m, kierunek: ${b}`}
  return`Zapora ciężka, wysokość ${DCR-DFL} m, korona ~1,4 km, ~${d} m, kierunek: ${b}`};
 recFinish=function(t){const r=M.rec;M.rec=null;UI.rec.style.display='none';maClick&&maClick(.5,700);let best=null;
  for(const q of phTargets()){const dd=Math.hypot(q.c[0]-player.x,q.c[2]-player.z);if(dd<900&&(!best||dd<best.d))best={k:q.ph,d:dd}}
@@ -15908,12 +16018,17 @@ recFinish=function(t){const r=M.rec;M.rec=null;UI.rec.style.display='none';maCli
 megaBuildings=function(){};
 summonGiant=function(){toast('Na tej mapie nie ma już olbrzyma – są prawdziwe budowle.','i',4000)};
 {const _k=giveMegaKit;giveMegaKit=function(){_k();if(inv[7]&&inv[7].id===BID.m_sum){inv[7]=null;try{renderHotbar()}catch(e){}}}}
-window.__mz={MZ,MZS,MZT,MZF,DZ,DCR,DWL,mzCover,colDam,mzInRes,
+window.__mz={MZ,MZS,MZT,MZF,DZ,DCR,DWL,mzCover,colDam,mzInRes,mzPylons,
  targets:()=>{const gc=mzH('chim'),go=mzH('cool'),gs=mzH('silo');return[
   {n:'Widok 500 m – komin',x:MZS.chim.x,z:MZS.chim.z,y:gc+Math.min(205,248-gc)*.5},
-  {n:'Widok 1 km – chłodnie',x:(MZS.cool.x+MZS.cool.x2)/2,z:(MZS.cool.z+MZS.cool.z2)/2,y:go+80},
-  {n:'Widok 2 km – elewator',x:MZS.silo.x-60,z:MZS.silo.z,y:gs+60},
-  {n:'Widok 5 km – zapora',x:0,z:DZ,y:150}]}};
+  {n:'Widok 2,5 km – chłodnie',x:(MZS.cool.x+MZS.cool.x2)/2,z:(MZS.cool.z+MZS.cool.z2)/2,y:go+80},
+  {n:'Widok 3,5 km – elewator (za stacją)',x:MZS.silo.x-60,z:MZS.silo.z,y:gs+60},
+  {n:'Widok 3 km – wieża TV',x:MZS.tv.px,z:MZS.tv.pz,y:mzG('tv')+120},
+  {n:'Widok 5 km – zbiorniki',x:MZS.tanks.px,z:MZS.tanks.pz,y:mzG('tanks')+25},
+  {n:'Widok 5 km – posąg (za stacją)',x:MZS.stat.px,z:MZS.stat.pz,y:mzG('stat')+90},
+  {n:'Widok 8,3 km – wiadukt',x:0,z:VWZ,y:VDY},
+  {n:'Widok 7 km – monolit (za stacją)',x:MZS.mono.px,z:MZS.mono.pz,y:mzG('mono')+90},
+  {n:'Widok 9 km – zapora',x:0,z:DZ,y:150}]}};
 
 
 window.megaH=megaH;window.megaSpawn=megaSpawn;window.megaFar=megaFar;window.megaIntro=megaIntro;window.megaFog=megaFog;window.megaGiantColl=megaGiantColl;window.FAR_=FAR;window.__fm=()=>FM;
@@ -15972,7 +16087,7 @@ const PXMAP={stala:.92e6,'720':.92e6,'900':1.44e6,'1080':2.1e6,auto:.55e6};
  const bRes=mkBtn(resTxt(),'background:#3a5a8a',()=>{const i=RESO.indexOf(q_('kt_res','stala'));const n=RESO[(i+1)%RESO.length];s_('kt_res',n);applyRes();bRes.textContent=resTxt()});
  const bT=mkBtn('🧪 TEST XBOX – automatyczny benchmark (ok. 7 min)','background:#7a3a8a',()=>startBench('full'));
  const bG=mkBtn('📐 TEST ZASIĘGU 4 / 8 / 12 – 3 powtórzenia (ok. 6 min)','background:#2f6a5a',()=>startBench('range'));
- const bM=mkBtn('🏗 TEST MEGALOFOBII – widok 500 m / 1 / 2 / 5 km, przeloty (ok. 3 min)','background:#5a4a2a',()=>startBench('mega'));
+ const bM=mkBtn('🏗 TEST MEGALOFOBII – widoki od 500 m do 9 km, przeloty (ok. 4 min)','background:#5a4a2a',()=>startBench('mega'));
  const bR=mkBtn('📋 OSTATNI RAPORT TESTU','background:#4a4a55',()=>showLast());
  let a=pn;for(const x of [bT,bG,bM,bR,bLod,bRes]){a.insertAdjacentElement('afterend',x);a=x}
 })();
@@ -16032,7 +16147,7 @@ function scMega(){const S=[];const fast=(+q_('kt_benchfast','0')||0)?.2:1;const 
  for(const T of Z.targets())add(T.n,10,()=>{st()},t=>{look(T.x,T.z,T.y);player.yaw+=Math.sin(t*.6)*.05});
  add('Panorama 360° ze stacji',12,()=>{st(14)},t=>{player.yaw=t*.52;player.pitch=.02});
  add('Lot do komina 40 m/s',12,()=>{st(30)},t=>{const p=player;p.z=-10.5-Math.min(420,t*40);p.x=.5+Math.min(40,t*3);const g=ground(p.x,p.z);p.y=Math.max(g+30,p.y);look(40,-500,150)});
- add('Szybki lot w stronę zapory 70 m/s',14,()=>{const p=player;p.fly=true;p.vx=p.vy=p.vz=0;p.x=0;p.z=-1300;p.y=ground(0,-1300)+70},t=>{const p=player;p.z=-1300-t*70;const g=ground(p.x,p.z);p.y=Math.max(g+40,p.y);p.yaw=0;p.pitch=-.02});
+ add('Szybki lot w stronę zapory 70 m/s',14,()=>{const p=player;p.fly=true;p.vx=p.vy=p.vz=0;p.x=0;p.z=-4300;p.y=ground(0,-4300)+70},t=>{const p=player;p.z=-4300-t*70;const g=ground(p.x,p.z);p.y=Math.max(g+40,p.y);p.yaw=0;p.pitch=-.02});
  add('Korona zapory – widok na zbiornik',10,()=>{const p=player;p.fly=true;p.vx=p.vy=p.vz=0;p.x=120;p.z=Z.DZ;p.y=Z.DCR+3},t=>{player.yaw=t*.35;player.pitch=-.12});
  return S}
 function sc(){

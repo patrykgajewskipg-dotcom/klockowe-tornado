@@ -18,3 +18,10 @@ Studio muzyczne dla dziecka, sterowane padem Xbox: https://patrykgajewskipg-dotc
 ## Pigeon Apocalypse – test wykonalności
 
 Gołębie w split-screenie na 2 pady (Godot 4.7.1, eksport Web): https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/golab/ (pliki w folderze `golab/`). MENU na padzie = benchmark.
+
+## Megalofobia – etap 2 (aktualna wersja)
+- Mapa Megalofobii jest dużo większa: 10 budowli rozstawionych dookoła stacji, od komina (0,5 km) po zaporę (9 km).
+- Nowe budowle z klocków: wieża telekomunikacyjna, baza zbiorników, linia wysokiego napięcia (14 słupów, 7 km), posąg Strażnika, wiadukt kolejowy nad wąwozem, monolit.
+- Centrala prowadzi wskazówkami przez wszystkie 10 celów.
+- Pozostałe mapy bez zmian.
+- Poprzednia wersja (Megalofobia, etap 1): folder `mz1/`.
