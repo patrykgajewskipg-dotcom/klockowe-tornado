@@ -1,0 +1,266 @@
+// Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
+import * as THREE from 'three';
+import { NOISE, EQUI, TONEMAP } from './glsl.js';
+
+const FS_VERT = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
+
+// ---------- niebo: mgławice wypiekane raz + gwiazdy proceduralne ----------
+const NEB_FRAG = /* glsl */`
+varying vec2 vUv; uniform float uSeed;
+${NOISE}
+${EQUI}
+void main(){
+  vec3 d=uvToDir(vUv);
+  vec3 q=d*1.6+uSeed;
+  float w1=fbm(q*1.3,5), w2=fbm(q*1.3+4.1,5);
+  vec3 p=d*2.2+vec3(w1,w2,w1*w2)*1.2+uSeed;
+  float n=fbm(p,7)*0.5+0.5;
+  float n2=fbm(p*2.3+7.0,6)*0.5+0.5;
+  float band=exp(-pow(dot(d,normalize(vec3(0.3,1.0,0.2)))/0.35,2.0));
+  float dens=pow(smoothstep(0.42,0.95,n),2.0)*(0.25+band*0.9);
+  vec3 c1=vec3(0.30,0.10,0.45), c2=vec3(0.05,0.22,0.45), c3=vec3(0.65,0.20,0.25);
+  vec3 col=mix(c1,c2,smoothstep(0.3,0.7,n2));
+  col=mix(col,c3,smoothstep(0.65,0.85,fbm(p*0.7+2.0,4)*0.5+0.5)*0.6);
+  float dust=smoothstep(0.5,0.75,fbm(p*3.0+11.0,5)*0.5+0.5)*band;
+  vec3 neb=col*dens*0.55*(1.0-dust*0.8)+vec3(0.9,0.85,1.0)*band*0.02*(n*0.6+0.4)*(1.0-dust);
+  gl_FragColor=vec4(neb,1.0);
+}`;
+const SKY_VERT = `varying vec3 vDir; void main(){ vDir=position; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`;
+const SKY_FRAG = /* glsl */`
+uniform sampler2D uNeb; uniform vec3 uSunDir; uniform float uSunVis, uBright;
+varying vec3 vDir;
+${EQUI}
+float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float stars(vec3 d,float sc,float th){
+  vec3 p=d*sc; vec3 i=floor(p); vec3 f=fract(p);
+  float h=h3(i); if(h<th) return 0.0;
+  vec3 c=vec3(h3(i+1.3),h3(i+2.7),h3(i+5.1))*0.7+0.15;
+  float dd=length(f-c); float px=sc*0.0009;
+  return smoothstep(px*2.5,0.0,dd)*pow((h-th)/(1.0-th),2.0);
+}
+void main(){
+  vec3 d=normalize(vDir);
+  vec3 col=texture(uNeb,dirToUV(d)).rgb*uBright;
+  float s=stars(d,180.0,0.985)*2.5+stars(d,420.0,0.992)*1.2+stars(d,900.0,0.995)*0.6;
+  vec3 tint=mix(vec3(0.7,0.8,1.0),vec3(1.0,0.85,0.7),h3(floor(d*420.0)));
+  col+=tint*s*uBright;
+  float sd=max(dot(d,uSunDir),0.0);
+  col+=uSunVis*(vec3(1.0,0.92,0.8)*smoothstep(0.99985,0.99995,sd)*60.0+vec3(1.0,0.75,0.45)*pow(sd,800.0)*3.0+vec3(1.0,0.6,0.35)*pow(sd,30.0)*0.08);
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+// ---------- postprocessing ----------
+const BRIGHT_FRAG = /* glsl */`
+varying vec2 vUv; uniform sampler2D tSrc; uniform float uThresh; uniform vec2 uTexel;
+void main(){
+  vec3 c=texture2D(tSrc,vUv+uTexel*vec2(-0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(-0.5,0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,0.5)).rgb;
+  c*=0.25; c=min(c,vec3(60.0));
+  float l=max(c.r,max(c.g,c.b)); float k=max(l-uThresh,0.0)/max(l,1e-4);
+  gl_FragColor=vec4(c*k,1.0);
+}`;
+const DOWN_FRAG = /* glsl */`
+varying vec2 vUv; uniform sampler2D tSrc; uniform vec2 uTexel;
+void main(){
+  vec3 c=texture2D(tSrc,vUv).rgb*0.5;
+  c+=texture2D(tSrc,vUv+uTexel*vec2(-1.0,-1.0)).rgb*0.125+texture2D(tSrc,vUv+uTexel*vec2(1.0,-1.0)).rgb*0.125;
+  c+=texture2D(tSrc,vUv+uTexel*vec2(-1.0,1.0)).rgb*0.125+texture2D(tSrc,vUv+uTexel*vec2(1.0,1.0)).rgb*0.125;
+  gl_FragColor=vec4(c,1.0);
+}`;
+const UP_FRAG = /* glsl */`
+varying vec2 vUv; uniform sampler2D tSrc; uniform sampler2D tBase; uniform vec2 uTexel; uniform float uW;
+void main(){
+  vec3 c=vec3(0.0);
+  c+=texture2D(tSrc,vUv+uTexel*vec2(-1.0,-1.0)).rgb; c+=texture2D(tSrc,vUv+uTexel*vec2(0.0,-1.0)).rgb*2.0; c+=texture2D(tSrc,vUv+uTexel*vec2(1.0,-1.0)).rgb;
+  c+=texture2D(tSrc,vUv+uTexel*vec2(-1.0,0.0)).rgb*2.0; c+=texture2D(tSrc,vUv).rgb*4.0; c+=texture2D(tSrc,vUv+uTexel*vec2(1.0,0.0)).rgb*2.0;
+  c+=texture2D(tSrc,vUv+uTexel*vec2(-1.0,1.0)).rgb; c+=texture2D(tSrc,vUv+uTexel*vec2(0.0,1.0)).rgb*2.0; c+=texture2D(tSrc,vUv+uTexel*vec2(1.0,1.0)).rgb;
+  gl_FragColor=vec4(texture2D(tBase,vUv).rgb+c/16.0*uW,1.0);
+}`;
+export const MAX_LENS = 6;
+const COMP_FRAG = /* glsl */`
+varying vec2 vUv; uniform sampler2D tScene, tBloom; uniform float uExposure, uBloom, uAspect, uFlash, uTime, uAberr, uVignette, uSat;
+uniform vec4 uLens[${MAX_LENS}]; uniform vec4 uLensB[${MAX_LENS}]; uniform int uLensN; uniform vec3 uFlashCol;
+${TONEMAP}
+float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+  vec2 uv=vUv; vec3 add=vec3(0.0); float black=0.0;
+  for(int i=0;i<${MAX_LENS};i++){
+    if(i>=uLensN) break;
+    vec4 L=uLens[i]; vec4 B=uLensB[i];
+    vec2 dv=(uv-L.xy)*vec2(uAspect,1.0); float r=length(dv); float rs=L.z;
+    int ty=int(B.x+0.5);
+    if(ty==0){ // czarna dziura
+      float rE=rs*2.4;
+      if(r<rs){ black=1.0; }
+      else{
+        vec2 off=dv/r*(rE*rE/r - (rE*rE/(rs*12.0))*0.0);
+        off*=smoothstep(rs*14.0,rs*6.0,r)*0.0+1.0;
+        off*=1.0-smoothstep(rs*10.0,rs*22.0,r);
+        uv-=off/vec2(uAspect,1.0);
+        float ring=exp(-pow((r-rs*1.06)/(rs*0.06),2.0));
+        add+=vec3(1.0,0.75,0.45)*ring*B.y*3.0;
+        black=max(black,smoothstep(rs*1.05,rs*0.98,r));
+      }
+    } else if(ty==1){ // studnia grawitacyjna / soczewka słaba
+      float k=B.y*rs*rs/(r*r+rs*rs*0.3);
+      uv-=dv/max(r,1e-4)*k*rs/vec2(uAspect,1.0)*smoothstep(rs*6.0,rs*0.5,r);
+    } else if(ty==2){ // anomalia czasoprzestrzenna – fale
+      float w=sin(r/rs*18.0-uTime*7.0)*exp(-r/(rs*2.5))*B.y;
+      uv+=dv/max(r,1e-4)*w*0.006/vec2(uAspect,1.0);
+      add+=vec3(0.55,0.35,1.0)*smoothstep(0.0,1.0,w)*0.15*B.y;
+    } else if(ty==3){ // fala uderzeniowa w przestrzeni (pierścień zniekształceń)
+      float rr=B.z; float w=exp(-pow((r-rr)/(rs*0.5),2.0))*B.y;
+      uv-=dv/max(r,1e-4)*w*0.02/vec2(uAspect,1.0);
+    }
+  }
+  vec3 col;
+  if(uAberr>0.001){ vec2 dc=(uv-0.5)*uAberr; col=vec3(texture2D(tScene,uv+dc).r,texture2D(tScene,uv).g,texture2D(tScene,uv-dc).b); }
+  else col=texture2D(tScene,uv).rgb;
+  col+=texture2D(tBloom,uv).rgb*uBloom;
+  col*=1.0-black;
+  col+=add;
+  col*=uExposure;
+  col+=uFlashCol*uFlash;
+  col=aces(col);
+  float l=dot(col,vec3(0.299,0.587,0.114)); col=mix(vec3(l),col,uSat);
+  vec2 vv=vUv-0.5; col*=1.0-dot(vv,vv)*uVignette;
+  col=pow(col,vec3(1.0/2.2));
+  col+=(hash(vUv*1000.0+uTime)-0.5)*0.008;
+  gl_FragColor=vec4(col,1.0);
+}`;
+
+export class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true });
+    r.outputColorSpace = THREE.LinearSRGBColorSpace;
+    r.toneMapping = THREE.NoToneMapping;
+    r.setPixelRatio(1);
+    const gl = r.getContext();
+    this.gl = gl;
+    this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    this.maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.01, 20000);
+    this.resScale = 1; this.quality = 2; this.samples = 0;
+    this.fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.fsScene = new THREE.Scene();
+    this.fsQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.fsQuad.frustumCulled = false;
+    this.fsScene.add(this.fsQuad);
+    const mk = (frag, uniforms) => new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
+    this.brightMat = mk(BRIGHT_FRAG, { tSrc: { value: null }, uThresh: { value: 1.0 }, uTexel: { value: new THREE.Vector2() } });
+    this.downMat = mk(DOWN_FRAG, { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } });
+    this.upMat = mk(UP_FRAG, { tSrc: { value: null }, tBase: { value: null }, uTexel: { value: new THREE.Vector2() }, uW: { value: 1 } });
+    this.lens = Array.from({ length: MAX_LENS }, () => new THREE.Vector4());
+    this.lensB = Array.from({ length: MAX_LENS }, () => new THREE.Vector4());
+    this.compMat = mk(COMP_FRAG, {
+      tScene: { value: null }, tBloom: { value: null }, uExposure: { value: 1.0 }, uBloom: { value: 0.9 }, uAspect: { value: 16 / 9 }, uFlash: { value: 0 },
+      uTime: { value: 0 }, uAberr: { value: 0 }, uVignette: { value: 0.9 }, uSat: { value: 1.08 }, uLens: { value: this.lens }, uLensB: { value: this.lensB }, uLensN: { value: 0 },
+      uFlashCol: { value: new THREE.Color(1, 0.95, 0.85) },
+    });
+    this.flash = 0; this.aberr = 0;
+    this._initSky();
+    this.resize();
+  }
+
+  _initSky() {
+    const W = 2048, H = 1024;
+    this.nebRT = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    this.nebRT.texture.wrapS = THREE.RepeatWrapping;
+    const m = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: NEB_FRAG, uniforms: { uSeed: { value: 3.7 } }, depthTest: false });
+    this.fsQuad.material = m;
+    const r = this.renderer;
+    r.setRenderTarget(this.nebRT);
+    for (let s = 0; s < 4; s++) { this.nebRT.scissorTest = true; this.nebRT.scissor.set(0, s * H / 4, W, H / 4); r.setRenderTarget(this.nebRT); r.render(this.fsScene, this.fsCam); }
+    this.nebRT.scissorTest = false; r.setRenderTarget(null);
+    m.dispose();
+    this.skyU = { uNeb: { value: this.nebRT.texture }, uSunDir: { value: new THREE.Vector3(1, 0.3, 0.6).normalize() }, uSunVis: { value: 1 }, uBright: { value: 1 } };
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 64, 32), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.skyU, side: THREE.BackSide, depthWrite: false }));
+    this.sky.frustumCulled = false; this.sky.renderOrder = -10;
+    this.scene.add(this.sky);
+  }
+
+  setQuality(q) {
+    this.quality = q;
+    const want = q >= 3 ? 4 : (q >= 2 ? 2 : 0);
+    const s = Math.min(want, this.maxSamples);
+    if (s !== this.samples) { this.samples = s; this._allocRTs(); }
+  }
+
+  resize() {
+    const w = Math.min(window.innerWidth * (window.devicePixelRatio || 1), 1920);
+    const h = Math.round(w * window.innerHeight / window.innerWidth);
+    this.outW = Math.max(2, Math.round(w)); this.outH = Math.max(2, h);
+    this.renderer.setSize(window.innerWidth, window.innerHeight, false);
+    this.renderer.setPixelRatio(this.outW / window.innerWidth);
+    this.camera.aspect = this.outW / this.outH; this.camera.updateProjectionMatrix();
+    this.compMat.uniforms.uAspect.value = this.camera.aspect;
+    this._allocRTs();
+  }
+
+  setResScale(s) { s = Math.max(0.55, Math.min(1, s)); if (Math.abs(s - this.resScale) > 0.01) { this.resScale = s; this._allocRTs(); } }
+
+  _allocRTs() {
+    this.sceneRT?.dispose(); this.bright?.dispose(); (this.mips || []).forEach(m => { m.a.dispose(); m.b.dispose(); });
+    const w = Math.max(2, Math.round(this.outW * this.resScale)), h = Math.max(2, Math.round(this.outH * this.resScale));
+    const type = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    this.sceneRT = new THREE.WebGLRenderTarget(w, h, { type, samples: this.samples, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+    this.compMat.uniforms.tScene.value = this.sceneRT.texture;
+    let bw = w >> 1, bh = h >> 1;
+    this.bright = new THREE.WebGLRenderTarget(bw, bh, { type, depthBuffer: false });
+    this.mips = [];
+    const levels = this.quality >= 2 ? 6 : 4;
+    let src = { w: bw, h: bh };
+    for (let i = 0; i < levels; i++) {
+      bw = Math.max(1, bw >> 1); bh = Math.max(1, bh >> 1);
+      this.mips.push({ w: bw, h: bh, a: new THREE.WebGLRenderTarget(bw, bh, { type, depthBuffer: false }), b: new THREE.WebGLRenderTarget(src.w, src.h, { type, depthBuffer: false }) });
+      src = { w: bw, h: bh };
+    }
+    this.rtW = w; this.rtH = h;
+    if (!this.hdr) this.brightMat.uniforms.uThresh.value = 0.85;
+  }
+
+  _fs(mat, target) { this.fsQuad.material = mat; this.renderer.setRenderTarget(target); this.renderer.render(this.fsScene, this.fsCam); }
+
+  render(dt, t) {
+    const r = this.renderer;
+    r.setRenderTarget(this.sceneRT);
+    r.render(this.scene, this.camera);
+    // bloom
+    this.brightMat.uniforms.tSrc.value = this.sceneRT.texture;
+    this.brightMat.uniforms.uTexel.value.set(1 / this.rtW, 1 / this.rtH);
+    this._fs(this.brightMat, this.bright);
+    let src = this.bright;
+    for (const m of this.mips) {
+      this.downMat.uniforms.tSrc.value = src.texture;
+      this.downMat.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+      this._fs(this.downMat, m.a); src = m.a;
+    }
+    // w górę: tBase = poziom wyżej (a), wynik w b
+    let up = this.mips[this.mips.length - 1].a;
+    for (let i = this.mips.length - 1; i >= 0; i--) {
+      const base = i === 0 ? this.bright : this.mips[i - 1].a;
+      this.upMat.uniforms.tSrc.value = up.texture; this.upMat.uniforms.tBase.value = base.texture;
+      this.upMat.uniforms.uTexel.value.set(1 / up.width, 1 / up.height);
+      this.upMat.uniforms.uW.value = 1.0;
+      this._fs(this.upMat, this.mips[i].b); up = this.mips[i].b;
+    }
+    const cu = this.compMat.uniforms;
+    cu.tBloom.value = up.texture;
+    cu.uTime.value = t;
+    cu.uFlash.value = Math.min(1.8, this.flash);
+    cu.uAberr.value = this.aberr;
+    this._fs(this.compMat, null);
+  }
+
+  tick(dt) { this.flash = Math.max(0, this.flash - dt * 2.2); this.aberr = Math.max(0, this.aberr - dt * 0.03); }
+  addFlash(v, col) { this.flash = Math.min(2.5, this.flash + v); if (col) this.compMat.uniforms.uFlashCol.value.copy(col); this.aberr = Math.min(0.025, this.aberr + v * 0.006); }
+
+  // konwersja punktu świata do UV ekranu (0..1)
+  toScreen(p, out = new THREE.Vector3()) { out.copy(p).project(this.camera); out.x = out.x * 0.5 + 0.5; out.y = out.y * 0.5 + 0.5; return out; }
+
+  setLenses(list) {
+    const n = Math.min(MAX_LENS, list.length);
+    for (let i = 0; i < n; i++) { const l = list[i]; this.lens[i].set(l.x, l.y, l.rs, 0); this.lensB[i].set(l.type, l.strength ?? 1, l.extra ?? 0, 0); }
+    this.compMat.uniforms.uLensN.value = n;
+  }
+}

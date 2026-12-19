@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Żywiołowy Świat</title>
+<style>
+/* VOICE: radosny warsztat małego inżyniera, bez infantylizmu
+   IDEA: przekrój miasteczka jak makieta na stole konstruktora
+   PICTURE: cały ekran to żywy świat; narzędzia jak skrzynka z narzędziami
+   COLOUR and TYPE: niebo, granat skrzynki #1c2a3a, akcent żółtego kasku #ffc83d; Rubik
+   LAYOUT: świat u góry, pasek narzędzi na dole, Odbuduj i Przerwa w rogu */
+:root{color-scheme:dark;--bar:#1c2a3a;--tile:#2a3d52;--acc:#ffc83d;--ink:#f3f6fa}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bar);font-family:Rubik,'Segoe UI',system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+#stage{position:relative;flex:1}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bar{background:var(--bar);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.row::-webkit-scrollbar{display:none}
+.t{flex:none;min-width:66px;height:64px;border:0;border-radius:12px;background:var(--tile);color:var(--ink);font:500 12px Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px 8px}
+.t svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.t canvas{height:28px;width:auto;max-width:42px;image-rendering:pixelated}
+.t.on{box-shadow:inset 0 0 0 3px var(--acc);background:#36536f}
+.t:focus-visible,.card button:focus-visible,.card input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sub{min-height:54px}.sub .t{height:54px;min-width:60px}
+.dots{display:flex;gap:6px;padding:0 10px;align-items:center;height:54px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#3d5670}
+.dots i.f{background:var(--acc)}
+.hint{font-size:13px;opacity:.75;padding:0 8px;white-space:nowrap}
+#corner{position:absolute;top:10px;right:10px;display:flex;gap:8px}
+#corner .t{background:rgba(28,42,58,.86)}
+#toast{position:absolute;top:14px;left:14px;background:rgba(28,42,58,.86);padding:9px 14px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:55vw}
+#toast.show{opacity:1}
+#menu{position:absolute;inset:0;background:rgba(12,20,30,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#menu.open{display:flex}
+.card{background:#f4f1ea;color:#1c2a3a;border-radius:18px;padding:22px;width:min(540px,100%);max-height:100%;overflow:auto}
+.card h2{margin:0 0 14px;font-size:30px;line-height:1.05}
+.card h3{margin:18px 0 8px;font-size:16px}
+.card button{font:500 16px Rubik,system-ui,sans-serif;border:0;border-radius:12px;padding:12px 16px;min-height:46px;background:#e1dbcf;color:#1c2a3a;cursor:pointer;margin:0 6px 8px 0}
+.card button[aria-pressed=true]{background:#1c2a3a;color:#fff}
+.card .play{background:var(--acc);font-size:20px;font-weight:700;width:100%;min-height:64px}
+.card label{display:flex;align-items:center;gap:12px;font-size:16px}
+.card input[type=range]{flex:1;accent-color:#1c2a3a;height:30px}
+.card p{font-size:14px;line-height:1.5;margin:6px 0;color:#41505e}
+@media(max-width:600px){#toast{top:84px;max-width:calc(100vw - 28px)}.t{min-width:58px;height:58px;font-size:11px}.t svg{width:26px;height:26px}.card h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+#mech{position:absolute;left:12px;bottom:12px;max-width:min(480px,calc(100% - 24px));background:#f4f1ea;color:#1c2a3a;border-radius:16px;padding:10px 12px;display:none;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:3}
+#mech.open{display:flex}
+#mech .av{width:40px;height:72px;image-rendering:pixelated;flex:none}
+#mech .bd{display:flex;flex-direction:column;gap:8px;min-width:0}
+#mech .msg{font-weight:700;font-size:18px}
+#mech .msg:empty,#mech .hr:empty{display:none}
+#mech .hr{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+#mech .hr canvas{height:44px;width:auto;max-width:60px;image-rendering:pixelated}
+#mech .hr svg{width:40px;height:40px;fill:none;stroke:#1c2a3a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#mech .hr .col{display:flex;flex-direction:column;align-items:center;gap:0}
+#mech .hr .it{position:relative}#mech .hr .it.ok::after{content:"";position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 2px #f4f1ea}
+#mech .ctr{display:flex;gap:6px;flex-wrap:wrap}
+#mech .ctr button,#ear{font:500 14px Rubik,system-ui,sans-serif;border:0;border-radius:12px;min-height:48px;padding:6px 12px;background:#e1dbcf;color:#1c2a3a;display:flex;align-items:center;gap:6px;cursor:pointer}
+#mech .ctr button.yes{background:var(--acc);font-weight:700;font-size:17px}
+#mech svg.i,#ear svg,.card svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#mech .pd{display:flex;gap:6px}#mech .pd i{width:12px;height:12px;border-radius:50%;background:#cfc7b8}#mech .pd i.f{background:#2e9e5b}
+#mech.pulse{animation:pl 1s ease-in-out 3}@keyframes pl{50%{box-shadow:0 0 0 6px var(--acc)}}
+#ear{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;background:rgba(244,241,234,.95);font-size:22px;font-weight:700;z-index:3}
+#ear.open{display:flex}
+#machine,#game,#hub,#start{position:absolute;inset:0;background:rgba(12,20,30,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:6}
+#machine.open,#game.open,#hub.open,#start.open{display:flex}#start{z-index:7;background:rgba(12,20,30,.6)}
+#machine .card,#game .card{position:relative;overflow:hidden}
+#game .mtop svg,#game .play svg,#hub .mtop svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#game .play{display:flex;align-items:center;justify-content:center;gap:8px}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.mtop h2{margin:0}.card .play svg.i{width:30px;height:30px;vertical-align:middle;margin-right:6px}
+.pads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.pad{height:clamp(84px,16vh,120px);border-radius:18px;border:0;font:700 16px Rubik,system-ui,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:transform .08s,filter .08s}
+.pad svg{width:38px;height:38px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pad.lit{transform:scale(1.06);filter:brightness(1.4);box-shadow:0 0 0 5px #fff}
+.mdots{display:flex;gap:10px;justify-content:center;min-height:22px}.mdots i{width:20px;height:20px;border-radius:50%;background:#d9d2c4}.mdots i.f{background:#2e9e5b}.mdots i.c{background:var(--acc)}
+.cf{position:absolute;width:10px;height:14px;top:-20px;animation:cf 1.6s ease-in forwards}@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+.ptab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.ptab th,.ptab td{border-bottom:1px solid #d9d2c4;padding:6px 4px;text-align:left}.ptab td.n,.ptab th.n{text-align:right;white-space:nowrap}
+.card input[type=text]{font:16px Rubik,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid #c9c1b2;width:100%}
+.seg{display:flex;flex-wrap:wrap}.lvls button{text-align:left}
+.lvls button small{display:block;font-size:12px;opacity:.75;font-weight:400}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;margin:10px 0}
+.hgrid.big{grid-template-columns:repeat(2,minmax(0,1fr))}.hgrid.big .ht{min-height:clamp(110px,20vh,170px);font-size:18px}
+.ht{min-height:112px;border:0;border-radius:16px;background:#e8e2d6;color:#1c2a3a;font:700 15px Rubik,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;cursor:pointer;text-align:center}
+.ht svg{width:42px;height:42px;fill:none;stroke:#1c2a3a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ht[disabled]{opacity:.45;cursor:default}.ht small{font-weight:400;font-size:12px}
+.ht:focus-visible,.gc:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pnote{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gstage{min-height:104px;display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.gstage canvas{image-rendering:pixelated;width:auto}
+.gstage svg,.gc svg{fill:none;stroke:#1c2a3a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gstage .letter{font:700 64px Rubik,system-ui,sans-serif;color:#1c2a3a;letter-spacing:4px}
+.gch{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.gc{min-width:clamp(96px,22vw,130px);min-height:clamp(96px,16vh,130px);border:0;border-radius:18px;background:#e8e2d6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:700 16px Rubik,system-ui,sans-serif;color:#1c2a3a;cursor:pointer;transition:transform .08s,box-shadow .08s}
+.gc canvas{image-rendering:pixelated;width:auto}
+.gc.lit{transform:scale(1.07);box-shadow:0 0 0 5px var(--acc)}.gc.right{box-shadow:0 0 0 5px #2e9e5b}
+.blk{display:flex;flex-direction:column-reverse;gap:3px}.blk i{width:34px;height:18px;background:#e0a526;border-radius:4px;display:block}.blk i.off{background:#d9d2c4}.blk i.lit{background:#2e9e5b}
+.card details{margin:10px 0;font-size:14px;line-height:1.5}.card summary{cursor:pointer;padding:6px 0;font-size:16px}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.hgrid.big{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cf{display:none}#mech.pulse{animation:none}.pad{transition:none}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="c" aria-label="Świat gry"></canvas>
+    <div id="toast"></div>
+    <button id="ear" aria-label="Posłuchaj jeszcze raz"></button>
+    <div id="mech" role="status"></div>
+    <div id="machine" role="dialog" aria-label="Maszyna dźwięków"><div class="card"></div></div>
+    <div id="corner">
+      <button class="t" id="bRebuild" title="Odbuduj"><svg viewBox="0 0 32 32"><path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M24 4v6h-6"/></svg>Odbuduj</button>
+      <button class="t" id="bPause" title="Przerwa"><svg viewBox="0 0 32 32"><path d="M11 8v16M21 8v16"/></svg>Przerwa</button>
+    </div>
+    <div id="menu" role="dialog" aria-label="Przerwa">
+      <div class="card" id="mainCard">
+        <h2>Przerwa</h2>
+        <p id="restMsg" style="display:none;font-size:18px;color:#1c2a3a"></p>
+        <button class="play" id="mPlay">Graj dalej</button>
+        <h3>Dźwięk</h3>
+        <label>Głośność <input type="range" id="mVol" min="0" max="100" step="5"></label>
+        <button id="mQuiet" aria-pressed="false">Tryb spokojny</button>
+        <button id="mMute" aria-pressed="false">Bez dźwięku</button>
+        <p>Tryb spokojny ścisza katastrofy i zamienia huk wybuchu na miękkie „puff”.</p>
+        <h3>Świat</h3>
+        <button id="mSave">Zapamiętaj obecny wygląd</button>
+        <button id="mTown">Nowe miasteczko</button>
+        <button id="mEmpty">Pusta łąka</button>
+        <button id="mFull">Pełny ekran</button>
+        <p>„Odbuduj” przywraca ostatnio zapamiętany plan miasta. Wszystko, co dziecko zbuduje, trafia do planu automatycznie.</p>
+        <h3>Pad (Xbox)</h3>
+        <p>Lewa gałka: kursor · A: użyj narzędzia · LB / RB: zmień narzędzie · krzyżak ← →: wybierz materiał lub dom · krzyżak ↑: odbuduj · krzyżak ↓: mechanik / posłuchaj jeszcze raz · X / Y: słabsze / silniejsze tornado · B: przerwa lub zamknij</p>
+        <p id="ver">Wersja 1.0. Ustawienia i plan miasta zapisują się tylko w tej przeglądarce.</p>
+      </div>
+    </div>
+  </div>
+  <div id="bar">
+    <div class="row" id="main"></div>
+    <div class="row sub" id="sub"></div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/zywioly.js"></script>
+<script src="js/sluch.js"></script>
+<script src="js/gry.js"></script>
+<script src="js/tryby.js"></script>
+<script src="https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/wspolne/powrot.js" defer></script>
+</body>
+</html>

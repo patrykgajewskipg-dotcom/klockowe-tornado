@@ -1,0 +1,105 @@
+{
+  "_jak_dodac_gre": "Dopisz nowy wpis do listy 'gry'. Menu wczyta go samo, nic więcej nie trzeba zmieniać. 'folder' to ścieżka gry (albo pełny adres https://), 'repo' i 'sciezka' służą do pokazywania daty ostatniej aktualizacji. Gdy 'sprawdz' jest true, menu pokazuje 'Wkrótce', dopóki w folderze gry nie ma pliku index.html.",
+  "gry": [
+    {
+      "id": "tornado",
+      "nazwa": "Klockowe Tornado",
+      "podtytul": "KATAKLIZM + MEGALOFOBIA",
+      "opis": "Kataklizmy niszczą klockowy świat. Najnowsza wersja z megastrukturami.",
+      "folder": "tornado/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "tornado",
+      "ikona": "🌪️",
+      "kolor": "#3d7bd9"
+    },
+    {
+      "id": "planety",
+      "nazwa": "Planetary Destruction",
+      "podtytul": "Niszczenie planet",
+      "opis": "Lasery, rakiety, asteroidy i czarne dziury. Sześć trybów gry.",
+      "folder": "planety/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "planety",
+      "ikona": "🪐",
+      "kolor": "#e2632a"
+    },
+    {
+      "id": "gruz",
+      "nazwa": "GRUZ",
+      "podtytul": "Realistyczny sandbox",
+      "opis": "Stawiaj deski, belki i cegły, burz ściany, podpalaj, wywołaj tornado albo powódź.",
+      "folder": "gruz/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "gruz",
+      "ikona": "🧱",
+      "kolor": "#8a6a4a"
+    },
+    {
+      "id": "buduj",
+      "nazwa": "Buduj i Bum!",
+      "podtytul": "Klocki i ponad 100 broni",
+      "opis": "Zbuduj zamek, dom albo wieżę, a potem rozwal je śmiesznymi broniami. Nazwy są czytane na głos.",
+      "folder": "buduj/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "buduj",
+      "ikona": "💥",
+      "kolor": "#d6423a"
+    },
+    {
+      "id": "zywiolowy",
+      "nazwa": "Żywiołowy Świat",
+      "podtytul": "Miasteczko i żywioły",
+      "opis": "Buduj miasteczko i wywołuj żywioły. Jest tryb spokojny i przycisk Odbuduj.",
+      "folder": "zywiolowy/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "zywiolowy",
+      "ikona": "🔥",
+      "kolor": "#2f9e6a"
+    },
+    {
+      "id": "bitwa",
+      "nazwa": "Bitwa na Pierdzenie",
+      "podtytul": "Bijatyka 3D dla 1–2 graczy",
+      "opis": "Ładuj bąka spustem RT i odrzuć przeciwnika. Pierwsze wczytanie trwa dłużej (ok. 95 MB).",
+      "folder": "https://patrykgajewskipg-dotcom.github.io/bitwa-na-pierdzenie/",
+      "repo": "patrykgajewskipg-dotcom/bitwa-na-pierdzenie",
+      "sciezka": "docs",
+      "ikona": "💨",
+      "kolor": "#7fae2e"
+    },
+    {
+      "id": "golab",
+      "nazwa": "Pigeon Apocalypse",
+      "podtytul": "Wersja testowa, 2 pady",
+      "opis": "Gołębie w podzielonym ekranie. Na razie test, pełna gra jest w budowie. Pierwsze wczytanie trwa dłużej.",
+      "folder": "golab/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "golab",
+      "ikona": "🐦",
+      "kolor": "#6b7a90"
+    },
+    {
+      "id": "tata-syn",
+      "nazwa": "Tata & Syn",
+      "podtytul": "Gra rodzinna",
+      "opis": "Gra rodzinna dla taty i syna. Pojawi się tu sama, gdy tylko będzie gotowa.",
+      "folder": "tata-syn/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "tata-syn",
+      "ikona": "👨‍👦",
+      "kolor": "#7b47c2",
+      "sprawdz": true
+    },
+    {
+      "id": "muzyka",
+      "nazwa": "Mini Music Maker",
+      "podtytul": "Studio muzyczne",
+      "opis": "Robienie muzyki prawdziwymi instrumentami, sterowane padem.",
+      "folder": "muzyka/",
+      "repo": "patrykgajewskipg-dotcom/klockowe-tornado",
+      "sciezka": "muzyka",
+      "ikona": "🎵",
+      "kolor": "#e0a21f"
+    }
+  ]
+}

@@ -1,5 +1,30 @@
+# Nasze Gry – menu główne
+
+**Adres menu:** https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/
+
+Strona główna (`index.html`) to menu wszystkich gier, sterowane padem Xbox. Lista gier jest w pliku `gry.json`.
+Menu czyta ją przy każdym otwarciu, więc dodanie albo aktualizacja gry nie wymaga zmian w menu.
+W każdej grze przytrzymanie na padzie WIDOK + MENU (1,5 s) wraca do menu (`wspolne/powrot.js`).
+
+| Gra | Folder |
+|---|---|
+| Klockowe Tornado (KATAKLIZM + MEGALOFOBIA) | `tornado/` |
+| Planetary Destruction | `planety/` |
+| GRUZ | `gruz/` |
+| Buduj i Bum! | `buduj/` |
+| Żywiołowy Świat | `zywiolowy/` |
+| Bitwa na Pierdzenie | osobne repo `bitwa-na-pierdzenie` (folder `docs/`) |
+| Pigeon Apocalypse | `golab/` |
+| Tata & Syn | `tata-syn/` (w przygotowaniu – menu pokazuje „Wkrótce”, dopóki nie ma tu `index.html`) |
+| Mini Music Maker | `muzyka/` |
+
+**Ważne przy aktualizacjach:** Klockowe Tornado jest teraz w folderze `tornado/`, a nie w głównym `index.html`.
+Nowa wersja Tornada trafia do `tornado/index.html`. Głównego `index.html` nie nadpisywać – to menu.
+
+---
+
 # Klockowe Tornado (KATAKLIZM + MEGALOFOBIA)
-Gra HTML/WebGL. Otwórz stronę w przeglądarce (Edge na Xboxie, pad podłączony).
+Gra HTML/WebGL w folderze `tornado/`. Otwórz ją z menu albo pod adresem `.../klockowe-tornado/tornado/` (Edge na Xboxie, pad podłączony).
 W menu jest TEST XBOX i TEST ZASIĘGU (diagnostyka wydajności).
 
 Wersja u67 (płynność na Xbox Series S): budowanie chunków rozłożone na klatki z limitem czasu, bez zmian w rozgrywce i wyglądzie. u67 naprawia dziury w mapie i błąd „megaGiantColl is not defined” z u66.
