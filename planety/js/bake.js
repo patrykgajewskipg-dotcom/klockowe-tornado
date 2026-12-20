@@ -279,7 +279,7 @@ export const realTex = { c: null, d: null, cl: null, failed: false };
 let realPromise = null;
 export function loadRealEarth() {
   if (realPromise) return realPromise;
-  const one = (src) => new Promise((res) => { const img = new Image(); img.onload = () => { const t = new THREE.Texture(img); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; res(t); }; img.onerror = () => res(null); img.src = src; });
+  const one = (src) => new Promise((res) => { const img = new Image(); img.onload = () => { realTex.imgs = realTex.imgs || {}; realTex.imgs[src.split('/').pop().split('?')[0]] = img; const t = new THREE.Texture(img); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; res(t); }; img.onerror = () => res(null); img.src = src; });
   const V = '?v=2';
   realPromise = Promise.all([one('earth/kolor.jpg' + V), one('earth/dane.jpg' + V), one('earth/chmury.jpg' + V)]).then(([c, d, cl]) => { realTex.c = c; realTex.d = d; realTex.cl = cl; realTex.failed = !(c && d); if (realTex.failed) console.warn('Nie wczytano map Ziemi'); return c && d; });
   return realPromise;
@@ -375,4 +375,33 @@ function hslArr(h, s, l) {
   const k = n => (n + h * 12) % 12, a = s * Math.min(l, 1 - l);
   const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
   return [f(0), f(8), f(4)];
+}
+
+// Tekstury Ziemi zbudowane na procesorze wprost z map NASA – bez wypiekania w shaderze.
+// Działa niezależnie od karty graficznej (na Xbox wypiekanie dawało białą/jednolitą planetę).
+export function cpuEarthTextures(W = 2048, H = 1024) {
+  const I = realTex.imgs || {};
+  const kol = I['kolor.jpg'], dan = I['dane.jpg'], chm = I['chmury.jpg'];
+  if (!kol || !dan) return null;
+  const px = (img) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; };
+  const K = px(kol), D = px(dan), C = chm ? px(chm) : null;
+  const A = new Uint8Array(W * H * 4), X = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const o = i * 4;
+    const w = Math.min(1, Math.max(0, (D[o + 1] / 255 - 0.35) / 0.3));
+    const el = Math.max(D[o + 2] / 255 - 0.095, 0) / 0.905;
+    const hl = 0.512 + el * 0.26, ho = 0.44;
+    const h = hl * (1 - w) + ho * w;
+    // ocean: głęboki granat jak na zdjęciach satelitarnych
+    A[o] = K[o] * (1 - w * 0.55); A[o + 1] = K[o + 1] * (1 - w * 0.68); A[o + 2] = K[o + 2] * (1 - w * 0.58); A[o + 3] = Math.round(h * 255);
+    const mn = Math.min(K[o], K[o + 1], K[o + 2]) / 255;
+    const ice = Math.min(1, Math.max(0, (mn - 0.62) / 0.18)) * (1 - w);
+    X[o] = Math.round(Math.pow(D[o] / 255, 1.8) * 1.05 * (1 - w) * (1 - ice) * 255);
+    X[o + 1] = Math.round(w * (1 - Math.min(1, Math.max(0, (mn - 0.55) / 0.2))) * 255);
+    X[o + 2] = C ? Math.round(Math.min(1, Math.max(0, (C[o] / 255 - 0.18) / 0.67)) * 0.85 * 255) : 0;
+    X[o + 3] = 0;
+  }
+  const mk = (data) => { const t = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.UnsignedByteType); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.flipY = false; t.needsUpdate = true; return t; };
+  const albedo = mk(A), extra = mk(X);
+  return { albedo, extra, cpuBuilt: true, readCPU: () => ({ W, H, alb: A, ext: X }), dispose() { albedo.dispose(); extra.dispose(); } };
 }

@@ -1,7 +1,7 @@
 // Planetary Destruction – główna pętla, stan gry, kamera, historia (cofanie), menu i tryby.
 import * as THREE from 'three';
 import { Renderer } from './render.js';
-import { Baker, loadEarthMask, loadRealEarth, realTex } from './bake.js';
+import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js';
 import { Planet, cubeSphere } from './planet.js';
 import { FX, P } from './fx.js';
 import { Audio, Music, Voice } from './audio.js';
@@ -176,7 +176,9 @@ class Game {
     if (this.texCache.has(key)) { const t = this.texCache.get(key); this.texCache.delete(key); this.texCache.set(key, t); return t; }
     if (def.kind === 0) await loadEarthMask();
     if (def.id === 'earth') { await loadRealEarth(); if (realTex.failed) this.toast?.('Nie wczytały się mapy Ziemi – odśwież stronę', 6000); }
-    const tex = this.baker.bake(def, W, W / 2);
+    let tex = null;
+    if (def.id === 'earth' && !realTex.failed) { try { tex = cpuEarthTextures(Math.min(W, 2048), Math.min(W, 2048) / 2); } catch (e) { console.warn('Ziemia CPU', e); tex = null; } }
+    if (!tex) tex = this.baker.bake(def, W, W / 2);
     tex.refs = 0;
     this.texCache.set(key, tex);
     // ogranicz pamięć GPU – usuń najdawniej użyte, nieużywane tekstury
