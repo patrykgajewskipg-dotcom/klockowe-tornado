@@ -24,4 +24,11 @@ P
 ls -la
 # linia powrotu do menu gier (przytrzymaj WIDOK + MENU)
 sed -i 's#</body>#<script src="https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/wspolne/powrot.js" defer></script>\n</body>#' index.html
+python3 - <<'PY'
+s=open('index.html').read()
+a="displayFailureNotice(missingMsg + missing.join('\\n'));"
+assert a in s, 'brak missingMsg'
+s=s.replace(a,"if (missing.some(m => /WebGL/i.test(m)) && window.__kjNoGL) { window.__kjNoGL(); } else "+a)
+open('index.html','w').write(s)
+PY
 grep -c powrot.js index.html

@@ -116,6 +116,7 @@ func _ready() -> void:
 		start_game(pend.mode, pend.get("ch", -1))
 	else:
 		to_menu()
+		get_tree().create_timer(1.5).timeout.connect(func(): if state == "menu" and mon == null: warm_up(String(G.settings.monster), false))
 	print("KAIJU: gotowe, jakość ", quality, ", elementów miasta ", c.total_pieces)
 
 func _read_gfx() -> void:
@@ -244,6 +245,10 @@ func request_start(m: String, ch: int = -1) -> void:
 		get_tree().reload_current_scene()
 
 func start_game(m: String, ch: int) -> void:
+	if mon == null:
+		var mt0: String = G.settings.monster
+		if not G.is_unlocked(mt0) and not G.has_meta("force_monster"): mt0 = "titan"
+		await warm_up(mt0, true)
 	started_fresh = false
 	mode = m
 	ended = false
@@ -252,10 +257,10 @@ func start_game(m: String, ch: int) -> void:
 	G.reset_score()
 	G.game_on = true
 	if mon == null:
-		mon = Monster.new()
-		add_child(mon)
 		var mt: String = G.settings.monster
 		if not G.is_unlocked(mt) and not G.has_meta("force_monster"): mt = "titan"
+		mon = Monster.new()
+		add_child(mon)
 		mon.setup(mt, int(G.settings.skin.get(mt, 0)))
 		G.monster = mon
 	mon.visible = true
@@ -417,6 +422,7 @@ func _process(dt_real: float) -> void:
 			_update_world(dt, false)
 
 func _play(dt: float) -> void:
+	if mon == null: return
 	if pressed("start"):
 		G.ui.show_pause()
 		return
@@ -608,3 +614,99 @@ func _auto_input() -> void:
 	if f % 170 == 20: cur["y"] = true
 	if f % 230 == 40: cur["a"] = true
 	if f % 300 == 150: cur["lt"] = true
+
+
+# ---------------------------------------------------------------- przygotowanie shaderów
+# Edge na Xboxie gubi kontekst WebGL, gdy w jednej klatce kompiluje się dużo shaderów
+# (potwór ze skórą, promień, wojsko, wybuchy). Kompilujemy je po kolei, po jednym na kilka klatek,
+# rysując malutkie kopie tuż przed kamerą.
+var _warm_busy := false
+var _warm_overlay: CanvasLayer
+
+func _frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+func _show_prep(on: bool, txt: String = "") -> void:
+	if on and _warm_overlay == null:
+		_warm_overlay = CanvasLayer.new()
+		_warm_overlay.layer = 120
+		var bg := ColorRect.new()
+		bg.color = Color(0.04, 0.03, 0.03, 0.92)
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_warm_overlay.add_child(bg)
+		var lb := Label.new()
+		lb.name = "L"
+		lb.set_anchors_preset(Control.PRESET_FULL_RECT)
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		lb.add_theme_font_size_override("font_size", 46)
+		lb.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		_warm_overlay.add_child(lb)
+		add_child(_warm_overlay)
+	if _warm_overlay:
+		if on: (_warm_overlay.get_node("L") as Label).text = txt
+		else:
+			_warm_overlay.queue_free()
+			_warm_overlay = null
+
+func warm_up(mt: String, blocking: bool) -> void:
+	var done: Dictionary = G.get_meta("warmed") if G.has_meta("warmed") else {}
+	if done.get(mt, false) or cam == null:
+		return
+	while _warm_busy:
+		await get_tree().process_frame
+	if done.get(mt, false):
+		return
+	_warm_busy = true
+	if blocking: _show_prep(true, "Przygotowanie potwora…")
+	var holder := Node3D.new()
+	cam.add_child(holder)
+	holder.position = Vector3(0, 0, -4)
+	var steps: Array = []
+	steps.append(func():
+		var D: Dictionary = Monster.DEFS[mt]
+		var m: Node3D = (load(D.model) as PackedScene).instantiate()
+		holder.add_child(m)
+		m.scale = Vector3.ONE * (0.05 / float(D.mh)))
+	if not done.get("_common", false):
+		steps.append(func():
+			var b := MeshInstance3D.new()
+			b.mesh = BoxMesh.new()
+			var bm := ShaderMaterial.new()
+			bm.shader = load("res://shaders/beam.gdshader")
+			b.material_override = bm
+			b.scale = Vector3.ONE * 0.02
+			holder.add_child(b))
+		steps.append(func():
+			if G.military and G.military.tank_scene:
+				var t: Node3D = G.military.tank_scene.instantiate()
+				holder.add_child(t)
+				t.scale = Vector3.ONE * 0.005)
+		steps.append(func():
+			if G.military:
+				for k in ["heli_mesh", "jet_mesh", "apc_mesh", "launcher_mesh", "shell_mesh"]:
+					var mm = G.military.get(k)
+					if mm is Mesh:
+						var mi := MeshInstance3D.new()
+						mi.mesh = mm
+						mi.scale = Vector3.ONE * 0.002
+						holder.add_child(mi))
+		steps.append(func():
+			if G.fx: G.fx.explosion(cam.global_position - cam.global_basis.z * 4.0 - Vector3(0, 0.5, 0), 0.01, false))
+		steps.append(func():
+			if G.fx:
+				var p := cam.global_position - cam.global_basis.z * 4.0
+				G.fx.dust(p, 0.01); G.fx.sparks(p, 0.01); G.fx.glass(p, 0.01))
+	var i := 0
+	for st in steps:
+		i += 1
+		if blocking: _show_prep(true, "Przygotowanie potwora…  %d%%" % int(100.0 * i / steps.size()))
+		st.call()
+		await _frames(6)
+	holder.queue_free()
+	done[mt] = true
+	done["_common"] = true
+	G.set_meta("warmed", done)
+	if blocking: _show_prep(false)
+	_warm_busy = false

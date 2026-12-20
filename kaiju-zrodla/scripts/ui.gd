@@ -365,7 +365,7 @@ func _settings_menu() -> void:
 
 func _apply_quality() -> void:
 	G.write_save()
-	if OS.has_feature("web"): JavaScriptBridge.eval("try{sessionStorage.removeItem('kaiju_gfx')}catch(e){}", true)
+	if OS.has_feature("web"): JavaScriptBridge.eval("try{sessionStorage.removeItem('kaiju_gfx');localStorage.setItem('kaiju_userq','1');localStorage.removeItem('kaiju_crash')}catch(e){}", true)
 	G.main.started_fresh = false
 	get_tree().reload_current_scene()
 
