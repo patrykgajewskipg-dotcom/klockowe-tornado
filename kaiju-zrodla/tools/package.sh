@@ -29,6 +29,7 @@ s=open('index.html').read()
 a="displayFailureNotice(missingMsg + missing.join('\\n'));"
 assert a in s, 'brak missingMsg'
 s=s.replace(a,"if (missing.some(m => /WebGL/i.test(m)) && window.__kjNoGL) { window.__kjNoGL(); } else "+a)
+s=s.replace('<meta charset="utf-8">','<meta charset="utf-8">\n<script src="https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/wspolne/ladowanie.js"></script>',1)
 open('index.html','w').write(s)
 PY
 grep -c powrot.js index.html
