@@ -1,6 +1,6 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220c';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220d';
 
 // Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
 // Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
@@ -293,8 +293,8 @@ export class Renderer {
   _white() {
     const gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4);
     let white = 0, n = 0;
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-      gl.readPixels(Math.floor(W * (0.05 + 0.9 * i / 4)), Math.floor(H * (0.05 + 0.9 * j / 4)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+      gl.readPixels(Math.floor(W * (0.05 + 0.9 * i / 2)), Math.floor(H * (0.05 + 0.9 * j / 2)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       n++; if (px[0] > 205 && px[1] > 205 && px[2] > 205) white++;
     }
     return white / n;
@@ -313,10 +313,11 @@ export class Renderer {
     const now = performance.now();
     if (!this._t0) this._t0 = now;
     if (this._diagKeep && now - (this._tDiag || 0) > 3000) { this._tDiag = now; this._diag(); }
-    if (now - (this._tChk || 0) < 1500) return;
+    // odczyt pikseli zatrzymuje GPU na chwilę: sprawdzamy rzadko (co 4 s) i tylko przez pierwszą minutę
+    if (now - (this._tChk || 0) < 4000) return;
     this._tChk = now; this._nChk = (now - this._t0) / 1000;
     const Gm = window.__G; if (Gm && Gm.focus && Gm.cam && Gm.cam.dist < Gm.focus.R * 1.8 && this._lvl !== 4) return;
-    if (this.flash > 0.02 || this._nChk < 2 || this._nChk > 120 || (this._lvl || 0) >= 5) return;
+    if (this.flash > 0.02 || this._nChk < 2 || this._nChk > 60 || (this._lvl || 0) >= 5) return;
     const w = this._white();
     if (this._lvl === 4) { // test: czy biel znika bez planety?
       this._diag('bez planety: ' + (w < 0.7 ? 'OBRAZ OK → psuje się shader planety' : 'nadal biało → psuje się całe renderowanie'));
