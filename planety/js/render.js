@@ -1,6 +1,6 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220d';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261221b';
 
 // Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
 // Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
@@ -52,7 +52,7 @@ void main(){
 }`;
 const SKY_VERT = `varying vec3 vDir; void main(){ vDir=position; vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.0); gl_Position=p.xyww; }`;
 const SKY_FRAG = /* glsl */`
-uniform sampler2D uNeb; uniform vec3 uSunDir; uniform float uSunVis, uBright;
+uniform sampler2D uNeb; uniform vec3 uSunDir; uniform float uSunVis, uBright, uSunOcc;
 varying vec3 vDir;
 ${EQUI}
 float h3(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -70,7 +70,7 @@ void main(){
   vec3 tint=mix(vec3(0.7,0.8,1.0),vec3(1.0,0.85,0.7),h3(floor(d*420.0)));
   col+=tint*s*uBright;
   float sd=max(dot(d,uSunDir),0.0);
-  col+=uSunVis*(vec3(1.0,0.92,0.8)*smoothstep(0.99985,0.99995,sd)*60.0+vec3(1.0,0.75,0.45)*pow(sd,800.0)*3.0+vec3(1.0,0.6,0.35)*pow(sd,30.0)*0.08);
+  col+=uSunVis*uSunOcc*(vec3(1.0,0.92,0.8)*smoothstep(0.99985,0.99995,sd)*60.0+vec3(1.0,0.75,0.45)*pow(sd,800.0)*3.0+vec3(1.0,0.6,0.35)*pow(sd,30.0)*0.08);
   gl_FragColor=vec4(col,1.0);
 }`;
 
@@ -166,8 +166,8 @@ export class Renderer {
     this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
     try {
       const qs = new URLSearchParams(location.search);
-      if (qs.get('safe') === '0') localStorage.removeItem('pd_safe');
-      const sv = +(qs.get('safe') ?? localStorage.getItem('pd_safe') ?? 0);
+      if (qs.get('safe') === '0') localStorage.removeItem('pd_safe2');
+      const sv = +(qs.get('safe') ?? localStorage.getItem('pd_safe2') ?? 0);
       if (sv >= 1) this.safe = true; if (sv >= 2) this.hdr = false; if (sv >= 3) this.noMSAA = true;
       this._lvl = 0; this._diagKeep = qs.get('diag') === '1';
       if (sv > 0 || this._diagKeep) setTimeout(() => this._diag(sv > 0 ? 'zapamiętany tryb zgodności ' + sv + ' (?safe=0 przywraca pełny)' : ''), 3000);
@@ -207,7 +207,7 @@ export class Renderer {
     for (let s = 0; s < 4; s++) { this.nebRT.scissorTest = true; this.nebRT.scissor.set(0, s * H / 4, W, H / 4); r.setRenderTarget(this.nebRT); r.render(this.fsScene, this.fsCam); }
     this.nebRT.scissorTest = false; r.setRenderTarget(null);
     m.dispose();
-    this.skyU = { uNeb: { value: this.nebRT.texture }, uSunDir: { value: new THREE.Vector3(1, 0.3, 0.6).normalize() }, uSunVis: { value: 1 }, uBright: { value: 1 } };
+    this.skyU = { uNeb: { value: this.nebRT.texture }, uSunDir: { value: new THREE.Vector3(1, 0.3, 0.6).normalize() }, uSunVis: { value: 1 }, uBright: { value: 1 }, uSunOcc: { value: 1 } };
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 64, 32), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.skyU, side: THREE.BackSide, depthWrite: false }));
     this.sky.frustumCulled = false; this.sky.renderOrder = -10;
     this.scene.add(this.sky);
@@ -257,6 +257,10 @@ export class Renderer {
 
   render(dt, t) {
     const r = this.renderer;
+    this._fr = (this._fr || 0) + 1;
+    this._sunOcclusion();
+    if (this._fr < 1800 && this._fr % 20 === 5) this._scanBroken();
+    if (this._fr === 45 && this._wantTest()) { try { this.selfTest(); } catch (e) { this._panel(['TEST: błąd ' + e]); } }
     r.setRenderTarget(this.sceneRT);
     r.render(this.scene, this.camera);
     if (this.safe) { this.compMat.uniforms.uBloom.value = 0; this.compMat.uniforms.tBloom.value = this.sceneRT.texture; this._fs(this.compMat, null); this._check(); return; }
@@ -323,7 +327,7 @@ export class Renderer {
       this._diag('bez planety: ' + (w < 0.7 ? 'OBRAZ OK → psuje się shader planety' : 'nadal biało → psuje się całe renderowanie'));
       if (this._hid) { this._hid.visible = true; this._hid = null; }
       // uproszczenia nie pomogły → nie zapamiętuj gorszej grafiki na przyszłość
-      try { localStorage.removeItem('pd_safe'); } catch (e) {}
+      try { localStorage.removeItem('pd_safe2'); } catch (e) {}
       this._lvl = 5; return;
     }
     if (w < 0.7) { if (this._lvl && !this._okSaid) { this._okSaid = true; this._diag('→ teraz obraz OK'); } return; }
@@ -335,7 +339,128 @@ export class Renderer {
       this._diag('nadal biało → test bez planety…');
       const pl = window.__G?.main; if (pl) { this._hid = pl; pl.visible = false; }
     }
-    try { localStorage.setItem('pd_safe', String(Math.min(this._lvl, 3))); } catch (e) {}
+    try { localStorage.setItem('pd_safe2', String(Math.min(this._lvl, 3))); } catch (e) {}
+  }
+
+  // Słońce schowane za planetą (promień kamera→słońce trafia w kulę) – liczone na procesorze,
+  // więc nawet gdy shader planety się nie skompiluje, słońce nie prześwieca przez nią i nie wybiela ekranu.
+  _sunOcclusion() {
+    const G = window.__G; if (!G || !G.planets) { this.skyU.uSunOcc.value = 1; return; }
+    const o = this.camera.position, d = this.skyU.uSunDir.value; let occ = 1;
+    const c = this._tmpV || (this._tmpV = new THREE.Vector3());
+    for (const pl of G.planets) {
+      if (!pl || !pl.root || !pl.R) continue;
+      pl.root.getWorldPosition(c); c.sub(o);
+      const t = c.dot(d); if (t <= 0) continue;
+      const d2 = c.lengthSq() - t * t, r = pl.R * 1.0;
+      if (d2 < r * r) { occ = 0; break; }
+    }
+    this.skyU.uSunOcc.value = occ;
+  }
+  // Wykrywanie shaderów, których karta graficzna nie umiała skompilować (Xbox / Direct3D):
+  // planeta dostaje prostszy, ale wierny materiał z tymi samymi mapami Ziemi, inne zepsute warstwy są ukrywane,
+  // a treść błędu kompilatora pokazuje się na ekranie.
+  _scanBroken() {
+    const r = this.renderer, seen = this._brokenSeen || (this._brokenSeen = new Set()); let found = 0;
+    this.scene.traverse((m) => {
+      const mat = m.material; if (!mat || Array.isArray(mat) || seen.has(mat)) return;
+      const pr = r.properties.get(mat); const prog = pr && pr.currentProgram;
+      if (!prog || !prog.diagnostics || prog.diagnostics.runnable !== false) return;
+      seen.add(mat); found++;
+      const dg = prog.diagnostics, txt = ((dg.programLog || '') + ' ' + (dg.fragmentShader && dg.fragmentShader.log || '') + ' ' + (dg.vertexShader && dg.vertexShader.log || '')).replace(/\s+/g, ' ').trim();
+      const fb = mat.uniforms && mat.uniforms.uAlbedo && mat.uniforms.uR ? this._fallbackPlanetMat(mat.uniforms) : null;
+      if (fb) m.material = fb; else m.layers.disable(0);
+      (this._brokenLog || (this._brokenLog = [])).push((fb ? 'PLANETA → materiał zapasowy' : 'ukryta warstwa ' + m.type) + ': ' + txt.slice(0, 220));
+    });
+    if (found) {
+      this._panel(['GRAFIKA: karta nie skompilowała ' + this._brokenLog.length + ' shader(ów) – włączono zamienniki.', 'Zrób zdjęcie i wyślij Claude:'].concat(this._brokenLog));
+      console.warn('Zepsute shadery', this._brokenLog);
+    }
+  }
+  _fallbackPlanetMat(U) {
+    return new THREE.ShaderMaterial({
+      uniforms: { uAlbedo: U.uAlbedo, uExtra: U.uExtra, uSunDir: U.uSunDir, uSunCol: U.uSunCol, uR: U.uR, uLights: U.uLights },
+      vertexShader: `uniform float uR; varying vec3 vDir; varying vec3 vN;
+        void main(){ vec3 d=normalize(position); vDir=d; vN=normalize(mat3(modelMatrix)*d); gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(d*uR,1.0); }`,
+      fragmentShader: `uniform sampler2D uAlbedo, uExtra; uniform vec3 uSunDir, uSunCol; uniform float uLights; varying vec3 vDir; varying vec3 vN;
+        vec2 dirToUV(vec3 d){ return vec2(atan(d.x,d.z)/6.2831853+0.5, 0.5-asin(clamp(d.y,-1.0,1.0))/3.1415927); }
+        void main(){ vec3 d=normalize(vDir); vec2 uv=dirToUV(d);
+          vec3 alb=textureLod(uAlbedo,uv,0.0).rgb; vec4 ex=textureLod(uExtra,uv,0.0);
+          float ndl=dot(normalize(vN),normalize(uSunDir)); float lit=clamp(ndl*1.1+0.05,0.0,1.0);
+          vec3 col=alb*alb*uSunCol*0.9*lit + alb*alb*0.01;
+          col=mix(col, vec3(lit)*0.85, ex.b*0.75);
+          col+=vec3(1.0,0.72,0.4)*ex.r*uLights*smoothstep(0.1,-0.15,ndl)*0.6;
+          gl_FragColor=vec4(col,1.0); }`,
+    });
+  }
+
+  // ---------- TEST GRAFIKI (Xbox) ----------
+  // Uruchamia się sam na Xboxie (albo ?test=1): mierzy WARTOŚCI pikseli każdej warstwy sceny osobno
+  // i wypisuje je na ekranie, żeby jedno zdjęcie pokazało, która warstwa daje biel.
+  _wantTest() {
+    try { const q = new URLSearchParams(location.search).get('test'); if (q === '0') return false; return q === '1'; } catch (e) { return false; }
+  }
+  _panel(lines) {
+    let d = document.getElementById('pdTest');
+    if (!d) { d = document.createElement('pre'); d.id = 'pdTest'; d.style.cssText = 'position:fixed;left:50%;top:4vh;transform:translateX(-50%);z-index:999;margin:0;padding:1.6vh 2.4vh;max-width:92vw;white-space:pre-wrap;background:#000;color:#7CFC7C;font:2.1vh/1.3 monospace;border:2px solid #7CFC7C;border-radius:1vh;pointer-events:none'; document.body.appendChild(d); }
+    d.textContent = lines.join('\n');
+    clearTimeout(this._panelT); this._panelT = setTimeout(() => d.remove(), 90000);
+  }
+  selfTest() {
+    const r = this.renderer, gl = this.gl, L = [];
+    const half = (h) => { const s = (h & 0x8000) ? -1 : 1, e = (h >> 10) & 31, f = h & 1023; if (e === 0) return s * f * Math.pow(2, -24); if (e === 31) return f ? NaN : s * Infinity; return s * (1 + f / 1024) * Math.pow(2, e - 15); };
+    let gpu = '?'; try { const e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
+    L.push('TEST GRAFIKI PLANETARY – zrób zdjęcie i wyślij Claude (znika po 90 s)');
+    L.push('GPU: ' + String(gpu).slice(0, 80));
+    L.push('HDR ' + this.hdr + ' · MSAA ' + this.samples + ' · cbf ' + !!gl.getExtension('EXT_color_buffer_float') + ' · cbhf ' + !!gl.getExtension('EXT_color_buffer_half_float') + ' · fl ' + !!gl.getExtension('OES_texture_float_linear') + ' · bufor ' + gl.drawingBufferWidth + 'x' + gl.drawingBufferHeight);
+    const W = 64, H = 36;
+    const type = this.hdr ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    const rt = new THREE.WebGLRenderTarget(W, H, { type, samples: 0, depthBuffer: true });
+    const buf = type === THREE.HalfFloatType ? new Uint16Array(W * H * 4) : new Uint8Array(W * H * 4);
+    const conv = type === THREE.HalfFloatType ? half : (v) => v / 255;
+    const measure = () => {
+      let mx = 0, inf = 0, nan = 0, sum = 0, n = 0, big = 0;
+      try { r.readRenderTargetPixels(rt, 0, 0, W, H, buf); } catch (e) { return 'odczyt: ' + e.message; }
+      for (let i = 0; i < W * H; i++) for (let c = 0; c < 3; c++) {
+        const v = conv(buf[i * 4 + c]);
+        if (v !== v) nan++; else if (!isFinite(v)) inf++; else { if (v > mx) mx = v; if (v > 4) big++; sum += v; n++; }
+      }
+      return 'max ' + mx.toPrecision(3) + ' śr ' + (sum / Math.max(1, n)).toPrecision(2) + (big ? ' >4:' + big : '') + (inf ? ' INF:' + inf : '') + (nan ? ' NaN:' + nan : '');
+    };
+    const cam = this.camera, sc = this.scene, kids = sc.children.slice();
+    const vis = kids.map(k => k.visible);
+    const draw = () => { r.setRenderTarget(rt); r.setClearColor(0x000000, 1); r.clear(); r.render(sc, cam); };
+    // 1) test samego bufora: wyczyść na 0.25/0.5/0.75
+    r.setRenderTarget(rt); r.setClearColor(new THREE.Color(0.25, 0.5, 0.75), 1); r.clear();
+    L.push('czyszczenie 0.25/0.5/0.75 → ' + measure());
+    // 2) cała scena
+    draw(); L.push('CAŁA SCENA → ' + measure());
+    // 3) każda warstwa osobno
+    kids.forEach((k, i) => {
+      if (!vis[i] || k.isLight) return;
+      kids.forEach((o, j) => { o.visible = (j === i) || o.isLight; });
+      draw();
+      const nm = (k.name || k.type) + (k === this.sky ? '(niebo)' : '') + (k.children && k.children.length ? '[' + k.children.length + ']' : '');
+      L.push(nm.slice(0, 22).padEnd(22) + ' → ' + measure());
+      // dzieci planety osobno
+      if (k.children && k.children.length > 1 && k.children.length < 12 && k !== this.sky) {
+        const cv = k.children.map(c => c.visible);
+        k.children.forEach((c, ci) => {
+          if (!cv[ci]) return;
+          k.children.forEach((o, oj) => { o.visible = oj === ci; });
+          draw();
+          L.push('   ' + String(c.name || c.type + ci).slice(0, 19).padEnd(19) + ' → ' + measure());
+        });
+        k.children.forEach((o, oj) => { o.visible = cv[oj]; });
+      }
+    });
+    kids.forEach((k, i) => { k.visible = vis[i]; });
+    // 4) ostateczny obraz na ekranie (8-bit)
+    r.setRenderTarget(null);
+    rt.dispose(); r.setClearColor(0x000000, 1);
+    this._panel(L);
+    console.log(L.join('\n'));
+    this._testLines = L;
   }
 
   tick(dt) { this.flash = Math.max(0, this.flash - dt * 2.2); this.aberr = Math.max(0, this.aberr - dt * 0.03); }

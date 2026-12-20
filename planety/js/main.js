@@ -1,19 +1,19 @@
 // Planetary Destruction – główna pętla, stan gry, kamera, historia (cofanie), menu i tryby.
 import * as THREE from 'three';
-import { Renderer } from './render.js?v=20261220d';
-import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261220d';
-import { Planet, cubeSphere } from './planet.js?v=20261220d';
-import { FX, P } from './fx.js?v=20261220d';
-import { Audio, Music, Voice } from './audio.js?v=20261220d';
-import { weaponIcon } from './icons.js?v=20261220d';
-import { CityLayer } from './city.js?v=20261220d';
-import { Input } from './input.js?v=20261220d';
-import { UI, Menu } from './ui.js?v=20261220d';
-import { WEAPONS, CATS, explode } from './weapons.js?v=20261220d';
+import { Renderer } from './render.js?v=20261221b';
+import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261221b';
+import { Planet, cubeSphere } from './planet.js?v=20261221b';
+import { FX, P } from './fx.js?v=20261221b';
+import { Audio, Music, Voice } from './audio.js?v=20261221b';
+import { weaponIcon } from './icons.js?v=20261221b';
+import { CityLayer } from './city.js?v=20261221b';
+import { Input } from './input.js?v=20261221b';
+import { UI, Menu } from './ui.js?v=20261221b';
+import { WEAPONS, CATS, explode } from './weapons.js?v=20261221b';
 import './weapons2.js';
-import { PLANETS, planetById } from './planetdefs.js?v=20261220d';
-import { BlackHole } from './objects.js?v=20261220d';
-import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261220d';
+import { PLANETS, planetById } from './planetdefs.js?v=20261221b';
+import { BlackHole } from './objects.js?v=20261221b';
+import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261221b';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);

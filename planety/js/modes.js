@@ -1,10 +1,10 @@
 // Tryby gry: Przetrwanie, Układ Słoneczny, Własny scenariusz, Tryb kinowy (reżyser), Kreator planet.
 import * as THREE from 'three';
-import { WEAPONS, explode, jitterDir } from './weapons.js?v=20261220d';
-import { Projectile, sharedAssets, C } from './objects.js?v=20261220d';
-import { P } from './fx.js?v=20261220d';
-import { Menu } from './ui.js?v=20261220d';
-import { PLANETS, customDef } from './planetdefs.js?v=20261220d';
+import { WEAPONS, explode, jitterDir } from './weapons.js?v=20261221b';
+import { Projectile, sharedAssets, C } from './objects.js?v=20261221b';
+import { P } from './fx.js?v=20261221b';
+import { Menu } from './ui.js?v=20261221b';
+import { PLANETS, customDef } from './planetdefs.js?v=20261221b';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const own = m => { m.userData.own = true; return m; };

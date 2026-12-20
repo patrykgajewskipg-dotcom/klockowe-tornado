@@ -1,7 +1,7 @@
 // Planeta: geometria, shadery powierzchni/chmur/atmosfery/pierścieni, trwałe zniszczenia, rozpad.
 import * as THREE from 'three';
-import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261220d';
-import { DamageMap } from './damage.js?v=20261220d';
+import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261221b';
+import { DamageMap } from './damage.js?v=20261221b';
 
 const MAX_EV = 16, MAX_STORM = 4;
 
