@@ -9,3 +9,4 @@
 - Na końcu `index.html` każdej gry zostaw (albo dodaj) linię:
   `<script src="https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/wspolne/powrot.js" defer></script>`
   – dzięki niej przytrzymanie WIDOK + MENU na padzie wraca do menu.
+- Źródła gier Godot: `kaiju-zrodla/` (Kaiju City), `golab-zrodla/` (Pigeon Apocalypse – odzyskane z eksportu, bez komentarzy). Eksport do grania jest w `kaiju/` i `golab/`.
