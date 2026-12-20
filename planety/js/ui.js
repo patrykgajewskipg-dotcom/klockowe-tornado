@@ -1,6 +1,6 @@
-import { weaponIcon, catIcon } from './icons.js?v=20261220b';
+import { weaponIcon, catIcon } from './icons.js?v=20261220c';
 // Interfejs: menu sterowane padem (D-pad/gałka, A/B), HUD, pasek broni, komunikaty.
-import { CATS } from './weapons.js?v=20261220b';
+import { CATS } from './weapons.js?v=20261220c';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

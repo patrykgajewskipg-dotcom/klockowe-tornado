@@ -1,6 +1,6 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220b';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220c';
 
 // Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
 // Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
@@ -16,7 +16,15 @@ const injectPow = (src) => {
   const m = src.match(/^(\s*#version[^\n]*\n)/);
   return m ? m[1] + SAFE_POW + src.slice(m[1].length) : SAFE_POW + src;
 };
-THREE.Material.prototype.onBeforeCompile = function (sh) { sh.vertexShader = injectPow(sh.vertexShader); sh.fragmentShader = injectPow(sh.fragmentShader); };
+// każdy shader kończy się „bezpiecznikiem”: NaN → 0 i nieskończoność → 64 (na Direct3D max/min tak działają),
+// żeby jeden zepsuty piksel nie wybielił całego ekranu przez poświatę
+const clampFrag = (src) => {
+  if (!src || src.includes('main_pd_(') || !/gl_FragColor/.test(src)) return src;
+  const re = /void\s+main\s*\(\s*(void)?\s*\)/;
+  if (!re.test(src)) return src;
+  return src.replace(re, 'void main_pd_()') + '\nvoid main(){ main_pd_(); gl_FragColor=min(max(gl_FragColor,vec4(0.0)),vec4(64.0)); }\n';
+};
+THREE.Material.prototype.onBeforeCompile = function (sh) { sh.vertexShader = injectPow(sh.vertexShader); sh.fragmentShader = clampFrag(injectPow(sh.fragmentShader)); };
 THREE.Material.prototype.customProgramCacheKey = function () { return 'spow'; };
 
 const FS_VERT = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
@@ -156,7 +164,14 @@ export class Renderer {
     const gl = r.getContext();
     this.gl = gl;
     this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
-    try { const sv = +(new URLSearchParams(location.search).get('safe') ?? localStorage.getItem('pd_safe') ?? 0); if (sv >= 1) this.safe = true; if (sv >= 2) this.hdr = false; this._whiteFixed = sv; } catch (e) {}
+    try {
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('safe') === '0') localStorage.removeItem('pd_safe');
+      const sv = +(qs.get('safe') ?? localStorage.getItem('pd_safe') ?? 0);
+      if (sv >= 1) this.safe = true; if (sv >= 2) this.hdr = false; if (sv >= 3) this.noMSAA = true;
+      this._lvl = 0; this._diagKeep = qs.get('diag') === '1';
+      if (sv > 0 || this._diagKeep) setTimeout(() => this._diag(sv > 0 ? 'zapamiętany tryb zgodności ' + sv + ' (?safe=0 przywraca pełny)' : ''), 3000);
+    } catch (e) {}
     this.maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.01, 20000);
@@ -201,7 +216,7 @@ export class Renderer {
   setQuality(q) {
     this.quality = q;
     const want = q >= 3 ? 4 : (q >= 2 ? 2 : 0);
-    const s = Math.min(want, this.maxSamples);
+    const s = this.noMSAA ? 0 : Math.min(want, this.maxSamples);
     if (s !== this.samples) { this.samples = s; this._allocRTs(); }
   }
 
@@ -273,24 +288,53 @@ export class Renderer {
     this._check();
   }
 
-  // Bezpiecznik: jeśli obraz wychodzi prawie cały biały (karta graficzna konsoli psuje HDR/bloom),
-  // przełącz na prostszą ścieżkę bez bloomu i z 8-bitowymi buforami.
-  _check() {
-    this._nChk = (this._nChk || 0) + 1;
-    if (this.flash > 0.02 || this._nChk < 90 || this._nChk % 60 !== 0 || this._nChk > 900 || this._whiteFixed >= 2) return;
+  // Bezpiecznik z samodiagnozą: jeśli obraz wychodzi prawie cały biały, po kolei upraszczamy tylko to,
+  // co może psuć obraz na konsoli (poświata → bufory HDR → wygładzanie MSAA), i zapisujemy wynik na ekranie.
+  _white() {
     const gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4);
     let white = 0, n = 0;
     for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
       gl.readPixels(Math.floor(W * (0.05 + 0.9 * i / 4)), Math.floor(H * (0.05 + 0.9 * j / 4)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      n++; if (px[0] > 215 && px[1] > 215 && px[2] > 215) white++;
+      n++; if (px[0] > 205 && px[1] > 205 && px[2] > 205) white++;
     }
-    if (white / n < 0.7) return;
-    this._whiteFixed = (this._whiteFixed || 0) + 1; this._nChk = 0;
-    if (this._whiteFixed === 1) { this.safe = true; }
-    else { this.hdr = false; this._allocRTs(); }
-    try { localStorage.setItem('pd_safe', String(this._whiteFixed)); } catch (e) {}
-    console.warn('Grafika: biały ekran – tryb zgodności', this._whiteFixed);
-    window.__G?.toast?.('Włączono tryb zgodności grafiki (bez poświaty)', 4000);
+    return white / n;
+  }
+  _diag(line) {
+    this._log = this._log || [];
+    if (line) this._log.push(line);
+    let d = document.getElementById('pdDiag');
+    if (!d) { d = document.createElement('pre'); d.id = 'pdDiag'; d.style.cssText = 'position:fixed;left:1vh;bottom:1vh;z-index:99;margin:0;padding:1vh 1.4vh;max-width:60vw;white-space:pre-wrap;background:rgba(0,0,0,.78);color:#ffd24a;font:1.7vh/1.35 monospace;border-radius:.8vh;pointer-events:none'; document.body.appendChild(d); }
+    const gl = this.gl; let gpu = '?';
+    try { const e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); } catch (e) {}
+    d.textContent = 'DIAGNOZA GRAFIKI (zrób zdjęcie i wyślij Claude)\nGPU: ' + gpu + '\nHDR: ' + this.hdr + ' · MSAA: ' + this.samples + ' · poświata: ' + (this.safe ? 'wył.' : 'wł.') + ' · bufor ' + gl.drawingBufferWidth + 'x' + gl.drawingBufferHeight + '\n' + this._log.join('\n');
+    clearTimeout(this._diagT); if (!this._diagKeep) this._diagT = setTimeout(() => d.remove(), 40000);
+  }
+  _check() {
+    const now = performance.now();
+    if (!this._t0) this._t0 = now;
+    if (this._diagKeep && now - (this._tDiag || 0) > 3000) { this._tDiag = now; this._diag(); }
+    if (now - (this._tChk || 0) < 1500) return;
+    this._tChk = now; this._nChk = (now - this._t0) / 1000;
+    const Gm = window.__G; if (Gm && Gm.focus && Gm.cam && Gm.cam.dist < Gm.focus.R * 1.8 && this._lvl !== 4) return;
+    if (this.flash > 0.02 || this._nChk < 2 || this._nChk > 120 || (this._lvl || 0) >= 5) return;
+    const w = this._white();
+    if (this._lvl === 4) { // test: czy biel znika bez planety?
+      this._diag('bez planety: ' + (w < 0.7 ? 'OBRAZ OK → psuje się shader planety' : 'nadal biało → psuje się całe renderowanie'));
+      if (this._hid) { this._hid.visible = true; this._hid = null; }
+      // uproszczenia nie pomogły → nie zapamiętuj gorszej grafiki na przyszłość
+      try { localStorage.removeItem('pd_safe'); } catch (e) {}
+      this._lvl = 5; return;
+    }
+    if (w < 0.7) { if (this._lvl && !this._okSaid) { this._okSaid = true; this._diag('→ teraz obraz OK'); } return; }
+    this._lvl = (this._lvl || 0) + 1; this._t0 = now - 2000;
+    if (this._lvl === 1) { this._diag('biały ekran → wyłączam poświatę'); this.safe = true; }
+    else if (this._lvl === 2) { this._diag('nadal biało → bufory 8-bit zamiast HDR'); this.hdr = false; this._allocRTs(); }
+    else if (this._lvl === 3) { this._diag('nadal biało → bez wygładzania MSAA'); this.noMSAA = true; this.samples = 0; this._allocRTs(); }
+    else if (this._lvl === 4) {
+      this._diag('nadal biało → test bez planety…');
+      const pl = window.__G?.main; if (pl) { this._hid = pl; pl.visible = false; }
+    }
+    try { localStorage.setItem('pd_safe', String(Math.min(this._lvl, 3))); } catch (e) {}
   }
 
   tick(dt) { this.flash = Math.max(0, this.flash - dt * 2.2); this.aberr = Math.max(0, this.aberr - dt * 0.03); }
