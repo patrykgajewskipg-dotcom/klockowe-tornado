@@ -26,10 +26,10 @@ kbd{display:inline-block;min-width:2.2em;padding:.05em .45em;margin:0 .25em;bord
 @keyframes pulse{50%{opacity:.35}}
 #loading{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:40;background:rgba(0,0,0,.35);pointer-events:none}
 #loading.on{display:flex}
-#loading p{padding:1.4vh 3vh;border-radius:1vh;background:var(--glass);border:1px solid var(--line);font-size:2.6vh}
+#loading .box{padding:2vh 3vh;border-radius:1.2vh;background:var(--glass);border:1px solid var(--line);min-width:46vh;text-align:center}#loading p{margin:0 0 1.4vh;font-size:2.6vh}#loading .bar{height:1.4vh;border-radius:.7vh;background:rgba(255,255,255,.12);overflow:hidden}#loading .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffd24a);transition:width .25s}#loading .bar{position:relative}#loading .bar::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shim 1.2s linear infinite}@keyframes shim{from{transform:translateX(-100%)}to{transform:translateX(100%)}}#loading .pct{margin-top:1vh;font-size:2vh;color:var(--dim)}
 </style>
 <div id="splash"><h1>PLANETARY DESTRUCTION</h1><p>Piaskownica zagłady światów · WebGL2 · kontroler Xbox</p><div class="go"><kbd>A</kbd> naciśnij, aby rozpocząć</div></div>
-<div id="loading" class="on"><p>Uruchamianie silnika…</p></div>
+<div id="loading" class="on"><div class="box"><p>Uruchamianie silnika…</p><div class="bar"><i></i></div><div class="pct">0%</div></div></div>
 
 <style>
 #ui{position:fixed;inset:0;pointer-events:none;z-index:20}
@@ -120,6 +120,7 @@ body.cine #hud{opacity:.6}
 
 <script>
 // Sprawdzenie WebGL2 przed załadowaniem modułów
+window.setLoad=function(f,t){var l=document.getElementById('loading');if(!l)return;l.classList.add('on');if(t)l.querySelector('p').textContent=t;var v=Math.max(0,Math.min(100,Math.round(f*100)));l.querySelector('.bar i').style.width=v+'%';l.querySelector('.pct').textContent=v+'%'};setTimeout(function(){window.setLoad&&window.setLoad(0.05,'Wczytywanie kodu gry…')},0);
 (function(){try{var c=document.createElement('canvas');if(!c.getContext('webgl2')){document.querySelector('#loading p').textContent='Ta przeglądarka nie obsługuje WebGL2 – gra nie może się uruchomić.';}}catch(e){}
 window.addEventListener('error',function(e){var l=document.querySelector('#loading');l.classList.add('on');l.querySelector('p').textContent='Błąd: '+(e.message||e);});})();
 </script>

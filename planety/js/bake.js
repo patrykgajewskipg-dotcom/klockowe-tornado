@@ -281,7 +281,8 @@ export function loadRealEarth() {
   if (realPromise) return realPromise;
   const one = (src) => new Promise((res) => { const img = new Image(); img.onload = () => { realTex.imgs = realTex.imgs || {}; realTex.imgs[src.split('/').pop().split('?')[0]] = img; const t = new THREE.Texture(img); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.flipY = false; t.anisotropy = 4; t.needsUpdate = true; res(t); }; img.onerror = () => res(null); img.src = src; });
   const V = '?v=2';
-  realPromise = Promise.all([one('earth/kolor.jpg' + V), one('earth/dane.jpg' + V), one('earth/chmury.jpg' + V)]).then(([c, d, cl]) => { realTex.c = c; realTex.d = d; realTex.cl = cl; realTex.failed = !(c && d); if (realTex.failed) console.warn('Nie wczytano map Ziemi'); return c && d; });
+  let got = 0; const tick = (p) => p.then((v) => { got++; window.setLoad?.(0.3 + got * 0.17, 'Wczytywanie map Ziemi (NASA) ' + got + '/3…'); return v; });
+  realPromise = Promise.all([tick(one('earth/kolor.jpg' + V)), tick(one('earth/dane.jpg' + V)), tick(one('earth/chmury.jpg' + V))]).then(([c, d, cl]) => { realTex.c = c; realTex.d = d; realTex.cl = cl; realTex.failed = !(c && d); if (realTex.failed) console.warn('Nie wczytano map Ziemi'); return c && d; });
   return realPromise;
 }
 let maskTex = null, maskPromise = null;

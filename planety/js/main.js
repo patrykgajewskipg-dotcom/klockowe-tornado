@@ -217,9 +217,10 @@ class Game {
     this.main = this.focus = null;
   }
   async loadMain(def, opts = {}) {
-    this.showLoading(`Generowanie: ${def.name}…`);
+    this.showLoading(`Generowanie: ${def.name}…`, def.id === 'earth' ? 0.3 : 0.6);
     await new Promise(r => setTimeout(r, 40));
     const tex = await this.getTex(def, opts.res ?? 2048);
+    this.showLoading(`Budowanie planety: ${def.name}…`, 0.9); await new Promise(r => setTimeout(r, 20));
     this.clearWorld();
     const pl = this.makePlanet(def, tex);
     this.main = this.focus = pl;
@@ -296,7 +297,7 @@ class Game {
   schedule(delay, fn) { this.sched.push({ t: this.time + delay, fn }); }
   shake(v) { this.cam.trauma = Math.min(1.4, this.cam.trauma + v); }
   toast(m, ms) { this.ui.toast(m, ms); }
-  showLoading(txt) { const l = document.getElementById('loading'); l.querySelector('p').textContent = txt; l.classList.add('on'); }
+  showLoading(txt, f = 0.5) { window.setLoad?.(f, txt); }
   hideLoading() { document.getElementById('loading').classList.remove('on'); }
   saveSettings() { try { localStorage.setItem('pd_settings', JSON.stringify(this.settings)); } catch (e) {} }
 
@@ -831,9 +832,11 @@ class Game {
 }
 
 // ---------- start ----------
+window.setLoad?.(0.2, 'Uruchamianie grafiki…');
 const G = new Game(); window.__G = G;
 G.start();
 (async () => {
+  window.setLoad?.(0.3, 'Wczytywanie map Ziemi (NASA)…');
   const pl = await G.loadMain(planetById('earth'));
   G.cam.cine = true;
   document.getElementById('splash').classList.add('on');
