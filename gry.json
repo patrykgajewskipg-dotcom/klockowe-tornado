@@ -99,7 +99,8 @@
       "sciezka": "tata-syn",
       "ikona": "👨‍👦",
       "kolor": "#7b47c2",
-      "sprawdz": true
+      "sprawdz": true,
+      "ukryta": true
     },
     {
       "id": "muzyka",

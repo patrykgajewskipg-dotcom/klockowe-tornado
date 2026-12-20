@@ -81,7 +81,7 @@ function esc(s) { return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;'
 async function load() {
   try {
     const r = await fetch('gry.json?t=' + Date.now(), { cache: 'no-store' });
-    gry = (await r.json()).gry; $('#err').style.display = 'none';
+    gry = (await r.json()).gry.filter(g => !g.ukryta); $('#err').style.display = 'none';
   } catch (e) { $('#err').style.display = 'block'; return; }
   if (sel >= gry.length) sel = 0;
   render(); dates(); avail();
