@@ -1,6 +1,23 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261220b';
+
+// Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
+// Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
+const SAFE_POW = `
+float spow_(float x,float y){ return (y==floor(y)&&mod(y,2.0)==0.0)?pow(abs(x),y):pow(max(x,0.0),y); }
+vec2 spow_(vec2 x,vec2 y){ return vec2(spow_(x.x,y.x),spow_(x.y,y.y)); }
+vec3 spow_(vec3 x,vec3 y){ return vec3(spow_(x.x,y.x),spow_(x.y,y.y),spow_(x.z,y.z)); }
+vec4 spow_(vec4 x,vec4 y){ return vec4(spow_(x.x,y.x),spow_(x.y,y.y),spow_(x.z,y.z),spow_(x.w,y.w)); }
+#define pow(a,b) spow_(a,b)
+`;
+const injectPow = (src) => {
+  if (!src || src.includes('spow_(')) return src;
+  const m = src.match(/^(\s*#version[^\n]*\n)/);
+  return m ? m[1] + SAFE_POW + src.slice(m[1].length) : SAFE_POW + src;
+};
+THREE.Material.prototype.onBeforeCompile = function (sh) { sh.vertexShader = injectPow(sh.vertexShader); sh.fragmentShader = injectPow(sh.fragmentShader); };
+THREE.Material.prototype.customProgramCacheKey = function () { return 'spow'; };
 
 const FS_VERT = `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }`;
 
@@ -54,7 +71,7 @@ const BRIGHT_FRAG = /* glsl */`
 varying vec2 vUv; uniform sampler2D tSrc; uniform float uThresh; uniform vec2 uTexel;
 void main(){
   vec3 c=texture2D(tSrc,vUv+uTexel*vec2(-0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,-0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(-0.5,0.5)).rgb+texture2D(tSrc,vUv+uTexel*vec2(0.5,0.5)).rgb;
-  c*=0.25; c=min(c,vec3(60.0));
+  c*=0.25; c=min(max(c,vec3(0.0)),vec3(60.0));
   float l=max(c.r,max(c.g,c.b)); float k=max(l-uThresh,0.0)/max(l,1e-4);
   gl_FragColor=vec4(c*k,1.0);
 }`;
@@ -115,12 +132,13 @@ void main(){
   vec3 col;
   if(uAberr>0.001){ vec2 dc=(uv-0.5)*uAberr; col=vec3(texture2D(tScene,uv+dc).r,texture2D(tScene,uv).g,texture2D(tScene,uv-dc).b); }
   else col=texture2D(tScene,uv).rgb;
-  col+=texture2D(tBloom,uv).rgb*uBloom;
+  col=min(max(col,vec3(0.0)),vec3(1000.0));
+  col+=min(max(texture2D(tBloom,uv).rgb,vec3(0.0)),vec3(1000.0))*uBloom;
   col*=1.0-black;
   col+=add;
   col*=uExposure;
   col+=uFlashCol*uFlash;
-  col=aces(col);
+  col=aces(max(col,vec3(0.0)));
   float l=dot(col,vec3(0.299,0.587,0.114)); col=mix(vec3(l),col,uSat);
   vec2 vv=vUv-0.5; col*=1.0-dot(vv,vv)*uVignette;
   col=pow(col,vec3(1.0/2.2));
@@ -138,6 +156,7 @@ export class Renderer {
     const gl = r.getContext();
     this.gl = gl;
     this.hdr = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    try { const sv = +(new URLSearchParams(location.search).get('safe') ?? localStorage.getItem('pd_safe') ?? 0); if (sv >= 1) this.safe = true; if (sv >= 2) this.hdr = false; this._whiteFixed = sv; } catch (e) {}
     this.maxSamples = gl.getParameter(gl.MAX_SAMPLES) || 0;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.01, 20000);
@@ -225,6 +244,7 @@ export class Renderer {
     const r = this.renderer;
     r.setRenderTarget(this.sceneRT);
     r.render(this.scene, this.camera);
+    if (this.safe) { this.compMat.uniforms.uBloom.value = 0; this.compMat.uniforms.tBloom.value = this.sceneRT.texture; this._fs(this.compMat, null); this._check(); return; }
     // bloom
     this.brightMat.uniforms.tSrc.value = this.sceneRT.texture;
     this.brightMat.uniforms.uTexel.value.set(1 / this.rtW, 1 / this.rtH);
@@ -250,6 +270,27 @@ export class Renderer {
     cu.uFlash.value = Math.min(1.8, this.flash);
     cu.uAberr.value = this.aberr;
     this._fs(this.compMat, null);
+    this._check();
+  }
+
+  // Bezpiecznik: jeśli obraz wychodzi prawie cały biały (karta graficzna konsoli psuje HDR/bloom),
+  // przełącz na prostszą ścieżkę bez bloomu i z 8-bitowymi buforami.
+  _check() {
+    this._nChk = (this._nChk || 0) + 1;
+    if (this.flash > 0.02 || this._nChk < 90 || this._nChk % 60 !== 0 || this._nChk > 900 || this._whiteFixed >= 2) return;
+    const gl = this.gl, W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4);
+    let white = 0, n = 0;
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      gl.readPixels(Math.floor(W * (0.05 + 0.9 * i / 4)), Math.floor(H * (0.05 + 0.9 * j / 4)), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      n++; if (px[0] > 215 && px[1] > 215 && px[2] > 215) white++;
+    }
+    if (white / n < 0.7) return;
+    this._whiteFixed = (this._whiteFixed || 0) + 1; this._nChk = 0;
+    if (this._whiteFixed === 1) { this.safe = true; }
+    else { this.hdr = false; this._allocRTs(); }
+    try { localStorage.setItem('pd_safe', String(this._whiteFixed)); } catch (e) {}
+    console.warn('Grafika: biały ekran – tryb zgodności', this._whiteFixed);
+    window.__G?.toast?.('Włączono tryb zgodności grafiki (bez poświaty)', 4000);
   }
 
   tick(dt) { this.flash = Math.max(0, this.flash - dt * 2.2); this.aberr = Math.max(0, this.aberr - dt * 0.03); }

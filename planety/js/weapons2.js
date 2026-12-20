@@ -1,8 +1,8 @@
 // Dodatkowe bronie (68): nowe kategorie Bombardowanie, Żywioły, Obcy, Zabawne + uzupełnienia starych.
 import * as THREE from 'three';
-import { P } from './fx.js';
-import { C, sharedAssets, Projectile, GravityWell } from './objects.js';
-import { CATS, WEAPONS, explode, nukeBlast, jitterDir, fireMissile, impactor, launchPoint, beamWeapon, lightning, volcano, bodyImpact } from './weapons.js';
+import { P } from './fx.js?v=20261220b';
+import { C, sharedAssets, Projectile, GravityWell } from './objects.js?v=20261220b';
+import { CATS, WEAPONS, explode, nukeBlast, jitterDir, fireMissile, impactor, launchPoint, beamWeapon, lightning, volcano, bodyImpact } from './weapons.js?v=20261220b';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
