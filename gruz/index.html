@@ -57,7 +57,7 @@ body.touch .kd,body:not(.touch) .kt{display:none}.kp{display:none!important}body
 #menu h2{font:700 34px/1 'Barlow Condensed',sans-serif;margin:0 0 14px}
 #menu h3{font:600 13px/1 Barlow,sans-serif;color:var(--mut);margin:16px 0 8px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.hz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hzc{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hzc b{font:700 20px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px}
+.hz{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.hzc{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hzc b{font:700 20px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px}
 .hzc label{display:block;font-size:14px;color:var(--mut);margin-top:2px}.hzc label output{float:right;color:var(--ink);font-weight:600}.hzc input[type=range]{width:100%;height:32px}.hzc .row{margin-top:6px}.hzc button{min-height:40px;font-size:14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px}
 .tabs{border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:6px}.tab.on{background:#f0a020;color:#1a1000;font-weight:700}#menu section[hidden]{display:none}
@@ -80,7 +80,7 @@ body.touch #buildp{top:calc(max(12px,env(safe-area-inset-top)) + 66px);bottom:au
 body.touch #topl{max-width:calc(100vw - 140px)}
 #hud.clean>*:not(#cross):not(#toast){display:none!important}
 #err{position:fixed;left:12px;bottom:12px;right:12px;color:#fff;background:#8b1d10;padding:0;font-size:14px;border-radius:8px;z-index:9}#err:not(:empty){padding:10px 14px}
-@media(max-width:600px){.hz{grid-template-columns:minmax(0,1fr)}#start .card{padding:20px 18px 16px}.hz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.hzc{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hzc b{font:700 20px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px}
+@media(max-width:600px){.hz{grid-template-columns:minmax(0,1fr)}#start .card{padding:20px 18px 16px}.hz{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.hzc{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.hzc b{font:700 20px/1 'Barlow Condensed',sans-serif;display:block;margin-bottom:4px}
 .hzc label{display:block;font-size:14px;color:var(--mut);margin-top:2px}.hzc label output{float:right;color:var(--ink);font-weight:600}.hzc input[type=range]{width:100%;height:32px}.hzc .row{margin-top:6px}.hzc button{min-height:40px;font-size:14px}
 .grid2{grid-template-columns:minmax(0,1fr)}#stats{display:none}#hint{font-size:12px}#toolname{font-size:20px}input[type=range]{width:100%}}
 @media(max-height:500px){#start{align-items:center}#start .card{max-height:calc(100vh - 24px);overflow:auto}.keys{display:none}}
@@ -1223,7 +1223,7 @@ function solveSupport(){STRUCT_DIRTY=false;let set;if(FULL_SOLVE){FULL_SOLVE=fal
   if(!GENERATING)loadCheck(set);return un.length}
 // ---- obciążenie konstrukcji: ciężar spływa w dół do podpór; podpora, na którą spada dużo więcej niż w stanie nienaruszonym, kruszy się
 // (budynek z podciętym parterem nie wisi na jednej cegle – piętra siadają po kolei). Nośność = ciężar z dnia budowy × zapas materiału.
-const LOAD_SF={glass:1.4,wood:2.0,plaster:1.8,roof:1.8,brick:2.2,stone:2.4,concrete:2.6,metal:3.0};
+const LOAD_SF={glass:2.0,wood:2.8,plaster:2.6,roof:2.6,brick:3.0,stone:3.2,concrete:3.5,metal:4.0};
 const LOADQ=[];
 function loadCheck(set){const arr=[];for(const n of set)if(n.alive&&n.cost<=1){arr.push(n);n.load=n.mat.density*8*n.h[0]*n.h[1]*n.h[2]}
   arr.sort((a,b)=>b.cost-a.cost);
@@ -1231,14 +1231,14 @@ function loadCheck(set){const arr=[];for(const n of set)if(n.alive&&n.cost<=1){a
     for(const m of n.nb)if(m.cost<n.cost)wsum+=(m.p[1]<n.p[1]-0.05?4:1);if(!wsum)continue;const L=n.load/wsum;
     for(const m of n.nb)if(m.cost<n.cost)m.load+=L*(m.p[1]<n.p[1]-0.05?4:1)}
   const fail=[];for(const n of arr){const self=n.mat.density*8*n.h[0]*n.h[1]*n.h[2];
-    if(n.cap===undefined){n.cap=Math.max(n.load*(LOAD_SF[n.mat.id]||2.2),self*10);continue}
-    if(n.load>n.cap)fail.push(n)}
+    if(n.cap===undefined){n.cap=Math.max(n.load*(LOAD_SF[n.mat.id]||3.0),self*10);continue}
+    if(n.load>n.cap){n.over=(n.over||0)+1;if(n.over>=2)fail.push(n)}else n.over=0}
   if(!fail.length)return;fail.sort((a,b)=>b.load/b.cap-a.load/a.cap);
   // kruszymy najbardziej przeciążone (po kilka na raz – zawalenie postępuje klatka po klatce, bez przycięć)
   for(let i=0;i<Math.min(fail.length,8);i++)LOADQ.push(fail[i])}
 function crushQueued(){if(!LOADQ.length)return;const L=LOADQ.splice(0,8);let k=0;
   for(const n of L){if(!n.alive)continue;k++;puff(n.p,n.mat.dust,2,0.5,1.2);if(Math.random()<0.5)chips(n.p,n.mat,3,1.5,[0,-1,0]);
-    if(budgetLeft()>6&&Math.max(n.h[0],n.h[1],n.h[2])>0.25)detachNodes([n],{single:true,v:[(Math.random()-.5)*1.5,-1,(Math.random()-.5)*1.5],spin:1.5});else rubble(n,[0,-1,0])}
+    if(budgetLeft()>6&&Math.max(n.h[0],n.h[1],n.h[2])>0.25){const bs=detachNodes([n],{single:true,v:[(Math.random()-.5)*1.5,-1,(Math.random()-.5)*1.5],spin:1.5});for(const b of bs)b.soft=true}else rubble(n,[0,-1,0])}
   if(k){sfx('thud',L[0].p,0.8);STRUCT_DIRTY=true}}
 function detachNodes(list,opt){const set=new Set(list),seen=new Set(),groups=[];const maxG=opt.single?1:90;
   for(const n of list){if(seen.has(n))continue;const q=[n];seen.add(n);let g=[];
@@ -1892,7 +1892,7 @@ let impS=0;
 function processImpacts(){const L=IMPACTS.splice(0);impS=0;const breakNodes=new Map(),breakBodies=new Set(),splits=new Set();
   for(const im of L){const a=im.a;if(a.dead)continue;const P=a.parts[0];const pt=[im.px,im.py,im.pz];const E=0.5*Math.min(a.m,2500)*im.vn*im.vn;
     if(impS<5&&-im.vn>3.2&&vdist(pt,PL.p)<40){impS++;sfx(matSnd(P.mat),pt,clamp(-im.vn/10,0.15,1));if(Math.random()<0.5)puff(pt,P.mat.dust,3,0.35,1)}
-    if(a.kind==='barrel'&&-im.vn>9)queueBoom(a,0.05);const s=im.s;if(s&&s.kind==='node'&&s.alive&&E*0.45>s.tough&&a.kind!=='tree'){const v=a.v.slice();s.ip=pt;if(a.ball)s.wb=true;breakNodes.set(s,v)}
+    if(a.kind==='barrel'&&-im.vn>9)queueBoom(a,0.05);const s=im.s;if(s&&s.kind==='node'&&s.alive&&E*0.45>s.tough&&a.kind!=='tree'&&!a.soft){const v=a.v.slice();s.ip=pt;if(a.ball)s.wb=true;breakNodes.set(s,v)}
     const over=BODIES.length>QUAL[ST.q].maxB;
     if(a.parts.length>1&&a.canBreak&&a.kind!=='tree'&&a.kind!=='car'&&(-im.vn>(a.kind==='prop'?6:3.2))){if(!a.hitE||E>a.hitE){a.hitE=E;a.hitP=pt}breakBodies.add(a)}
     else if(!over&&!a.ball&&a.parts.length===1&&a.kind!=='tree'&&a.kind!=='prop'&&E>P.mat.tough*2.5&&Math.max(...P.h)*2>(FINE[P.mat.id]||0.3)*1.6){a.fE=Math.max(a.fE||0,E/P.mat.tough);splits.add(a)}}
@@ -1978,7 +1978,7 @@ function musPlay(next){if(!MUS.on)return;if(!MUS.el){MUS.el=new Audio();MUS.el.p
   MUS.el.volume=MUS.vol*0.6;const p=MUS.el.play();if(p&&p.catch)p.catch(()=>{})}
 function musToggle(){MUS.on=!MUS.on;if(MUS.on)musPlay();else if(MUS.el)MUS.el.pause();musSave();musUI()}
 function musVol(){const L=[0.25,0.5,0.75,1];MUS.vol=L[(L.indexOf(MUS.vol)+1)%L.length]||0.5;if(MUS.el)MUS.el.volume=MUS.vol*0.6;musSave();musUI()}
-function buildUI(){document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('mouseenter',()=>sayHz(c)));document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('mouseleave',()=>{ST.lastHz=null}));document.querySelectorAll('#menu .tab').forEach(t=>t.addEventListener('click',()=>say(t.textContent)));addEventListener('keydown',e=>{if(!ST.menu||ST.arsenal)return;if(e.code!=='ArrowLeft'&&e.code!=='ArrowRight')return;if(document.activeElement&&document.activeElement.type==='range')return;const tabs=[...document.querySelectorAll('#menu .tab')];let i=tabs.findIndex(x=>x.classList.contains('on'));i=(i+(e.code==='ArrowRight'?1:tabs.length-1))%tabs.length;e.preventDefault();menuTab(tabs[i].dataset.tab,true)});document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('focusin',e=>sayHz(e.target)));renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';buildArsenal();$('arsClose').addEventListener('click',e=>{e.stopPropagation();closeArsenal()});$('arsenal').addEventListener('click',e=>{if(e.target===$('arsenal'))closeArsenal()});
+function buildUI(){document.querySelectorAll('.hzc input[type=range]').forEach(el=>{el.addEventListener('input',()=>sayParamChange(el));el.closest('label').addEventListener('mouseenter',()=>{const t=paramText(el);if(t)sayHover(t)})});document.querySelectorAll('.hzc button').forEach(b=>b.addEventListener('mouseenter',()=>{const t=paramText(b);if(t)sayHover(t)}));document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('mouseenter',()=>sayHz(c)));document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('mouseleave',()=>{ST.lastHz=null}));document.querySelectorAll('#menu .tab').forEach(t=>t.addEventListener('click',()=>say(t.textContent)));addEventListener('keydown',e=>{if(!ST.menu||ST.arsenal)return;if(e.code!=='ArrowLeft'&&e.code!=='ArrowRight')return;if(document.activeElement&&document.activeElement.type==='range')return;const tabs=[...document.querySelectorAll('#menu .tab')];let i=tabs.findIndex(x=>x.classList.contains('on'));i=(i+(e.code==='ArrowRight'?1:tabs.length-1))%tabs.length;e.preventDefault();menuTab(tabs[i].dataset.tab,true)});document.querySelectorAll('.hzc').forEach(c=>c.addEventListener('focusin',e=>sayHz(e.target)));renderBar();$('mVoice').textContent=ST.voice?'Czytaj nazwy: tak':'Czytaj nazwy: nie';buildArsenal();$('arsClose').addEventListener('click',e=>{e.stopPropagation();closeArsenal()});$('arsenal').addEventListener('click',e=>{if(e.target===$('arsenal'))closeArsenal()});
   $('pieces').innerHTML=PIECES.map((p,i)=>`<button data-i="${i}">${p.n}</button>`).join('');$('pieces').querySelectorAll('button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();BLD.i=+b.dataset.i;BLD.scale=1;updateBuildUI()}));
   const on=(id,f)=>$(id).addEventListener('click',e=>{e.stopPropagation();audioInit();f()});
   on('bRotL',()=>{BLD.yaw-=PI/12});on('bRotR',()=>{BLD.yaw+=PI/12});on('bTilt',()=>{BLD.tilt=(BLD.tilt+1)%3});on('bShorter',()=>{BLD.scale=Math.max(0.25,BLD.scale-0.25);updateBuildUI()});on('bLonger',()=>{BLD.scale=Math.min(4,BLD.scale+0.25);updateBuildUI()});
@@ -2471,7 +2471,12 @@ const dzone=v=>Math.abs(v)<0.15?0:(v-Math.sign(v)*0.15)/0.85;
 function padHint(id){if(id==='build')return 'RT: postaw · X: obrót 90° · D-pad ←→ obrót, ↑ przechył, ↓ element · RS: długość';if(id==='copy')return 'RT: zaznacz / wklej · D-pad ←→ obrót · X: anuluj';if(id==='grab')return 'Trzymaj LT: chwyć · RT podczas trzymania: rzuć · D-pad ↑↓: odległość';return HINTS_T[id].replace(/Przytrzymaj Użyj/g,'Trzymaj RT').replace(/Użyj/g,'RT').replace(/Alt/g,'X')+(id==='build'?' · D-pad: obrót/przechył/długość · X: element · View: spawanie · RS: tryb':'')}
 function menuItems(){return [...(ST.arsenal?$('arsenal'):$('menu')).querySelectorAll(ST.arsenal?'.tile,#arsClose':'button,input[type=range]')].filter(e=>e.offsetParent!==null)}
 function hzName(el){const c=el&&el.closest&&el.closest('.hzc');return c?c.querySelector('b').textContent.replace(/[^\p{L}\s]/gu,'').trim():null}
-function sayHz(el){const n=hzName(el);if(n&&n!==ST.lastHz)say(n);ST.lastHz=n}
+function paramText(el){if(!el)return null;const lab=el.closest&&el.closest('label');
+  if(lab&&el.matches&&el.matches('input[type=range]')){const nm=[...lab.childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join(' ').trim();const o=lab.querySelector('output');return nm+(o?': '+o.textContent:'')}
+  if(el.tagName==='BUTTON')return el.textContent.replace(/[^\p{L}\p{N}\s:%.,]/gu,'').trim();return null}
+function sayHz(el){const n=hzName(el);const p=el&&el.closest&&el.closest('.hzc')?paramText(el):null;
+  if(n&&n!==ST.lastHz)say(n+(p?'. '+p:''));else if(p)say(p);ST.lastHz=n}
+let sayValT=0;function sayParamChange(el){clearTimeout(sayValT);sayValT=setTimeout(()=>{const o=el.parentNode.querySelector('output');if(o)say(o.textContent)},300)}
 function padFocus(el){if(PAD.focus)PAD.focus.classList.remove('pf');PAD.focus=el;sayHz(el);if(el){el.classList.add('pf');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest'})}}
 function menuMove(dx,dy){const items=menuItems();if(!items.length)return;if(!PAD.focus||!items.includes(PAD.focus)){padFocus(items[0]);return}
   const r0=PAD.focus.getBoundingClientRect(),cx=r0.left+r0.width/2,cy=r0.top+r0.height/2;let best=null,bs=1e9;
