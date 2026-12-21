@@ -1,0 +1,12 @@
+Tekstury budynków – Poly Haven (polyhaven.com), licencja CC0 (domena publiczna).
+Pobrane z kopii github.com/zuujis-cc0 (1K), przeskalowane do 512 px; mapa normalnych liczona z mapy wysokości (disp),
+w kanale niebieskim chropowatość, osobno AO.
+brick    – red_brick              https://polyhaven.com/a/red_brick
+concrete – concrete_wall_008      https://polyhaven.com/a/concrete_wall_008
+plaster  – beige_wall_001         https://polyhaven.com/a/beige_wall_001
+roof     – clay_roof_tiles        https://polyhaven.com/a/clay_roof_tiles
+wood     – brown_planks_07        https://polyhaven.com/a/brown_planks_07
+metal    – corrugated_iron_02     https://polyhaven.com/a/corrugated_iron_02
+stone    – castle_wall_varriation https://polyhaven.com/a/castle_wall_varriation
+asphalt  – asphalt_02             https://polyhaven.com/a/asphalt_02
+bark     – bark_brown_02          https://polyhaven.com/a/bark_brown_02
