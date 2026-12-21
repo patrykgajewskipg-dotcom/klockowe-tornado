@@ -125,8 +125,9 @@ window.setLoad=function(f,t){var l=document.getElementById('loading');if(!l)retu
 (function(){try{var c=document.createElement('canvas');if(!c.getContext('webgl2')){document.querySelector('#loading p').textContent='Ta przeglądarka nie obsługuje WebGL2 – gra nie może się uruchomić.';}}catch(e){}
 window.addEventListener('error',function(e){var l=document.querySelector('#loading');l.classList.add('on');l.querySelector('p').textContent='Błąd: '+(e.message||e);});})();
 </script>
+<script src="./js/diag.js?v=20261221f"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-<script type="module" src="./js/main.js?v=20261221c"></script>
+<script type="module" src="./js/main.js?v=20261221f"></script>
 <script src="https://patrykgajewskipg-dotcom.github.io/klockowe-tornado/wspolne/powrot.js" defer></script>
 </body>
 </html>

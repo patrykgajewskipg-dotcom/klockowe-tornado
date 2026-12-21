@@ -1,10 +1,10 @@
 // Zbliżenie do powierzchni: szczegółowy fragment terenu pod kamerą (ulice, pola)
 // i budynki 3D w miastach – rozstawiane z mapy świateł miast, znikają w miejscach zniszczeń.
 import * as THREE from 'three';
-import { SURF_FRAG } from './planet.js?v=20261221c';
-import { EQUI } from './glsl.js?v=20261221c';
-import { SatLayer, SAT_GLSL } from './sat.js?v=20261221c';
-import { realTex } from './bake.js?v=20261221c';
+import { SURF_FRAG } from './planet.js?v=20261221f';
+import { EQUI } from './glsl.js?v=20261221f';
+import { SatLayer, SAT_GLSL } from './sat.js?v=20261221f';
+import { realTex } from './bake.js?v=20261221f';
 
 const RM = 6371000;          // promień Ziemi w metrach (1 jednostka = promień planety)
 const CELL = 160;            // kwartał miejski w metrach

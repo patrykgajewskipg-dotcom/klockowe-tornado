@@ -1,6 +1,6 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261221c';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261221f';
 
 // Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
 // Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
@@ -167,11 +167,22 @@ export class Renderer {
       const sec = ((performance.now() - this._t0Page) / 1000).toFixed(1);
       let info = ''; try { const m = r.info.memory, p = r.info.programs; info = 'tekstury ' + m.textures + ' · geometrie ' + m.geometries + ' · shadery ' + (p ? p.length : '?'); } catch (er) {}
       const st = window.__G?.state || window.__G?.mode?.name || '';
-      const d = document.createElement('div');
+      const d = document.createElement('div'); d.className = 'pdLost';
       d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:#120808;color:#ffd24a;font:600 3.2vh/1.35 "Segoe UI",sans-serif;text-align:center;padding:4vw';
-      d.innerHTML = '<div>Karta graficzna konsoli zresetowała grafikę (WebGL context lost).</div><div style="font-size:2.4vh;color:#fff">Zrób zdjęcie i wyślij Claude.</div><pre style="font:2vh/1.3 monospace;color:#9f9;text-align:left;background:#000;padding:1.5vh 2vh;border-radius:1vh;margin:0">czas od startu: ' + sec + ' s\n' + info + '\nbufor: ' + canvas.width + 'x' + canvas.height + ' · MSAA ' + this.samples + ' · HDR ' + this.hdr + '\n' + st + '</pre>';
+      d.innerHTML = '<div>Karta graficzna konsoli zresetowała grafikę (WebGL context lost).</div><div style="font-size:2.4vh;color:#fff">Próbuję przywrócić grafikę… Jeśli ten ekran nie zniknie w ciągu kilku sekund, zrób zdjęcie i wyślij Claude.</div><pre style="font:2vh/1.3 monospace;color:#9f9;text-align:left;background:#000;padding:1.5vh 2vh;border-radius:1vh;margin:0">czas od startu: ' + sec + ' s\n' + info + '\nbufor: ' + canvas.width + 'x' + canvas.height + ' · MSAA ' + this.samples + ' · HDR ' + this.hdr + '\n' + st + '\n' + (window.__pdDiag ? window.__pdDiag.summary() + '\n— ostatnie zdarzenia —\n' + window.__pdDiag.ev.slice(-12).join('\n') : '') + '</pre>';
       document.body.appendChild(d);
       console.error('WebGL context lost po', sec, 's');
+    }, false);
+    canvas.addEventListener('webglcontextrestored', () => {
+      window.__pdLog?.('kontekst przywrócony');
+      try {
+        this._renderNeb();
+        const G = window.__G;
+        for (const pl of (G && G.planets) || []) { const dm = pl.damage; if (dm) { dm.tex.needsUpdate = true; dm.heatTex.needsUpdate = true; } }
+        document.querySelectorAll('.pdLost').forEach(e => e.remove());
+        G?.toast?.('Grafika została przywrócona po resecie karty', 3000);
+        this._restored = (this._restored || 0) + 1;
+      } catch (e) { console.warn('przywracanie', e); }
     }, false);
     r.toneMapping = THREE.NoToneMapping;
     r.setPixelRatio(1);
@@ -214,13 +225,22 @@ export class Renderer {
     const W = 2048, H = 1024;
     this.nebRT = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.nebRT.texture.wrapS = THREE.RepeatWrapping;
+    this._renderNeb();
+    this._skyTail();
+  }
+  _renderNeb() {
+    const W = 2048, H = 1024;
     const m = new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: NEB_FRAG, uniforms: { uSeed: { value: 3.7 } }, depthTest: false });
+    const prevMat = this.fsQuad.material;
     this.fsQuad.material = m;
     const r = this.renderer;
     r.setRenderTarget(this.nebRT);
     for (let s = 0; s < 4; s++) { this.nebRT.scissorTest = true; this.nebRT.scissor.set(0, s * H / 4, W, H / 4); r.setRenderTarget(this.nebRT); r.render(this.fsScene, this.fsCam); }
     this.nebRT.scissorTest = false; r.setRenderTarget(null);
     m.dispose();
+    if (prevMat && prevMat !== m) this.fsQuad.material = prevMat;
+  }
+  _skyTail() {
     this.skyU = { uNeb: { value: this.nebRT.texture }, uSunDir: { value: new THREE.Vector3(1, 0.3, 0.6).normalize() }, uSunVis: { value: 1 }, uBright: { value: 1 }, uSunOcc: { value: 1 } };
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(10000, 64, 32), new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, uniforms: this.skyU, side: THREE.BackSide, depthWrite: false }));
     this.sky.frustumCulled = false; this.sky.renderOrder = -10;

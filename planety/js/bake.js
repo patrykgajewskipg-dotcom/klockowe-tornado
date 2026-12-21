@@ -1,9 +1,9 @@
 // Proceduralne generowanie tekstur planet na GPU (raz, przy wyborze planety).
 // Wynik: albedo (RGB) + wysokość (A)  oraz  extra: R światła miast, G woda, B chmury, A emisja.
 import * as THREE from 'three';
-import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261221c';
-import { CITIES } from './planetdefs.js?v=20261221c';
-import { EARTH_MASK } from './assets.js?v=20261221c';
+import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261221f';
+import { CITIES } from './planetdefs.js?v=20261221f';
+import { EARTH_MASK } from './assets.js?v=20261221f';
 
 
 const FRAG = /* glsl */`

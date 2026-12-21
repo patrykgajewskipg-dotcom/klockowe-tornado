@@ -1,19 +1,19 @@
 // Planetary Destruction – główna pętla, stan gry, kamera, historia (cofanie), menu i tryby.
 import * as THREE from 'three';
-import { Renderer } from './render.js?v=20261221c';
-import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261221c';
-import { Planet, cubeSphere } from './planet.js?v=20261221c';
-import { FX, P } from './fx.js?v=20261221c';
-import { Audio, Music, Voice } from './audio.js?v=20261221c';
-import { weaponIcon } from './icons.js?v=20261221c';
-import { CityLayer } from './city.js?v=20261221c';
-import { Input } from './input.js?v=20261221c';
-import { UI, Menu } from './ui.js?v=20261221c';
-import { WEAPONS, CATS, explode } from './weapons.js?v=20261221c';
+import { Renderer } from './render.js?v=20261221f';
+import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261221f';
+import { Planet, cubeSphere } from './planet.js?v=20261221f';
+import { FX, P } from './fx.js?v=20261221f';
+import { Audio, Music, Voice } from './audio.js?v=20261221f';
+import { weaponIcon } from './icons.js?v=20261221f';
+import { CityLayer } from './city.js?v=20261221f';
+import { Input } from './input.js?v=20261221f';
+import { UI, Menu } from './ui.js?v=20261221f';
+import { WEAPONS, CATS, explode } from './weapons.js?v=20261221f';
 import './weapons2.js';
-import { PLANETS, planetById } from './planetdefs.js?v=20261221c';
-import { BlackHole } from './objects.js?v=20261221c';
-import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261221c';
+import { PLANETS, planetById } from './planetdefs.js?v=20261221f';
+import { BlackHole } from './objects.js?v=20261221f';
+import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261221f';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -318,7 +318,7 @@ class Game {
   get weaponList() { const c = this.weaponCats[this.catIndex].id; return (this.useDefense ? DEFENSE : WEAPONS).filter(w => w.cat === c); }
   get weapon() { const l = this.weaponList; const i = this.wIndex[this.catIndex] ?? 0; return l[Math.min(i, l.length - 1)]; }
   setCat(i) { this.releaseWeapon(); const n = this.weaponCats.length; this.catIndex = (i + n) % n; this.audio.ui('move'); this.voice.say(this.weaponCats[this.catIndex].name + '. ' + this.weapon.name); }
-  setWeapon(d) { this.releaseWeapon(); const l = this.weaponList; this.wIndex[this.catIndex] = ((this.wIndex[this.catIndex] ?? 0) + d + l.length) % l.length; this.audio.ui('move'); this.voice.say(this.weapon.name); }
+  setWeapon(d) { window.__pdLog?.('broń ±'); this.releaseWeapon(); const l = this.weaponList; this.wIndex[this.catIndex] = ((this.wIndex[this.catIndex] ?? 0) + d + l.length) % l.length; this.audio.ui('move'); this.voice.say(this.weapon.name); }
   selectWeaponById(id) { const w = WEAPONS.find(x => x.id === id); if (!w) return; this.releaseWeapon(); this.catIndex = CATS.findIndex(c => c.id === w.cat); this.wIndex[this.catIndex] = this.weaponList.indexOf(w); this.voice.say(w.name); }
   releaseWeapon() {
     for (const k of Object.keys(this.weaponState)) { if (k === 'railgun') continue; const st = this.weaponState[k]; st.cleanup?.(); delete this.weaponState[k]; }
@@ -339,6 +339,7 @@ class Game {
   handleWeapon(dt) {
     const inp = this.input, w = this.weapon, aim = this.aim;
     const held = inp.rt > 0.35, pressed = inp.pressed('RT');
+    if (pressed) window.__pdLog?.('strzał: ' + w.name);
     if (this.useDefense && this.modeObj?.fire) { this.modeObj.fire(w, aim, dt, held, pressed); return; }
     if (!aim.planet || aim.planet.shattered && !w.space) { if (!held) this.releaseWeapon(); return; }
     if (w.fire === 'hold') {
@@ -535,6 +536,7 @@ class Game {
   // ---------- tryby ----------
   endMode() { this.modeObj?.dispose?.(); this.modeObj = null; this.useDefense = false; this.catIndex = 0; this.releaseWeapon(); }
   async startMode(mode, def) {
+    window.__pdLog?.('tryb: ' + mode);
     this.endMode();
     this.mode = mode; this.ui.clear();
     this.cam.cine = false; this.ui.setCinematic(false);
