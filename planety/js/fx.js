@@ -1,6 +1,6 @@
 // Efekty: cząsteczki GPU (analityczne), kule ognia 3D, fale, wiązki, rozbłyski, odłamki fizyczne, pył orbitalny.
 import * as THREE from 'three';
-import { NOISE } from './glsl.js?v=20261221b';
+import { NOISE } from './glsl.js?v=20261221c';
 
 export const P = { FIRE: 0, SPARK: 1, PLASMA: 2, ENERGY: 3, GREEN: 4, LAVA: 9, PURPLE: 10, EMBER: 11, ICE: 5, SMOKE: 6, DUST: 7, ASH: 8, STEAM: 12 };
 const ADDITIVE = new Set([0, 1, 2, 3, 4, 9, 10, 11]);

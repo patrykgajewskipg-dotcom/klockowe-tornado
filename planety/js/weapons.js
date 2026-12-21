@@ -1,7 +1,7 @@
 // Arsenał: definicje broni, wspólny system eksplozji i trafień.
 import * as THREE from 'three';
-import { P } from './fx.js?v=20261221b';
-import { Projectile, BlackHole, GravityWell, Anomaly, Satellite, sharedAssets, C } from './objects.js?v=20261221b';
+import { P } from './fx.js?v=20261221c';
+import { Projectile, BlackHole, GravityWell, Anomaly, Satellite, sharedAssets, C } from './objects.js?v=20261221c';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const own = m => { m.userData.own = true; return m; };

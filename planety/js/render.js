@@ -1,6 +1,6 @@
 // Renderer, niebo, postprocessing (bloom HDR, soczewkowanie grawitacyjne, tonemapping) i skalowanie jakości.
 import * as THREE from 'three';
-import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261221b';
+import { NOISE, EQUI, TONEMAP } from './glsl.js?v=20261221c';
 
 // Xbox (Direct3D): pow() z ujemną podstawą daje NaN, a NaN rozlany przez bloom wybielał cały ekran.
 // Każdy shader dostaje bezpieczne pow: parzysty wykładnik → |x|, pozostałe → max(x,0).
@@ -159,6 +159,20 @@ export class Renderer {
     this.canvas = canvas;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true });
     r.outputColorSpace = THREE.LinearSRGBColorSpace;
+    // Utrata kontekstu WebGL (karta graficzna konsoli zresetowała grafikę): zamiast cichego białego/pustego obrazu
+    // pokazujemy komunikat z diagnostyką i próbujemy wrócić (przeładowanie strony, maks. 1 raz na sesję).
+    this._t0Page = performance.now();
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      const sec = ((performance.now() - this._t0Page) / 1000).toFixed(1);
+      let info = ''; try { const m = r.info.memory, p = r.info.programs; info = 'tekstury ' + m.textures + ' · geometrie ' + m.geometries + ' · shadery ' + (p ? p.length : '?'); } catch (er) {}
+      const st = window.__G?.state || window.__G?.mode?.name || '';
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:#120808;color:#ffd24a;font:600 3.2vh/1.35 "Segoe UI",sans-serif;text-align:center;padding:4vw';
+      d.innerHTML = '<div>Karta graficzna konsoli zresetowała grafikę (WebGL context lost).</div><div style="font-size:2.4vh;color:#fff">Zrób zdjęcie i wyślij Claude.</div><pre style="font:2vh/1.3 monospace;color:#9f9;text-align:left;background:#000;padding:1.5vh 2vh;border-radius:1vh;margin:0">czas od startu: ' + sec + ' s\n' + info + '\nbufor: ' + canvas.width + 'x' + canvas.height + ' · MSAA ' + this.samples + ' · HDR ' + this.hdr + '\n' + st + '</pre>';
+      document.body.appendChild(d);
+      console.error('WebGL context lost po', sec, 's');
+    }, false);
     r.toneMapping = THREE.NoToneMapping;
     r.setPixelRatio(1);
     const gl = r.getContext();

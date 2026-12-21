@@ -1,7 +1,7 @@
 // Obiekty świata: pociski, ciała uderzeniowe, czarne dziury, studnie grawitacyjne, anomalie, satelity.
 import * as THREE from 'three';
-import { NOISE } from './glsl.js?v=20261221b';
-import { P } from './fx.js?v=20261221b';
+import { NOISE } from './glsl.js?v=20261221c';
+import { P } from './fx.js?v=20261221c';
 
 const V = () => new THREE.Vector3();
 export const C = {

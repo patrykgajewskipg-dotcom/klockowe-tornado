@@ -1,19 +1,19 @@
 // Planetary Destruction – główna pętla, stan gry, kamera, historia (cofanie), menu i tryby.
 import * as THREE from 'three';
-import { Renderer } from './render.js?v=20261221b';
-import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261221b';
-import { Planet, cubeSphere } from './planet.js?v=20261221b';
-import { FX, P } from './fx.js?v=20261221b';
-import { Audio, Music, Voice } from './audio.js?v=20261221b';
-import { weaponIcon } from './icons.js?v=20261221b';
-import { CityLayer } from './city.js?v=20261221b';
-import { Input } from './input.js?v=20261221b';
-import { UI, Menu } from './ui.js?v=20261221b';
-import { WEAPONS, CATS, explode } from './weapons.js?v=20261221b';
+import { Renderer } from './render.js?v=20261221c';
+import { Baker, loadEarthMask, loadRealEarth, realTex, cpuEarthTextures } from './bake.js?v=20261221c';
+import { Planet, cubeSphere } from './planet.js?v=20261221c';
+import { FX, P } from './fx.js?v=20261221c';
+import { Audio, Music, Voice } from './audio.js?v=20261221c';
+import { weaponIcon } from './icons.js?v=20261221c';
+import { CityLayer } from './city.js?v=20261221c';
+import { Input } from './input.js?v=20261221c';
+import { UI, Menu } from './ui.js?v=20261221c';
+import { WEAPONS, CATS, explode } from './weapons.js?v=20261221c';
 import './weapons2.js';
-import { PLANETS, planetById } from './planetdefs.js?v=20261221b';
-import { BlackHole } from './objects.js?v=20261221b';
-import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261221b';
+import { PLANETS, planetById } from './planetdefs.js?v=20261221c';
+import { BlackHole } from './objects.js?v=20261221c';
+import { Survival, DEFENSE, Solar, Director, SCENARIO_PRESETS, creatorMenu } from './modes.js?v=20261221c';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -226,6 +226,8 @@ class Game {
     this.main = this.focus = pl;
     this.cam.setDist(pl.R * (opts.dist ?? 3.6), true);
     this.cam.target.copy(pl.position);
+    // shadery kompilowane w tle (bez blokowania karty graficznej jedną długą klatką – Xbox potrafi wtedy zresetować grafikę)
+    try { this.showLoading('Przygotowanie grafiki…', 0.95); await Promise.race([this.render.renderer.compileAsync(this.render.scene, this.render.camera), new Promise(r => setTimeout(r, 15000))]); } catch (e) { console.warn('compileAsync', e); }
     this.hideLoading();
     return pl;
   }

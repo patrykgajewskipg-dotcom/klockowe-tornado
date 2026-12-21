@@ -1,9 +1,9 @@
 // Proceduralne generowanie tekstur planet na GPU (raz, przy wyborze planety).
 // Wynik: albedo (RGB) + wysokość (A)  oraz  extra: R światła miast, G woda, B chmury, A emisja.
 import * as THREE from 'three';
-import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261221b';
-import { CITIES } from './planetdefs.js?v=20261221b';
-import { EARTH_MASK } from './assets.js?v=20261221b';
+import { NOISE, EQUI, EQUI_FRAG } from './glsl.js?v=20261221c';
+import { CITIES } from './planetdefs.js?v=20261221c';
+import { EARTH_MASK } from './assets.js?v=20261221c';
 
 
 const FRAG = /* glsl */`
@@ -332,7 +332,8 @@ export class Baker {
       u.uColSea.value.setRGB(...hslArr(c.seaHue, 0.7, 0.35));
     } else { u.uSeed.value = def.kind * 1.7; }
     u.uMask.value = maskTex;
-    u.uUseReal.value = (def.id === 'earth' && realTex.c && realTex.d) ? 1 : 0; u.uReal.value = realTex.c; u.uRealD.value = realTex.d; u.uRealC.value = realTex.cl || realTex.d;
+    const isE = def.id === 'earth'; // mapy Ziemi 4096 px wiążemy tylko dla Ziemi – inne planety nie zajmują nimi pamięci karty
+    u.uUseReal.value = (isE && realTex.c && realTex.d) ? 1 : 0; u.uReal.value = isE ? realTex.c : null; u.uRealD.value = isE ? realTex.d : null; u.uRealC.value = isE ? (realTex.cl || realTex.d) : null;
   }
 
   // Generuje parę tekstur; dzieli rysowanie na pasy, aby nie przekroczyć limitu czasu GPU.
