@@ -1,0 +1,6 @@
+Muzyka w tle – utwory z kolekcji „CC0 Music” (github.com/meme2-cmd2/CC0-Music, folder "CC0 For folyo"), licencja CC0.
+Głośność wyrównana (loudnorm -18 LUFS), MP3 96 kb/s.
+m1.mp3 – Action Strike
+m2.mp3 – Battle Ready
+m3.mp3 – Guerilla Tactics
+m4.mp3 – Night Attack
